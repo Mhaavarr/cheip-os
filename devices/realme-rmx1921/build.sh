@@ -59,6 +59,9 @@ hook = ("\techo 'dtb-$(CONFIG_ARCH_QCOM) += %s.dtb' >> arch/arm64/boot/dts/qcom/
 s2, n = re.subn(r'(^\s*default_prepare\s*\n)', lambda m: m.group(1) + hook, s, count=1, flags=re.M)
 if n == 0:
     s2 = s.rstrip('\n') + '\n\nprepare() {\n\tdefault_prepare\n' + hook + '}\n'
+# Higher pkgrel than the binary repository: otherwise pmbootstrap takes the
+# official kernel (same version, no realme XT device tree) and skips the build
+s2 = re.sub(r'^pkgrel=(\d+)', lambda m: 'pkgrel=%d' % (int(m.group(1)) + 100), s2, count=1, flags=re.M)
 open(apkbuild, 'w').write(s2)
 PY
 pmbootstrap checksum "$KPKG"
@@ -70,7 +73,7 @@ pmbootstrap config ui console
 pmbootstrap config hostname cheip-rmx1921
 rc=0
 for try in 1 2 3; do
-	pmbootstrap build --arch aarch64 "$KPKG" && { rc=0; break; } || rc=$?
+	pmbootstrap build --force --arch aarch64 "$KPKG" && { rc=0; break; } || rc=$?
 	tail -n 40 "$WORK/log.txt" | grep -q "fetch failed" || break
 	echo "::warning::kernel download failed (attempt $try), retrying"; sleep 30
 done
@@ -79,7 +82,13 @@ if [ "$rc" -ne 0 ]; then
 	grep -E "error|Error|ERROR" "$WORK/log.txt" | tail -n 20 | while IFS= read -r l; do echo "::error::${l:0:300}"; done
 	exit 2
 fi
-note "kernel built"
+KAPKF="$(find "$WORK/packages" -name "$KPKG-*.apk" | sort | tail -1)"
+mkdir -p /tmp/kcheck && tar -xzif "$KAPKF" -C /tmp/kcheck 2>/dev/null || true
+if find /tmp/kcheck -name "$DTB.dtb" | grep -q .; then
+	note "kernel built: $(basename "$KAPKF") contains $DTB.dtb"
+else
+	echo "::error::$(basename "$KAPKF") has no $DTB.dtb"; exit 2
+fi
 
 pmbootstrap -y install --password cheip || {
 	tail -n 300 "$WORK/log.txt" > "$CHEIP_OUT/install-error.txt"

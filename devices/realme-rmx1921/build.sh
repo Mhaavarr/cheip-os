@@ -1,0 +1,110 @@
+#!/bin/bash
+# Build postmarketOS for the realme XT (RMX1921, SDM712) with pmbootstrap.
+# Run by .github/workflows/realme-rmx1921.yml after pmbootstrap is installed.
+#
+# What it does:
+#   1. adds device-realme-rmx1921 (pmos/) to pmaports
+#   2. adds the device tree (kernel/0*.patch) to linux-postmarketos-qcom-sdm670
+#   3. builds the kernel for aarch64 and installs a console rootfs
+#   4. copies boot.img, the DTB and the rootfs image to $CHEIP_OUT
+#
+# Nothing here talks to a phone.
+set -eu
+
+DEVICE_DIR="$(cd "$(dirname "$0")" && pwd)"
+CHEIP_OUT="${CHEIP_OUT:-$PWD/out-realme-rmx1921}"
+KPKG=linux-postmarketos-qcom-sdm670
+DTB=sdm710-realme-rmx1921
+mkdir -p "$CHEIP_OUT"
+
+note() { echo "::notice::$*"; }
+
+yes "" | pmbootstrap init >/dev/null 2>&1 || true
+APORTS="$(pmbootstrap config aports)"
+WORK="$(pmbootstrap config work)"
+note "pmaports: $(git -C "$APORTS" log -1 --format='%h %cs %s' 2>/dev/null || echo unknown)"
+
+# --- 0. what upstream does for the closest phone (Pixel 3a), for comparison
+KAPK="$(find "$APORTS/device" -path "*/$KPKG/APKBUILD" | head -1)"
+SARGO="$(find "$APORTS/device" -type d -name device-google-sargo | head -1)"
+test -n "$KAPK" || { echo "::error::$KPKG not found in pmaports"; exit 1; }
+KDIR="$(dirname "$KAPK")"
+{
+	echo "### $KAPK"; cat "$KAPK"
+	if [ -n "$SARGO" ]; then
+		echo; echo "### $SARGO/deviceinfo"; cat "$SARGO/deviceinfo"
+		echo; echo "### $SARGO/APKBUILD"; cat "$SARGO/APKBUILD"
+	fi
+} > "$CHEIP_OUT/upstream-reference.txt"
+note "kernel package: $(sed -n 's/^pkgver=//p' "$KAPK")-r$(sed -n 's/^pkgrel=//p' "$KAPK")"
+
+# --- 1. device package
+PKG="$APORTS/device/testing/device-realme-rmx1921"
+rm -rf "$PKG" && mkdir -p "$PKG"
+cp "$DEVICE_DIR/pmos/APKBUILD" "$DEVICE_DIR/pmos/deviceinfo" "$PKG/"
+pmbootstrap checksum device-realme-rmx1921
+
+# --- 2. device tree into the kernel package
+cp "$DEVICE_DIR"/kernel/0*.patch "$KDIR/"
+python3 - "$KAPK" "$DTB" "$DEVICE_DIR"/kernel/0*.patch <<'PY'
+import os, re, sys
+apkbuild, dtb, patches = sys.argv[1], sys.argv[2], sys.argv[3:]
+s = open(apkbuild).read()
+names = [os.path.basename(p) for p in patches]
+s = re.sub(r'^source="', 'source="\n' + ''.join('\t' + n + '\n' for n in names) + '\t', s, count=1, flags=re.M)
+# default_prepare applies the patch (it only creates a new file); this adds
+# the DTB to the Makefile, whatever the Makefile around it looks like
+hook = ("\techo 'dtb-$(CONFIG_ARCH_QCOM) += %s.dtb' >> arch/arm64/boot/dts/qcom/Makefile\n"
+        "\ttest -f arch/arm64/boot/dts/qcom/%s.dts || { echo 'realme XT device tree missing'; return 1; }\n") % (dtb, dtb)
+s2, n = re.subn(r'(^\s*default_prepare\s*\n)', lambda m: m.group(1) + hook, s, count=1, flags=re.M)
+if n == 0:
+    s2 = s.rstrip('\n') + '\n\nprepare() {\n\tdefault_prepare\n' + hook + '}\n'
+open(apkbuild, 'w').write(s2)
+PY
+pmbootstrap checksum "$KPKG"
+cp "$KAPK" "$CHEIP_OUT/kernel-APKBUILD.txt"
+
+# --- 3. build and install
+pmbootstrap config device realme-rmx1921
+pmbootstrap config ui console
+pmbootstrap config hostname cheip-rmx1921
+rc=0
+for try in 1 2 3; do
+	pmbootstrap build --arch aarch64 "$KPKG" && { rc=0; break; } || rc=$?
+	tail -n 40 "$WORK/log.txt" | grep -q "fetch failed" || break
+	echo "::warning::kernel download failed (attempt $try), retrying"; sleep 30
+done
+if [ "$rc" -ne 0 ]; then
+	tail -n 400 "$WORK/log.txt" > "$CHEIP_OUT/kernel-build-error.txt"
+	grep -E "error|Error|ERROR" "$WORK/log.txt" | tail -n 20 | while IFS= read -r l; do echo "::error::${l:0:300}"; done
+	exit 2
+fi
+note "kernel built"
+
+pmbootstrap -y install --password cheip || {
+	tail -n 300 "$WORK/log.txt" > "$CHEIP_OUT/install-error.txt"; exit 3; }
+
+# --- 4. results
+rm -rf /tmp/pmos-export && pmbootstrap export /tmp/pmos-export
+ls -la /tmp/pmos-export
+cp -L /tmp/pmos-export/boot.img "$CHEIP_OUT/boot.img"
+for f in /tmp/pmos-export/*.img; do
+	case "$(basename "$f")" in boot.img) ;; *) cp -L "$f" "$CHEIP_OUT/rootfs-realme-rmx1921.img" ;; esac
+done
+DTBF="$(sudo find "$WORK"/chroot_rootfs_realme-rmx1921/boot -name "$DTB.dtb" 2>/dev/null | head -1)"
+[ -n "$DTBF" ] && sudo cp "$DTBF" "$CHEIP_OUT/$DTB.dtb"
+sudo chown -R "$(id -u):$(id -g)" "$CHEIP_OUT"
+[ -f "$CHEIP_OUT/rootfs-realme-rmx1921.img" ] && xz -T0 -6 "$CHEIP_OUT/rootfs-realme-rmx1921.img"
+
+# boot.img header, so the layout can be checked against the stock one
+python3 - "$CHEIP_OUT/boot.img" <<'PY' | tee "$CHEIP_OUT/boot-img-info.txt"
+import struct, sys
+b = open(sys.argv[1], 'rb').read(4096)
+magic, ks, ka, rs, ra, ss, sa, ta, ps, hv = struct.unpack_from('<8s9I', b, 0)
+print(f"magic={magic} header_version={hv} pagesize={ps}")
+print(f"kernel_size={ks} kernel_addr={ka:#x} ramdisk_size={rs} ramdisk_addr={ra:#x} tags_addr={ta:#x}")
+print("cmdline:", (b[64:576].rstrip(b'\0') + b[608:1632].rstrip(b'\0')).decode())
+PY
+( cd "$CHEIP_OUT" && sha256sum boot.img "$DTB.dtb" > SHA256SUMS 2>/dev/null || true )
+ls -la "$CHEIP_OUT"
+note "boot.img $(stat -c %s "$CHEIP_OUT/boot.img") bytes"

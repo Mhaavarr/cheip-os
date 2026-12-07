@@ -1,0 +1,57 @@
+# realme XT (RMX1921) bring-up build. Builds postmarketOS with the device
+# tree from devices/realme-rmx1921/ and uploads boot.img for a fastboot test.
+# Runs only on the realme-rmx1921 branch (or by hand); never touches a phone.
+name: realme XT build
+on:
+  push:
+    branches: [realme-rmx1921]
+    paths: ["devices/realme-rmx1921/**", ".github/workflows/realme-rmx1921.yml"]
+  workflow_dispatch:
+concurrency:
+  group: realme-rmx1921
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Device folder check
+        run: python3 tools/device_check.py devices/realme-rmx1921
+
+      - name: Install pmbootstrap
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git openssl python3 kpartx xz-utils
+          git clone --depth 1 https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git "$HOME/pmbootstrap"
+          mkdir -p "$HOME/.local/bin"
+          ln -s "$HOME/pmbootstrap/pmbootstrap.py" "$HOME/.local/bin/pmbootstrap"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          sudo modprobe loop || true
+
+      - name: Build
+        run: CHEIP_OUT="$PWD/out" bash devices/realme-rmx1921/build.sh
+
+      - name: Upload boot image
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: realme-rmx1921-boot
+          path: |
+            out/boot.img
+            out/sdm710-realme-rmx1921.dtb
+            out/SHA256SUMS
+            out/boot-img-info.txt
+            out/upstream-reference.txt
+            out/kernel-APKBUILD.txt
+            out/*-error.txt
+          if-no-files-found: warn
+
+      - name: Upload rootfs image
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: realme-rmx1921-rootfs
+          path: out/rootfs-realme-rmx1921.img.xz
+          if-no-files-found: warn

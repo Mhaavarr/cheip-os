@@ -1,0 +1,24 @@
+{
+  "name": "realme XT (RMX1921)",
+  "codename": "realme-rmx1921",
+  "arch": "aarch64",
+  "pmos_device": "realme-rmx1921",
+  "status": "port",
+  "maintainer": "Mhaavarr",
+  "works": [],
+  "missing": [
+    "boot",
+    "display",
+    "touch",
+    "usb",
+    "storage",
+    "wifi",
+    "gpu",
+    "audio",
+    "modem",
+    "camera",
+    "suspend"
+  ],
+  "install": "fastboot",
+  "notes": "Snapdragon 712 (SDM710 family, PM660 + PM660A), 4-8 GB RAM, 1080x2340 Samsung AMS641RW01 AMOLED (DSI command mode), Synaptics S3706 touch, UFS storage, microSD. Kernel: linux-postmarketos-qcom-sdm670 (sdm670-mainline) with the device tree in kernel/0001. First milestone: kernel and initramfs boot, USB networking. Needs an aarch64 build of the Cheip OS shell, which the project does not have yet."
+}

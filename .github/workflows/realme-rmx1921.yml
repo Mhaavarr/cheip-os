@@ -10,6 +10,8 @@ on:
 concurrency:
   group: realme-rmx1921
   cancel-in-progress: true
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -47,6 +49,20 @@ jobs:
             out/kernel-APKBUILD.txt
             out/*-error.txt
           if-no-files-found: warn
+
+      # Logs on a branch of their own, readable with plain git (no login)
+      - name: Save logs to the ci-logs-rmx1921 branch
+        if: always()
+        run: |
+          mkdir -p /tmp/logs && cp out/*.txt /tmp/logs/ 2>/dev/null || true
+          WORK="$(pmbootstrap config work 2>/dev/null || true)"
+          [ -n "$WORK" ] && sudo tail -n 2000 "$WORK/log.txt" > /tmp/logs/pmbootstrap-log.txt 2>/dev/null || true
+          echo "${{ github.sha }} ${{ job.status }} run ${{ github.run_id }}" > /tmp/logs/RESULT.txt
+          cd /tmp/logs
+          git init -q -b ci-logs-rmx1921
+          git -c user.name=ci -c user.email=ci@localhost add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "logs for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-logs-rmx1921
 
       - name: Upload rootfs image
         if: success()

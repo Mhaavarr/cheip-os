@@ -82,7 +82,9 @@ fi
 note "kernel built"
 
 pmbootstrap -y install --password cheip || {
-	tail -n 300 "$WORK/log.txt" > "$CHEIP_OUT/install-error.txt"; exit 3; }
+	tail -n 300 "$WORK/log.txt" > "$CHEIP_OUT/install-error.txt"
+	grep -iE "error|fail|not found|missing" "$WORK/log.txt" | tail -n 15 | while IFS= read -r l; do echo "::error::install: ${l:0:300}"; done
+	exit 3; }
 
 # --- 4. results
 rm -rf /tmp/pmos-export && pmbootstrap export /tmp/pmos-export

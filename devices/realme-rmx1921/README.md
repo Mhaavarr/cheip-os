@@ -30,9 +30,17 @@ UFS storage and a microSD slot.
 
 ## Notes for whoever continues
 
-- The stock bootloader applies the realme overlay from the `dtbo`
-  partition on top of whatever DTB it boots. A mainline DTB may need an
-  empty `dtbo`. Back up `dtbo` first.
+- `fastboot boot` is not supported ("unknown command"): every test is a
+  `fastboot flash`. Back up `boot`, `dtbo`, `vbmeta` and `recovery` first.
+- The realme bootloader picks the base DTB by the root property
+  `oppo,prjversion` (19651 for this phone) and then applies a matching
+  overlay from `dtbo`. The realme overlay cannot apply to a mainline DTB
+  (no `__symbols__`, different labels), so `dtbo` needs an overlay that
+  matches board-id 8 and changes nothing.
+- The stock `vbmeta` describes a 16.6 MB boot image: flash it with
+  verification disabled (`fastboot --disable-verity --disable-verification
+  flash vbmeta vbmeta.img`), or the bootloader reports "the current image
+  have been destroyed".
 - No UFS or SD controller in `sdm670.dtsi` yet: the first boots stop in
   the initramfs (`pmos.debug-shell`) with USB networking.
 - No vendor files in this folder: firmware stays on the phone.

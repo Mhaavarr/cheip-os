@@ -9,7 +9,7 @@ patch only creates a new file and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,240 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -53,6 +53,11 @@ patch only creates a new file and applies to any sdm670 kernel tree.
 +	/* What the realme bootloader matches: SDM710 (360) and SDM712 (393) */
 +	qcom,msm-id = <360 0x0>, <393 0x0>;
 +	qcom,board-id = <0 0>;
++	/*
++	 * The realme bootloader ships one base DTB per project and picks it
++	 * by this property: without it, it finds no DTB and stays in fastboot.
++	 */
++	oppo,prjversion = <1 19651>;
 +
 +	aliases {
 +		serial0 = &uart12;

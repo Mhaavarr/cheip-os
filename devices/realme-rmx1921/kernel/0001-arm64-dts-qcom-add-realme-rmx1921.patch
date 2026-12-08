@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,558 @@
+@@ -0,0 +1,564 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -175,6 +175,12 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +		gpio = <&pm660_gpios 13 GPIO_ACTIVE_HIGH>;
 +		enable-active-high;
 +		startup-delay-us = <10000>;
++		/*
++		 * The replacement-display controller only starts after a real
++		 * power cycle: keep the supply off for 2 s after it is switched
++		 * off at boot (it may be on from the bootloader) or later.
++		 */
++		off-on-delay-us = <2000000>;
 +	};
 +
 +	/*

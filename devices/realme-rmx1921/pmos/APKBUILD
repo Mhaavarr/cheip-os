@@ -2,13 +2,15 @@
 pkgname=device-realme-rmx1921
 pkgdesc="realme XT"
 pkgver=1
-pkgrel=5
+pkgrel=6
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
 options="!check !archcheck"
 depends="
+	firmware-qcom-adreno-a630
 	iw
+	kmscube
 	linux-firmware-ath10k
 	linux-postmarketos-qcom-sdm670
 	mkbootimg

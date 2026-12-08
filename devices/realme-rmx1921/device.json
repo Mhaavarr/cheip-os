@@ -10,7 +10,8 @@
     "usb",
     "storage",
     "display",
-    "touch"
+    "touch",
+    "battery"
   ],
   "missing": [
     "touch",

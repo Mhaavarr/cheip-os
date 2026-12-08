@@ -19,6 +19,8 @@ UFS storage and a microSD slot.
 | microSD (stock values collected, needs a card to test) | later |
 | Display: AMS641RW01 panel driver (generated, `kernel/panel/`), msm DRM console | done (8 Dec 2026) |
 | Touch: Synaptics S3706 (RMI4) on i2c9 | works (replacement-display controller: register map from the devicetree, kernel patches 0002, 0003; reset after the 2.8 V supply; restarted after the display comes up). Not yet: restart after screen off/on |
+| Battery: fuel gauge BQ27411 on i2c10 (percentage, voltage, temperature, capacity) | done (8 Dec 2026) |
+| Charging: PM660 charger, 4.35 V, USB 500 mA / 1.5 A, no VOOC | driver up, USB online, holds a full battery; charging from a lower level still to be seen |
 | aarch64 build of the Cheip OS shell | not in the project yet |
 
 ## What's here

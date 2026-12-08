@@ -9,7 +9,8 @@
     "boot",
     "usb",
     "storage",
-    "display"
+    "display",
+    "touch"
   ],
   "missing": [
     "touch",

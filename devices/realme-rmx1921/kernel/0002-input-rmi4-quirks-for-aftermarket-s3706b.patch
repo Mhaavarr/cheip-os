@@ -1,0 +1,507 @@
+From: Mhaavarr <Mhaavarr@users.noreply.github.com>
+Subject: [PATCH] Input: synaptics-rmi4 - quirks for aftermarket S3706B controllers
+
+Port to v7.3 of the series "Input: synaptics-rmi4 - add quirks for third
+party touchscreen controllers" (v8, March 2026, not yet merged) by
+Kaustabh Chakraborty, Caleb Connolly and David Heidelberg, as carried by
+postmarketOS for the OnePlus 6/6T, plus two fixes from Marcus Ramberg's
+OnePlus 6T aftermarket patch:
+
+- handle duplicate/unknown PDT entries
+- f12: use hardcoded values when there are no register descriptors
+- f55: handle zero electrode count
+- read the device status with the IRQ status (no unaligned reads)
+- read the product ID on aftermarket touch ICs
+- fallback PDT function numbers for "syna,rmi4-s3706b", written in hex
+  (the decimal values 34/12 never matched F34/F12)
+- tolerate the "unconfigured" F01 status for fallback-PDT controllers
+
+The realme XT (RMX1921) uses an S3706B; replacement displays carry a
+third-party controller whose PDT reads back as zeros, exactly as on the
+OnePlus 6 ("Missing F01 container!").
+
+---
+diff --git a/drivers/input/rmi4/rmi_driver.c b/drivers/input/rmi4/rmi_driver.c
+index a349dfd17..32e51ce30 100644
+--- a/drivers/input/rmi4/rmi_driver.c
++++ b/drivers/input/rmi4/rmi_driver.c
+@@ -138,9 +138,14 @@ static int rmi_process_interrupt_requests(struct rmi_device *rmi_dev)
+ 		return 0;
+ 
+ 	if (!data->attn_data.data) {
++		/*
++		 * Read the device status register as well and ignore it.
++		 * Some aftermarket ICs have issues with interrupt requests
++		 * otherwise.
++		 */
+ 		error = rmi_read_block(rmi_dev,
+-				data->f01_container->fd.data_base_addr + 1,
+-				data->irq_status, data->num_of_irq_regs);
++				data->f01_container->fd.data_base_addr,
++				(u8 *)data->irq_status - 1, data->num_of_irq_regs + 1);
+ 		if (error < 0) {
+ 			dev_err(dev, "Failed to read irqs, code=%d\n", error);
+ 			return error;
+@@ -461,9 +466,10 @@ static int rmi_driver_reset_handler(struct rmi_device *rmi_dev)
+ 	return 0;
+ }
+ 
+-static int rmi_read_pdt_entry(struct rmi_device *rmi_dev,
+-			      struct pdt_entry *entry, u16 pdt_address)
++static int rmi_read_pdt_entry(struct rmi_device *rmi_dev, struct pdt_entry *entry,
++			      struct pdt_scan_state *state, u16 pdt_address)
+ {
++	const struct rmi_device_platform_data *pdata = rmi_get_platform_data(rmi_dev);
+ 	u8 buf[RMI_PDT_ENTRY_SIZE];
+ 	int error;
+ 
+@@ -474,6 +480,21 @@ static int rmi_read_pdt_entry(struct rmi_device *rmi_dev,
+ 		return error;
+ 	}
+ 
++	if (pdata->pdt_fallback_size > state->pdt_count * RMI_OF_PDT_DESC_CELLS + 1) {
++		/* Use the description bytes from the driver */
++		buf[5] = pdata->pdt_fallback_desc[state->pdt_count * RMI_OF_PDT_DESC_CELLS];
++		buf[4] = pdata->pdt_fallback_desc[state->pdt_count * RMI_OF_PDT_DESC_CELLS + 1];
++
++		error = rmi_read_block(rmi_dev, pdt_address, buf,
++				RMI_PDT_ENTRY_SIZE - 2);
++		if (error) {
++			dev_err(&rmi_dev->dev,
++					"Read PDT entry at %#06x failed, code: %d.\n",
++					pdt_address, error);
++			return error;
++		}
++	}
++
+ 	entry->page_start = pdt_address & RMI4_PAGE_MASK;
+ 	entry->query_base_addr = buf[0];
+ 	entry->command_base_addr = buf[1];
+@@ -498,12 +519,39 @@ static void rmi_driver_copy_pdt_to_fd(const struct pdt_entry *pdt,
+ 	fd->function_version = pdt->function_version;
+ }
+ 
++static bool rmi_pdt_entry_is_valid(struct rmi_device *rmi_dev,
++				   struct pdt_scan_state *state, u8 fn)
++{
++	switch (fn) {
++	case 0x01:
++	case 0x03:
++	case 0x11:
++	case 0x12:
++	case 0x30:
++	case 0x34:
++	case 0x3a:
++	case 0x54:
++	case 0x55:
++		if (state->pdts[fn] == true)
++			return false;
++		break;
++	default:
++		rmi_dbg(RMI_DEBUG_CORE, &rmi_dev->dev,
++			"PDT has unknown function number %#02x\n", fn);
++		return false;
++	}
++
++	state->pdts[fn] = true;
++	state->pdt_count++;
++	return true;
++}
++
+ #define RMI_SCAN_CONTINUE	0
+ #define RMI_SCAN_DONE		1
+ 
+ static int rmi_scan_pdt_page(struct rmi_device *rmi_dev,
+ 			     int page,
+-			     int *empty_pages,
++			     struct pdt_scan_state *state,
+ 			     void *ctx,
+ 			     int (*callback)(struct rmi_device *rmi_dev,
+ 					     void *ctx,
+@@ -519,13 +567,16 @@ static int rmi_scan_pdt_page(struct rmi_device *rmi_dev,
+ 	int retval;
+ 
+ 	for (addr = pdt_start; addr >= pdt_end; addr -= RMI_PDT_ENTRY_SIZE) {
+-		error = rmi_read_pdt_entry(rmi_dev, &pdt_entry, addr);
++		error = rmi_read_pdt_entry(rmi_dev, &pdt_entry, state, addr);
+ 		if (error)
+ 			return error;
+ 
+ 		if (RMI4_END_OF_PDT(pdt_entry.function_number))
+ 			break;
+ 
++		if (!rmi_pdt_entry_is_valid(rmi_dev, state, pdt_entry.function_number))
++			continue;
++
+ 		retval = callback(rmi_dev, ctx, &pdt_entry);
+ 		if (retval != RMI_SCAN_CONTINUE)
+ 			return retval;
+@@ -536,11 +587,11 @@ static int rmi_scan_pdt_page(struct rmi_device *rmi_dev,
+ 	 * or more is found, stop scanning.
+ 	 */
+ 	if (addr == pdt_start)
+-		++*empty_pages;
++		++state->empty_pages;
+ 	else
+-		*empty_pages = 0;
++		state->empty_pages = 0;
+ 
+-	return (data->bootloader_mode || *empty_pages >= 2) ?
++	return (data->bootloader_mode || state->empty_pages >= 2) ?
+ 					RMI_SCAN_DONE : RMI_SCAN_CONTINUE;
+ }
+ 
+@@ -549,11 +600,11 @@ int rmi_scan_pdt(struct rmi_device *rmi_dev, void *ctx,
+ 		 void *ctx, const struct pdt_entry *entry))
+ {
+ 	int page;
+-	int empty_pages = 0;
++	struct pdt_scan_state state = {0, 0, {0}};
+ 	int retval = RMI_SCAN_DONE;
+ 
+ 	for (page = 0; page <= RMI4_MAX_PAGE; page++) {
+-		retval = rmi_scan_pdt_page(rmi_dev, page, &empty_pages,
++		retval = rmi_scan_pdt_page(rmi_dev, page, &state,
+ 					   ctx, callback);
+ 		if (retval != RMI_SCAN_CONTINUE)
+ 			break;
+@@ -1046,9 +1097,13 @@ static int rmi_driver_remove(struct device *dev)
+ }
+ 
+ #ifdef CONFIG_OF
+-static int rmi_driver_of_probe(struct device *dev,
+-				struct rmi_device_platform_data *pdata)
++static const u8 rmi_s3706_fallback_pdt[] = {0x34, 0x41, 0x01, 0x01, 0x12, 0x01};
++
++static int rmi_driver_of_probe(struct rmi_device *rmi_dev,
++			       struct rmi_device_platform_data *pdata)
+ {
++	struct device *dev = rmi_dev->xport->dev;
++	u8 buf[RMI_PDT_ENTRY_SIZE];
+ 	int retval;
+ 
+ 	retval = rmi_of_property_read_u32(dev, &pdata->reset_delay_ms,
+@@ -1056,11 +1111,37 @@ static int rmi_driver_of_probe(struct device *dev,
+ 	if (retval)
+ 		return retval;
+ 
++	/*
++	 * In some aftermerket touch ICs, the first PDT entry is empty and
++	 * the function number register is 0. If so, the driver
++	 * may have provide backup PDT entries.
++	 */
++
++	retval = rmi_read_block(rmi_dev, PDT_START_SCAN_LOCATION,
++			buf, RMI_PDT_ENTRY_SIZE);
++	if (retval) {
++		dev_err(dev, "Read PDT entry at %#06x failed, code: %d.\n",
++			PDT_START_SCAN_LOCATION, retval);
++		return retval;
++	}
++
++	if (!RMI4_END_OF_PDT(buf[5]))
++		return 0;
++
++	/* List of known PDT entries per compatible. */
++	if (of_device_is_compatible(dev->of_node, "syna,rmi4-s3706b")) {
++		pdata->pdt_fallback_desc = rmi_s3706_fallback_pdt;
++		pdata->pdt_fallback_size = ARRAY_SIZE(rmi_s3706_fallback_pdt);
++	} else {
++		dev_err(dev, "First PDT entry is empty and no backup values provided.\n");
++		return -EINVAL;
++	}
++
+ 	return 0;
+ }
+ #else
+-static inline int rmi_driver_of_probe(struct device *dev,
+-					struct rmi_device_platform_data *pdata)
++static inline int rmi_driver_of_probe(struct rmi_device *rmi_dev,
++				      struct rmi_device_platform_data *pdata)
+ {
+ 	return -ENODEV;
+ }
+@@ -1106,16 +1187,17 @@ int rmi_probe_interrupts(struct rmi_driver_data *data)
+ 	data->num_of_irq_regs = (data->irq_count + 7) / 8;
+ 
+ 	size = BITS_TO_LONGS(data->irq_count) * sizeof(unsigned long);
+-	data->irq_memory = devm_kcalloc(dev, size, 4, GFP_KERNEL);
++	data->irq_memory = devm_kzalloc(dev, size * 4 + 1, GFP_KERNEL);
+ 	if (!data->irq_memory) {
+ 		dev_err(dev, "Failed to allocate memory for irq masks.\n");
+ 		return -ENOMEM;
+ 	}
+ 
+-	data->irq_status	= data->irq_memory + size * 0;
+-	data->fn_irq_bits	= data->irq_memory + size * 1;
+-	data->current_irq_mask	= data->irq_memory + size * 2;
+-	data->new_irq_mask	= data->irq_memory + size * 3;
++	/* The first byte is reserved for the device status register */
++	data->irq_status	= data->irq_memory + size * 0 + 1;
++	data->fn_irq_bits	= data->irq_memory + size * 1 + 1;
++	data->current_irq_mask	= data->irq_memory + size * 2 + 1;
++	data->new_irq_mask	= data->irq_memory + size * 3 + 1;
+ 
+ 	return retval;
+ }
+@@ -1180,7 +1262,7 @@ static int rmi_driver_probe(struct device *dev)
+ 	pdata = rmi_get_platform_data(rmi_dev);
+ 
+ 	if (rmi_dev->xport->dev->of_node) {
+-		retval = rmi_driver_of_probe(rmi_dev->xport->dev, pdata);
++		retval = rmi_driver_of_probe(rmi_dev, pdata);
+ 		if (retval)
+ 			return retval;
+ 	}
+diff --git a/drivers/input/rmi4/rmi_driver.h b/drivers/input/rmi4/rmi_driver.h
+index abeafb77a..e1e39e985 100644
+--- a/drivers/input/rmi4/rmi_driver.h
++++ b/drivers/input/rmi4/rmi_driver.h
+@@ -31,6 +31,8 @@
+ #define RMI_PDT_FUNCTION_VERSION_MASK   0x60
+ #define RMI_PDT_INT_SOURCE_COUNT_MASK   0x07
+ 
++#define RMI_OF_PDT_DESC_CELLS 2
++
+ #define PDT_START_SCAN_LOCATION 0x00e9
+ #define PDT_END_SCAN_LOCATION	0x0005
+ #define RMI4_END_OF_PDT(id) ((id) == 0x00 || (id) == 0xff)
+@@ -46,6 +48,14 @@ struct pdt_entry {
+ 	u8 function_number;
+ };
+ 
++#define RMI_PDT_MAX 0x55
++
++struct pdt_scan_state {
++	u8 empty_pages;
++	u8 pdt_count;
++	bool pdts[RMI_PDT_MAX + 1];
++};
++
+ #define RMI_REG_DESC_PRESENCE_BITS	(32 * BITS_PER_BYTE)
+ #define RMI_REG_DESC_PRESENCE_REGS_MAX	(3 + RMI_REG_DESC_PRESENCE_BITS / 8)
+ #define RMI_REG_DESC_SUBPACKET_BITS	(37 * BITS_PER_BYTE)
+diff --git a/drivers/input/rmi4/rmi_f01.c b/drivers/input/rmi4/rmi_f01.c
+index 47be64284..180556c47 100644
+--- a/drivers/input/rmi4/rmi_f01.c
++++ b/drivers/input/rmi4/rmi_f01.c
+@@ -250,6 +250,20 @@ static int rmi_f01_read_properties(struct rmi_device *rmi_dev,
+ 		}
+ 	}
+ 
++	/*
++	 * Some aftermarket ICs put garbage into the product id field unless
++	 * we read directly from the product id register.
++	 */
++	if (props->product_id[0] < 0x20) {
++		ret = rmi_read_block(rmi_dev, query_base_addr + 11,
++				       props->product_id, RMI_PRODUCT_ID_LENGTH);
++		if (ret) {
++			dev_err(&rmi_dev->dev,
++				"Failed to read product id: %d\n", ret);
++			return ret;
++		}
++	}
++
+ 	return 0;
+ }
+ 
+@@ -560,10 +574,22 @@ static int rmi_f01_probe(struct rmi_function *fn)
+ 	}
+ 
+ 	if (RMI_F01_STATUS_UNCONFIGURED(device_status)) {
+-		dev_err(&fn->dev,
+-			"Device was reset during configuration process, status: %#02x!\n",
+-			RMI_F01_STATUS_CODE(device_status));
+-		return -EINVAL;
++		/*
++		 * Aftermarket S3706B controllers (identified by the fallback
++		 * PDT of the "syna,rmi4-s3706b" compatible) reset internally
++		 * while being configured and report "unconfigured"; the vendor
++		 * driver ignores this. Tolerate it for those only.
++		 */
++		if (rmi_get_platform_data(rmi_dev)->pdt_fallback_size) {
++			dev_warn(&fn->dev,
++				 "Device reset during configuration (status %#02x); continuing.\n",
++				 RMI_F01_STATUS_CODE(device_status));
++		} else {
++			dev_err(&fn->dev,
++				"Device was reset during configuration process, status: %#02x!\n",
++				RMI_F01_STATUS_CODE(device_status));
++			return -EINVAL;
++		}
+ 	}
+ 
+ 	dev_set_drvdata(&fn->dev, f01);
+diff --git a/drivers/input/rmi4/rmi_f12.c b/drivers/input/rmi4/rmi_f12.c
+index 841884d96..4614cf468 100644
+--- a/drivers/input/rmi4/rmi_f12.c
++++ b/drivers/input/rmi4/rmi_f12.c
+@@ -253,6 +253,45 @@ static void rmi_f12_process_objects(struct f12_data *f12, u8 *data1, u32 size)
+ 		rmi_2d_sensor_abs_report(sensor, &sensor->objs[i], i);
+ }
+ 
++static int rmi_f12_set_hardcoded_desc(struct rmi_function *fn, struct f12_data *f12)
++{
++	struct rmi_2d_sensor *sensor = &f12->sensor;
++	struct rmi_register_desc_item *reg_desc;
++
++	/* We have no f12->data_reg_desc, so the pkt_size is 0, override it with
++	 * a somewhat sensible default (this corresponds to 10 fingers).
++	 */
++	sensor->pkt_size = 88;
++
++	/*
++	 * There are no register descriptors to get these values from.
++	 * We set them to high values to either be overwritten by the clip
++	 * properties from devicetree, or to just not get in the way.
++	 */
++	sensor->max_x = 65535;
++	sensor->max_y = 65535;
++
++	/*
++	 * Create the Data1 register descriptor so that touch events
++	 * can work properly.
++	 */
++	reg_desc = devm_kcalloc(&fn->dev, 1,
++			sizeof(struct rmi_register_desc_item), GFP_KERNEL);
++	if (!reg_desc)
++		return -ENOMEM;
++	reg_desc->reg = 1;
++	reg_desc->reg_size = 80;
++	reg_desc->num_subpackets = 10;
++
++	f12->data1 = reg_desc;
++	f12->data1_offset = 0;
++	sensor->nbr_fingers = reg_desc->num_subpackets;
++	sensor->report_abs = 1;
++	sensor->attn_size += reg_desc->reg_size;
++
++	return 0;
++}
++
+ static irqreturn_t rmi_f12_attention(int irq, void *ctx)
+ {
+ 	struct rmi_function *fn = ctx;
+@@ -377,6 +416,40 @@ static int rmi_f12_config(struct rmi_function *fn)
+ 	return 0;
+ }
+ 
++static int rmi_f12_sensor_init(struct rmi_function *fn, struct f12_data *f12)
++{
++	struct rmi_2d_sensor *sensor = &f12->sensor;
++
++	sensor->fn = fn;
++	f12->data_addr = fn->fd.data_base_addr;
++
++	/* On quirky devices that don't have a data_reg_desc we hardcode the packet
++	 * in rmi_f12_set_hardcoded_desc(). Make sure not to set it to 0 here.
++	 */
++	if (!sensor->pkt_size)
++		sensor->pkt_size = rmi_register_desc_calc_size(&f12->data_reg_desc);
++
++	sensor->axis_align =
++		f12->sensor_pdata.axis_align;
++
++	sensor->x_mm = f12->sensor_pdata.x_mm;
++	sensor->y_mm = f12->sensor_pdata.y_mm;
++	sensor->dribble = f12->sensor_pdata.dribble;
++
++	if (sensor->sensor_type == rmi_sensor_default)
++		sensor->sensor_type =
++			f12->sensor_pdata.sensor_type;
++
++	rmi_dbg(RMI_DEBUG_FN, &fn->dev, "%s: data packet size: %u\n", __func__,
++		sensor->pkt_size);
++
++	sensor->data_pkt = devm_kzalloc(&fn->dev, sensor->pkt_size, GFP_KERNEL);
++	if (!sensor->data_pkt)
++		return -ENOMEM;
++
++	return 0;
++}
++
+ static int rmi_f12_probe(struct rmi_function *fn)
+ {
+ 	struct f12_data *f12;
+@@ -392,6 +465,7 @@ static int rmi_f12_probe(struct rmi_function *fn)
+ 	size_t pkt_size;
+ 	int irq_mask_size;
+ 	int i;
++	bool hardcoded_desc_quirk = false;
+ 
+ 	rmi_dbg(RMI_DEBUG_FN, &fn->dev, "%s\n", __func__);
+ 
+@@ -406,9 +480,9 @@ static int rmi_f12_probe(struct rmi_function *fn)
+ 	++query_addr;
+ 
+ 	if (!(buf & BIT(0))) {
+-		dev_err(&fn->dev,
+-			"Behavior of F12 without register descriptors is undefined.\n");
+-		return -ENODEV;
++		rmi_dbg(RMI_DEBUG_FN, &fn->dev,
++			"No register descriptors defined for F12, using fallback\n");
++		hardcoded_desc_quirk = true;
+ 	}
+ 
+ 	f12 = devm_kzalloc(&fn->dev, struct_size(f12, irq_mask, irq_mask_size * 2),
+@@ -429,6 +503,21 @@ static int rmi_f12_probe(struct rmi_function *fn)
+ 		f12->sensor_pdata = pdata->sensor_pdata;
+ 	}
+ 
++	if (hardcoded_desc_quirk) {
++		sensor = &f12->sensor;
++		dev_set_drvdata(&fn->dev, f12);
++
++		ret = rmi_f12_set_hardcoded_desc(fn, f12);
++		if (ret)
++			return ret;
++
++		ret = rmi_f12_sensor_init(fn, f12);
++		if (ret)
++			return ret;
++
++		goto skip_register_desc;
++	}
++
+ 	ret = rmi_f12_read_register_descs(fn, f12, query_addr);
+ 	if (ret)
+ 		return ret;
+@@ -529,6 +618,7 @@ static int rmi_f12_probe(struct rmi_function *fn)
+ 		data_offset += item->reg_size;
+ 	}
+ 
++skip_register_desc:
+ 	/* allocate the in-kernel tracking buffers */
+ 	sensor->tracking_pos = devm_kcalloc(&fn->dev, sensor->nbr_fingers,
+ 					    sizeof(*sensor->tracking_pos),
+diff --git a/drivers/input/rmi4/rmi_f55.c b/drivers/input/rmi4/rmi_f55.c
+index a0877d32a..87e7922a1 100644
+--- a/drivers/input/rmi4/rmi_f55.c
++++ b/drivers/input/rmi4/rmi_f55.c
+@@ -52,6 +52,11 @@ static int rmi_f55_detect(struct rmi_function *fn)
+ 
+ 	f55->num_rx_electrodes = f55->qry[F55_NUM_RX_OFFSET];
+ 	f55->num_tx_electrodes = f55->qry[F55_NUM_TX_OFFSET];
++	if (!f55->num_rx_electrodes || !f55->num_tx_electrodes) {
++		dev_err(&fn->dev, "%s: F55 query returned no electrodes, giving up\n",
++			__func__);
++		return -EINVAL;
++	}
+ 
+ 	f55->cfg_num_rx_electrodes = f55->num_rx_electrodes;
+ 	f55->cfg_num_tx_electrodes = f55->num_tx_electrodes;
+diff --git a/include/linux/rmi.h b/include/linux/rmi.h
+index ab7eea01a..4ba2cefac 100644
+--- a/include/linux/rmi.h
++++ b/include/linux/rmi.h
+@@ -214,6 +214,9 @@ struct rmi_device_platform_data {
+ 	int reset_delay_ms;
+ 	int irq;
+ 
++	unsigned int pdt_fallback_size;
++	const u8 *pdt_fallback_desc;
++
+ 	struct rmi_device_platform_data_spi spi_data;
+ 
+ 	/* function handler pdata */

@@ -18,7 +18,7 @@ UFS storage and a microSD slot.
 | postmarketOS from `userdata`, ssh `user@172.16.42.1` | done (8 Dec 2026) |
 | microSD (stock values collected, needs a card to test) | later |
 | Display: AMS641RW01 panel driver (generated, `kernel/panel/`), msm DRM console | done (8 Dec 2026) |
-| Touch: Synaptics S3706 (RMI4) on i2c9 | written, testing |
+| Touch: Synaptics S3706 (RMI4) on i2c9 | chip found; replacement-display controller needs the aftermarket S3706B quirks (kernel patch 0002), testing |
 | aarch64 build of the Cheip OS shell | not in the project yet |
 
 ## What's here

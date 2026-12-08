@@ -86,6 +86,9 @@ CONFIG_PHY_QCOM_QMP=y
 CONFIG_PHY_QCOM_QMP_UFS=y
 # realme XT (RMX1921): display panel, kernel/panel/panel-samsung-ams641rw01.c
 CONFIG_DRM_PANEL_SAMSUNG_AMS641RW01=m
+# realme XT: readable console on a 1080x2340 panel (fbcon=font:TER16x32)
+CONFIG_FONTS=y
+CONFIG_FONT_TER16x32=y
 KC
 pmbootstrap checksum "$KPKG"
 cp "$KAPK" "$CHEIP_OUT/kernel-APKBUILD.txt"

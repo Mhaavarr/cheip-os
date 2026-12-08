@@ -20,7 +20,8 @@ deviceinfo_getty="ttyMSM0;115200"
 # Bootloader related
 # clk_ignore_unused pd_ignore_unused: keep what the bootloader turned on,
 # otherwise the display (and more) stops at about 0.65 s.
-deviceinfo_kernel_cmdline="console=ttyMSM0,115200 console=tty0 clk_ignore_unused pd_ignore_unused"
+# fbcon=font:TER16x32: the 8x16 default gives 135x146 tiny characters.
+deviceinfo_kernel_cmdline="console=ttyMSM0,115200 console=tty0 clk_ignore_unused pd_ignore_unused fbcon=font:TER16x32"
 deviceinfo_flash_method="fastboot"
 deviceinfo_generate_bootimg="true"
 deviceinfo_append_dtb="true"

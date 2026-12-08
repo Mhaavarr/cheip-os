@@ -16,6 +16,8 @@ Restart=always
 RestartSec=2
 # the shell is the last thing to go when memory runs out
 OOMScoreAdjust=-800
+# the shell locks its memory so it is never swapped out while drawing
+LimitMEMLOCK=infinity
 
 [Install]
 WantedBy=graphical.target

@@ -12,7 +12,7 @@ for c in clang clang++; do
 	cat > $o <<EOS
 #!/bin/sh
 for a do shift; case "\$a" in --target=*|-march=*|-mcpu=*) ;; *) set -- "\$@" "\$a" ;; esac; done
-exec $c --target=$T --sysroot=$SYSROOT -mcpu=cortex-a55 -fuse-ld=lld "\$@"
+exec $c --target=$T --sysroot=$SYSROOT -march=armv8.2-a+fp16+rcpc+crypto -fuse-ld=lld "\$@"
 EOS
 	chmod +x $o
 done
@@ -20,8 +20,11 @@ export CC_aarch64_unknown_linux_musl=/tmp/cc-aarch64
 export CXX_aarch64_unknown_linux_musl=/tmp/cxx-aarch64
 export AR_aarch64_unknown_linux_musl=llvm-ar
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER=/tmp/cc-aarch64
-# dynamic musl, like everything else on the phone; A55 code runs on both cores types
-export RUSTFLAGS="-C target-feature=-crt-static -C target-cpu=cortex-a55"
+# Dynamic musl, like everything else on the phone. Only the CPU features the
+# SDM712 reports (/proc/cpuinfo: atomics fphp asimdhp asimdrdm lrcpc, no
+# asimddp): "cortex-a55" turns on dot product, which the Kryo 360 lacks
+# (SIGILL at start, test 35)
+export RUSTFLAGS="-C target-cpu=generic -C target-feature=-crt-static,+v8.2a,+lse,+rdm,+rcpc,+fp16,+crc,+aes,+sha2,-dotprod"
 export PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_SYSROOT_DIR=$SYSROOT
 export PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/share/pkgconfig
 export BINDGEN_EXTRA_CLANG_ARGS="--target=$T --sysroot=$SYSROOT"

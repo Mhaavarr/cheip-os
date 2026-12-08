@@ -1,14 +1,18 @@
 [Unit]
 Description=realme XT Wi-Fi calibration from persist
-DefaultDependencies=no
-After=local-fs.target systemd-udev-settle.service
-Before=msm-firmware-loader.service rmtfs.service tqftpserv.service
-ConditionPathExists=/dev/disk/by-partlabel/persist
+# Needs persist; ath10k asks for the board file only after the modem DSP
+# has its WLAN firmware from tqftpserv, so running before tqftpserv is early
+# enough. (Not before msm-firmware-loader: that one runs before udevd, and
+# ordering this unit before it made an ordering cycle that stalled boot.)
+Requires=dev-disk-by\x2dpartlabel-persist.device
+After=dev-disk-by\x2dpartlabel-persist.device
+Before=tqftpserv.service tqftpserv-populate-readwrite.service rmtfs.service
 
 [Service]
 Type=oneshot
 ExecStart=/usr/libexec/realme-wlan-board
 RemainAfterExit=yes
+TimeoutStartSec=30
 
 [Install]
-WantedBy=sysinit.target
+WantedBy=multi-user.target

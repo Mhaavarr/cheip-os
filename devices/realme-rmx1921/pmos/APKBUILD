@@ -2,7 +2,7 @@
 pkgname=device-realme-rmx1921
 pkgdesc="realme XT"
 pkgver=1
-pkgrel=4
+pkgrel=5
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"

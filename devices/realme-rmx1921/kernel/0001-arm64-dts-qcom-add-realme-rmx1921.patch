@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,542 @@
+@@ -0,0 +1,558 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -177,6 +177,23 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +		startup-delay-us = <10000>;
 +	};
 +
++	/*
++	 * Touch reset, released after the 2.8 V supply like the realme driver
++	 * does (2.8 V on, 10 ms, reset high, 80 ms): the replacement-display
++	 * controller only starts properly from a held reset.
++	 */
++	ts_reset: ts-reset-regulator {
++		compatible = "regulator-fixed";
++		regulator-name = "ts_reset";
++		regulator-min-microvolt = <2800000>;
++		regulator-max-microvolt = <2800000>;
++		vin-supply = <&ts_vdd_2p8>;
++
++		gpio = <&tlmm 99 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++		startup-delay-us = <80000>;
++	};
++
 +	vph_pwr: vph-pwr-regulator {
 +		compatible = "regulator-fixed";
 +		regulator-name = "vph_pwr";
@@ -288,7 +305,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +		pinctrl-names = "default";
 +		pinctrl-0 = <&ts_default>;
 +
-+		vdd-supply = <&ts_vdd_2p8>;
++		vdd-supply = <&ts_reset>;
 +		vio-supply = <&vreg_l8a_1p8>;
 +
 +		syna,reset-delay-ms = <200>;
@@ -488,14 +505,13 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +&tlmm {
 +	gpio-reserved-ranges = <0 4>, <81 4>;
 +
-+	/* stock ts_int_active / ts_reset_active */
++	/* stock ts_int_active / ts_reset_active; reset level from ts_reset */
 +	ts_default: ts-default-state {
 +		reset-pins {
 +			pins = "gpio99";
 +			function = "gpio";
 +			drive-strength = <8>;
 +			bias-pull-up;
-+			output-high;
 +		};
 +
 +		int-pins {

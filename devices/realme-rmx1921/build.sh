@@ -104,6 +104,12 @@ if [ -n "$KCFG" ]; then
 		sudo grep -q "^CONFIG_$o=y" "$KCFG" || { echo "::error::kernel lacks CONFIG_$o=y (see kernel-config-storage.txt)"; exit 2; }
 	done
 	note "kernel has the UFS drivers built in"
+	# The device tree sources of exactly this kernel, so a DTB-only change
+	# can be compiled and swapped into boot.img in minutes, without a build
+	KSRC="$(dirname "$KCFG")"
+	sudo tar -C "$KSRC" -cJf "$CHEIP_OUT/dts-tree.tar.xz" \
+		arch/arm64/boot/dts/qcom include/dt-bindings scripts/dtc/include-prefixes \
+		include/uapi/linux/input-event-codes.h 2>/dev/null || true
 else
 	echo "::warning::kernel .config not found, UFS options not verified"
 fi

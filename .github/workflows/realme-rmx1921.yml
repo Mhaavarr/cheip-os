@@ -32,8 +32,42 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           sudo modprobe loop || true
 
+      - name: Prepare pmbootstrap
+        run: |
+          yes "" | pmbootstrap init >/dev/null 2>&1 || true
+          echo "WORK=$(pmbootstrap config work)" >> "$GITHUB_ENV"
+
+      # Compiler cache kept between builds: after the first build the kernel
+      # only recompiles what changed (minutes instead of most of an hour)
+      - name: Restore compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ env.WORK }}/cache_ccache_x86_64
+            ${{ env.WORK }}/cache_ccache_aarch64
+          key: ccache-rmx1921-${{ github.run_id }}
+          restore-keys: ccache-rmx1921-
+
+      - name: Compiler cache permissions
+        run: |
+          for d in "$WORK"/cache_ccache_x86_64 "$WORK"/cache_ccache_aarch64; do
+            [ -d "$d" ] && sudo chown -R 12345:12345 "$d" && echo "::notice::ccache restored: $(sudo du -sh "$d" | cut -f1) in $(basename "$d")"
+          done
+          true
+
       - name: Build
         run: CHEIP_OUT="$PWD/out" bash devices/realme-rmx1921/build.sh
+
+      - name: Save compiler cache
+        if: always()
+        run: sudo chmod -R a+rX "$WORK"/cache_ccache_* 2>/dev/null; sudo du -sh "$WORK"/cache_ccache_* 2>/dev/null || true
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            ${{ env.WORK }}/cache_ccache_x86_64
+            ${{ env.WORK }}/cache_ccache_aarch64
+          key: ccache-rmx1921-${{ github.run_id }}
 
       - name: Upload boot image
         if: always()
@@ -57,7 +91,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/logs && cp out/*.txt /tmp/logs/ 2>/dev/null || true
-          cp out/boot.img out/*.dtb out/SHA256SUMS /tmp/logs/ 2>/dev/null || true
+          cp out/boot.img out/*.dtb out/SHA256SUMS out/dts-tree.tar.xz /tmp/logs/ 2>/dev/null || true
           WORK="$(pmbootstrap config work 2>/dev/null || true)"
           [ -n "$WORK" ] && sudo tail -n 2000 "$WORK/log.txt" > /tmp/logs/pmbootstrap-log.txt 2>/dev/null || true
           echo "${{ github.sha }} ${{ job.status }} run ${{ github.run_id }}" > /tmp/logs/RESULT.txt

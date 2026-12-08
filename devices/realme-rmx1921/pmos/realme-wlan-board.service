@@ -1,0 +1,14 @@
+[Unit]
+Description=realme XT Wi-Fi calibration from persist
+DefaultDependencies=no
+After=local-fs.target systemd-udev-settle.service
+Before=msm-firmware-loader.service rmtfs.service tqftpserv.service
+ConditionPathExists=/dev/disk/by-partlabel/persist
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/realme-wlan-board
+RemainAfterExit=yes
+
+[Install]
+WantedBy=sysinit.target

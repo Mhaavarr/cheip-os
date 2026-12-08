@@ -2,3 +2,5 @@
 enable msm-firmware-loader*.service
 enable rmtfs.service
 enable tqftpserv.service
+enable realme-wlan-board.service
+enable NetworkManager.service

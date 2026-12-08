@@ -2,7 +2,7 @@
 pkgname=device-realme-rmx1921
 pkgdesc="realme XT"
 pkgver=1
-pkgrel=3
+pkgrel=4
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -13,6 +13,9 @@ depends="
 	linux-postmarketos-qcom-sdm670
 	mkbootimg
 	msm-firmware-loader
+	networkmanager
+	networkmanager-cli
+	networkmanager-wifi
 	postmarketos-base
 	rmtfs
 	tqftpserv
@@ -25,6 +28,8 @@ source="
 	realme-rmx1921-rmtfs-readonly.conf
 	80-realme-rmx1921.preset
 	realme-rmx1921-modules.conf
+	realme-wlan-board
+	realme-wlan-board.service
 "
 
 build() {
@@ -43,4 +48,12 @@ package() {
 		"$pkgdir"/usr/lib/systemd/system-preset/80-realme-rmx1921.preset
 	install -Dm644 "$srcdir"/realme-rmx1921-modules.conf \
 		"$pkgdir"/usr/lib/modules-load.d/realme-rmx1921.conf
+	install -Dm755 "$srcdir"/realme-wlan-board \
+		"$pkgdir"/usr/libexec/realme-wlan-board
+	install -Dm644 "$srcdir"/realme-wlan-board.service \
+		"$pkgdir"/usr/lib/systemd/system/realme-wlan-board.service
+	# Wi-Fi board file, generated at boot from persist into /run
+	mkdir -p "$pkgdir"/usr/lib/firmware/updates/ath10k/WCN3990/hw1.0
+	ln -s /run/realme-wlan/board-2.bin \
+		"$pkgdir"/usr/lib/firmware/updates/ath10k/WCN3990/hw1.0/board-2.bin
 }

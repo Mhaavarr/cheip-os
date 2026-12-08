@@ -1,0 +1,47 @@
+#!/bin/sh
+# realme XT: build the ath10k board file for the WCN3990 from the phone's own
+# calibration data (persist/bdwlan_19651.bin, opened read-only) into /run, at
+# every boot, before the modem DSP starts. The vendor data never leaves the
+# phone and is not packaged; /lib/firmware/updates/ath10k/WCN3990/hw1.0/
+# board-2.bin is a symlink to the generated file.
+# board-2.bin (ath10k board API 2): magic, then one BOARD element holding the
+# board names this phone reports over QMI and the board data.
+set -u
+src=bdwlan_19651.bin
+out=/run/realme-wlan/board-2.bin
+mnt=/run/realme-wlan/persist
+
+le32() {
+	printf "\\$(printf %03o $(($1 & 255)))\\$(printf %03o $((($1 >> 8) & 255)))"
+	printf "\\$(printf %03o $((($1 >> 16) & 255)))\\$(printf %03o $((($1 >> 24) & 255)))"
+}
+pad() { n=$(( (4 - $1 % 4) % 4 )); while [ "$n" -gt 0 ]; do printf '\000'; n=$((n - 1)); done; }
+al() { echo $(( ($1 + 3) / 4 * 4 )); }
+
+mkdir -p "$mnt" || exit 1
+mount -o ro,noload /dev/disk/by-partlabel/persist "$mnt" || { echo "realme-wlan-board: cannot mount persist"; exit 1; }
+if [ ! -s "$mnt/$src" ]; then
+	echo "realme-wlan-board: $src not found on persist"
+	umount "$mnt"; exit 1
+fi
+cp "$mnt/$src" /run/realme-wlan/bd.bin
+umount "$mnt"
+
+n1="bus=snoc,qmi-board-id=ff,qmi-chip-id=140,variant=realme_rmx1921"
+n2="bus=snoc,qmi-board-id=ff,qmi-chip-id=140"
+n3="bus=snoc,qmi-board-id=ff"
+bd=$(wc -c < /run/realme-wlan/bd.bin)
+inner=0
+for n in "$n1" "$n2" "$n3"; do inner=$((inner + 8 + $(al ${#n}))); done
+inner=$((inner + 8 + $(al "$bd")))
+
+{
+	printf 'QCA-ATH10K-BOARD\000'; pad 17
+	le32 0; le32 "$inner"
+	for n in "$n1" "$n2" "$n3"; do
+		le32 0; le32 ${#n}; printf '%s' "$n"; pad ${#n}
+	done
+	le32 1; le32 "$bd"; cat /run/realme-wlan/bd.bin; pad "$bd"
+} > "$out.tmp" && mv "$out.tmp" "$out"
+rm -f /run/realme-wlan/bd.bin
+echo "realme-wlan-board: $out from persist/$src ($bd bytes)"

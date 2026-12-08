@@ -139,7 +139,8 @@ if [ -n "$KTAR" ]; then
 	rm -rf /tmp/kdts && mkdir -p /tmp/kdts
 	tar -C /tmp/kdts --strip-components=1 -xzf "$KTAR" \
 		--wildcards '*/arch/arm64/boot/dts/qcom' '*/include/dt-bindings' \
-		'*/scripts/dtc/include-prefixes' '*/include/uapi/linux/input-event-codes.h' 2>/dev/null || true
+		'*/scripts/dtc/include-prefixes' '*/include/uapi/linux/input-event-codes.h' \
+		'*/drivers/input/misc/qcom-spmi-haptics.c' 2>/dev/null || true
 	tar -C /tmp/kdts -cJf "$CHEIP_OUT/dts-tree.tar.xz" . && note "dts-tree.tar.xz saved ($(du -h "$CHEIP_OUT/dts-tree.tar.xz" | cut -f1))"
 else
 	echo "::warning::kernel source archive not found in cache_distfiles, no dts-tree.tar.xz"

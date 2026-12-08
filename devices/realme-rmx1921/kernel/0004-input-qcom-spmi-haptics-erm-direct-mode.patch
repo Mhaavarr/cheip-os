@@ -1,0 +1,63 @@
+From: Mhaavarr <Mhaavarr@users.noreply.github.com>
+Subject: [PATCH] input: qcom-spmi-haptics: ERM actuators in direct mode
+
+The realme XT has an ERM vibration motor on the PM660 haptics block
+(stock qpnp-haptics: qcom,actuator-type = <1>, play-mode "direct",
+3.0 V). The driver turned ERMs and direct mode away, although its enable
+and disable paths already handle direct mode (no play IRQ, no buffer).
+
+Accept HAP_TYPE_ERM together with HAP_PLAY_DIRECT, and read qcom,vmax as
+the ceiling for the voltage an effect asks for, so a full-strength
+rumble cannot push the motor above its rating.
+
+---
+--- a/drivers/input/misc/qcom-spmi-haptics.c
++++ b/drivers/input/misc/qcom-spmi-haptics.c
+@@ -163,2 +163,3 @@
+  * @vmax: Max voltage to use when playing.
++ * @vmax_limit: Highest voltage the actuator may get (qcom,vmax).
+  * @current_limit: The current limit for this hardware (400mA or 800mA).
+@@ -188,2 +189,3 @@
+ 	u32 vmax;
++	u32 vmax_limit;
+ 	u32 current_limit;
+@@ -304,3 +306,3 @@
+ 
+-	vmax_mv = clamp_t(u32, vmax_mv, HAP_VMAX_MIN_MV, HAP_VMAX_MAX_MV);
++	vmax_mv = clamp_t(u32, vmax_mv, HAP_VMAX_MIN_MV, haptics->vmax_limit);
+ 
+@@ -815,3 +817,3 @@
+ 
+-	// We only support LRAs for now
++	// LRAs, and ERMs driven in direct mode
+ 	haptics->actuator_type = HAP_TYPE_LRA;
+@@ -819,3 +821,3 @@
+ 	if (!ret) {
+-		if (val != HAP_TYPE_LRA) {
++		if (val != HAP_TYPE_LRA && val != HAP_TYPE_ERM) {
+ 			dev_err(&pdev->dev, "qcom,actuator-type (%d) isn't supported\n", val);
+@@ -827,3 +829,3 @@
+ 
+-	// Only buffer mode is currently supported
++	// Buffer mode, or direct mode (the output follows vmax while playing)
+ 	haptics->play_mode = HAP_PLAY_BUFFER;
+@@ -831,3 +833,3 @@
+ 	if (!ret) {
+-		if (val != HAP_PLAY_BUFFER) {
++		if (val != HAP_PLAY_BUFFER && val != HAP_PLAY_DIRECT) {
+ 			dev_err(&pdev->dev, "qcom,play-mode (%d) isn't supported\n", val);
+@@ -839,2 +841,14 @@
+ 
++	if (haptics->actuator_type == HAP_TYPE_ERM &&
++	    haptics->play_mode != HAP_PLAY_DIRECT) {
++		dev_err(&pdev->dev, "ERM actuators need qcom,play-mode = <HAP_PLAY_DIRECT>\n");
++		ret = -EINVAL;
++		goto register_fail;
++	}
++
++	// Ceiling for the voltage a strong effect asks for
++	haptics->vmax_limit = HAP_VMAX_MAX_MV;
++	if (!of_property_read_u32(node, "qcom,vmax", &val))
++		haptics->vmax_limit = clamp_t(u32, val, HAP_VMAX_MIN_MV, HAP_VMAX_MAX_MV);
++
+ 	ret = of_property_read_u32(node, "qcom,wave-play-rate-us", &val);

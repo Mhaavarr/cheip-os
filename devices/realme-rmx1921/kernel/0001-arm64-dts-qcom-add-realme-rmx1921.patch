@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,564 @@
+@@ -0,0 +1,578 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -347,6 +347,20 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +			syna,max-fingers = <5>;
 +			syna,data1-offset = <2>;
 +		};
++	};
++};
++
++/*
++ * Stock i2c@a88000: battery fuel gauge (oppo,bq27541-battery driver; the
++ * chip reports device type 0x0421, a BQ27411), the VOOC fast-charge MCU at
++ * 0x26 and the other charger parts, left alone here.
++ */
++&i2c10 {
++	status = "okay";
++
++	fuel-gauge@55 {
++		compatible = "ti,bq27411";
++		reg = <0x55>;
 +	};
 +};
 +

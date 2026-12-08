@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,690 @@
+@@ -0,0 +1,738 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -237,6 +237,37 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +		gpio = <&tlmm 99 GPIO_ACTIVE_HIGH>;
 +		enable-active-high;
 +		startup-delay-us = <80000>;
++	};
++
++	/*
++	 * Volume keys: plain GPIOs on the SoC (stock gpio_keys: up tlmm 24,
++	 * down tlmm 92, active low, external pull-ups). The PMIC RESIN line
++	 * gives no events on this phone.
++	 */
++	gpio-keys {
++		compatible = "gpio-keys";
++		autorepeat;
++
++		pinctrl-0 = <&vol_up_default>, <&vol_down_default>;
++		pinctrl-names = "default";
++
++		key-vol-up {
++			label = "Volume Up";
++			linux,code = <KEY_VOLUMEUP>;
++			gpios = <&tlmm 24 GPIO_ACTIVE_LOW>;
++			debounce-interval = <15>;
++			linux,can-disable;
++			wakeup-source;
++		};
++
++		key-vol-down {
++			label = "Volume Down";
++			linux,code = <KEY_VOLUMEDOWN>;
++			gpios = <&tlmm 92 GPIO_ACTIVE_LOW>;
++			debounce-interval = <15>;
++			linux,can-disable;
++			wakeup-source;
++		};
 +	};
 +
 +	vph_pwr: vph-pwr-regulator {
@@ -521,9 +552,10 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +	status = "okay";
 +};
 +
++/* RESIN gives no events on this phone: volume down is gpio-keys */
 +&pon_resin {
 +	linux,code = <KEY_VOLUMEDOWN>;
-+	status = "okay";
++	status = "disabled";
 +};
 +
 +&qupv3_id_1 {
@@ -652,6 +684,22 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +			drive-strength = <8>;
 +			bias-disable;
 +		};
++	};
++
++	/* stock key_vol_up_default */
++	vol_up_default: vol-up-default-state {
++		pins = "gpio24";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	/* stock key_vol_down_default */
++	vol_down_default: vol-down-default-state {
++		pins = "gpio92";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
 +	};
 +
 +	/* stock sde_dsi_active / sde_te_active */

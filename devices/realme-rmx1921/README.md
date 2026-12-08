@@ -17,7 +17,7 @@ UFS storage and a microSD slot.
 | Internal storage (UFS, Samsung KM5H7001DM 64 GB, one lane) | done (8 Dec 2026) |
 | postmarketOS from `userdata`, ssh `user@172.16.42.1` | done (8 Dec 2026) |
 | microSD (stock values collected, needs a card to test) | later |
-| Display: AMS641RW01 panel driver (generated, `kernel/panel/`) | written, testing |
+| Display: AMS641RW01 panel driver (generated, `kernel/panel/`), msm DRM console | done (8 Dec 2026) |
 | Touch | later |
 | aarch64 build of the Cheip OS shell | not in the project yet |
 

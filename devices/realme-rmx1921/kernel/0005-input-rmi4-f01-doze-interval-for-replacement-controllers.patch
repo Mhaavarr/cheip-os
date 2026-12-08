@@ -1,0 +1,59 @@
+From: Mhaavarr <Mhaavarr@users.noreply.github.com>
+Subject: [PATCH] input: rmi4: f01: doze interval for replacement controllers
+
+The realme XT replacement touch controller (read with syna,pdt-override)
+answers no F01 query, so has_adjustable_doze stays false and the doze
+interval from the devicetree (syna,doze-interval-ms) was never written.
+Its F01 control 2 is still the doze interval: the realme Android driver
+writes 0x01 there (10 ms). Measured on the phone with a probe tool: the
+controller reports about 25 times a second with it, 15 without.
+
+Write only the doze interval for such controllers, at probe and when F01
+is configured again after a reset. Real controllers are unchanged.
+
+---
+--- a/drivers/input/rmi4/rmi_f01.c
++++ b/drivers/input/rmi4/rmi_f01.c
+@@ -483,6 +483,25 @@
+ 	ctrl_base_addr++;
+ 	ctrl_base_addr += f01->num_of_irq_regs;
+ 
++	/*
++	 * Replacement controllers read through "syna,pdt-override" answer no
++	 * query, so has_adjustable_doze is not known; their F01 control 2 is
++	 * still the doze interval (the realme XT Android driver writes it
++	 * there). Set it when the devicetree asks: a 10 ms doze interval
++	 * raises the report rate of the realme XT replacement controller.
++	 */
++	if (!f01->properties.has_adjustable_doze && pdata->pdt_override_size &&
++	    pdata->power_management.doze_interval) {
++		f01->doze_interval_addr = ctrl_base_addr;
++		f01->device_control.doze_interval =
++			pdata->power_management.doze_interval;
++		error = rmi_write(rmi_dev, f01->doze_interval_addr,
++				  f01->device_control.doze_interval);
++		if (error)
++			dev_warn(&fn->dev,
++				 "Failed to write F01 doze interval: %d\n", error);
++	}
++
+ 	/* read control register */
+ 	if (f01->properties.has_adjustable_doze) {
+ 		f01->doze_interval_addr = ctrl_base_addr;
+@@ -620,6 +639,16 @@
+ 		return error;
+ 	}
+ 
++	/* replacement controller: only the doze interval (see probe) */
++	if (!f01->properties.has_adjustable_doze &&
++	    f01->doze_interval_addr && f01->device_control.doze_interval) {
++		error = rmi_write(fn->rmi_dev, f01->doze_interval_addr,
++				  f01->device_control.doze_interval);
++		if (error)
++			dev_warn(&fn->dev,
++				 "Failed to write F01 doze interval: %d\n", error);
++	}
++
+ 	if (f01->properties.has_adjustable_doze) {
+ 		error = rmi_write(fn->rmi_dev, f01->doze_interval_addr,
+ 				  f01->device_control.doze_interval);

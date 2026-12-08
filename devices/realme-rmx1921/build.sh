@@ -89,6 +89,13 @@ CONFIG_DRM_PANEL_SAMSUNG_AMS641RW01=m
 # realme XT: readable console on a 1080x2340 panel (fbcon=font:TER16x32)
 CONFIG_FONTS=y
 CONFIG_FONT_TER16x32=y
+# realme XT: touchscreen, Synaptics S3706 (RMI4 over I2C)
+CONFIG_RMI4_CORE=y
+CONFIG_RMI4_I2C=y
+CONFIG_RMI4_F12=y
+# realme XT: battery fuel gauge TI BQ27541 at i2c 0x55 (module, unused until the DT node is added)
+CONFIG_BATTERY_BQ27XXX=m
+CONFIG_BATTERY_BQ27XXX_I2C=m
 KC
 pmbootstrap checksum "$KPKG"
 cp "$KAPK" "$CHEIP_OUT/kernel-APKBUILD.txt"
@@ -110,23 +117,32 @@ if [ "$rc" -ne 0 ]; then
 fi
 KAPKF="$(find "$WORK/packages" -name "$KPKG-*.apk" | sort | tail -1)"
 mkdir -p /tmp/kcheck && tar -xzif "$KAPKF" -C /tmp/kcheck 2>/dev/null || true
-KCFG="$(sudo find "$WORK"/chroot_buildroot_aarch64/home/pmos/build/src "$WORK"/chroot_native/home/pmos/build/src -maxdepth 2 -name .config 2>/dev/null | head -1)"
-if [ -n "$KCFG" ]; then
-	sudo grep -E "^(# )?CONFIG_(SCSI_UFS|PHY_QCOM_QMP|BLK_DEV_SD|SCSI|DRM_MSM|DRM_PANEL_SAMSUNG|DRM_MIPI_DSI|FB_SIMPLE|DRM_SIMPLEDRM)[A-Z_0-9]*[= ]" "$KCFG" | sort > "$CHEIP_OUT/kernel-config-storage.txt" || true
-	sudo grep -qE "^CONFIG_DRM_PANEL_SAMSUNG_AMS641RW01=(m|y)" "$KCFG" || { echo "::error::kernel lacks the AMS641RW01 panel driver (see kernel-config-storage.txt)"; exit 2; }
-	note "kernel config: $(sudo grep -E '^CONFIG_(DRM_MSM|DRM_PANEL_SAMSUNG_AMS641RW01)=' "$KCFG" | tr '\n' ' ')"
-	for o in SCSI_UFSHCD SCSI_UFSHCD_PLATFORM SCSI_UFS_QCOM PHY_QCOM_QMP_UFS BLK_DEV_SD; do
-		sudo grep -q "^CONFIG_$o=y" "$KCFG" || { echo "::error::kernel lacks CONFIG_$o=y (see kernel-config-storage.txt)"; exit 2; }
-	done
-	note "kernel has the UFS drivers built in"
-	# The device tree sources of exactly this kernel, so a DTB-only change
-	# can be compiled and swapped into boot.img in minutes, without a build
-	KSRC="$(dirname "$KCFG")"
-	sudo tar -C "$KSRC" -cJf "$CHEIP_OUT/dts-tree.tar.xz" \
-		arch/arm64/boot/dts/qcom include/dt-bindings scripts/dtc/include-prefixes \
-		include/uapi/linux/input-event-codes.h 2>/dev/null || true
+# pmbootstrap removes the kernel build directory after packaging: check what
+# matters in the package itself (built-in list and module files)
+BUILTIN="$(find /tmp/kcheck -name modules.builtin | head -1)"
+{
+	echo "# built in (modules.builtin)"
+	grep -E "ufs|qmp|rmi4|drm/msm|panel" "$BUILTIN" 2>/dev/null
+	echo "# modules"
+	find /tmp/kcheck -path "*drivers/gpu/drm/panel/*" -name "*ams641rw01*" -o -path "*rmi4*" -name "*.ko*"
+} > "$CHEIP_OUT/kernel-check.txt"
+for need in "ufs/core" "ufs-qcom" "phy-qcom-qmp-ufs" "rmi4/rmi_core" "rmi4/rmi_i2c" "drm/msm/msm"; do
+	grep -q "$need" "$BUILTIN" || { echo "::error::kernel lacks $need built in (see kernel-check.txt)"; exit 2; }
+done
+find /tmp/kcheck -name "panel-samsung-ams641rw01.ko*" | grep -q . || { echo "::error::panel-samsung-ams641rw01 module missing"; exit 2; }
+note "kernel package has UFS, RMI4 touch, msm DRM built in and the AMS641RW01 panel module"
+# Device tree sources of exactly this kernel, from the source archive
+# pmbootstrap downloaded, so a DTB-only change can be swapped into
+# boot.img in minutes without a build
+KTAR="$(ls "$WORK"/cache_distfiles/linux-sdm670-v*.tar.gz 2>/dev/null | head -1)"
+if [ -n "$KTAR" ]; then
+	rm -rf /tmp/kdts && mkdir -p /tmp/kdts
+	tar -C /tmp/kdts --strip-components=1 -xzf "$KTAR" \
+		--wildcards '*/arch/arm64/boot/dts/qcom' '*/include/dt-bindings' \
+		'*/scripts/dtc/include-prefixes' '*/include/uapi/linux/input-event-codes.h' 2>/dev/null || true
+	tar -C /tmp/kdts -cJf "$CHEIP_OUT/dts-tree.tar.xz" . && note "dts-tree.tar.xz saved ($(du -h "$CHEIP_OUT/dts-tree.tar.xz" | cut -f1))"
 else
-	echo "::warning::kernel .config not found, UFS options not verified"
+	echo "::warning::kernel source archive not found in cache_distfiles, no dts-tree.tar.xz"
 fi
 if find /tmp/kcheck -name "$DTB.dtb" | grep -q .; then
 	note "kernel built: $(basename "$KAPKF") contains $DTB.dtb"

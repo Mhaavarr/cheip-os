@@ -3,7 +3,8 @@ Subject: [PATCH] arm64: dts: qcom: add realme XT (RMX1921)
 
 Device tree for the realme XT (SDM712, project 19651): stock memory map,
 serial, USB peripheral, keys, UFS internal storage (one lane, sm7150 PHY),
-display (Samsung AMS641RW01 on DSI0, command mode), oppo,prjversion so the
+display (Samsung AMS641RW01 on DSI0, command mode), touchscreen (Synaptics
+S3706 on i2c9), oppo,prjversion so the
 realme bootloader picks this DTB, and stub targets for the stock dtbo
 overlay it always applies. The Makefile line is added by build.sh, so this
 patch only creates new files and applies to any sdm670 kernel tree.
@@ -11,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,450 @@
+@@ -0,0 +1,526 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -29,6 +30,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +#include <dt-bindings/input/input.h>
 +#include <dt-bindings/clock/qcom,gcc-sdm845.h>
 +#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/interrupt-controller/irq.h>
 +#include "sdm670.dtsi"
 +#include "pm660.dtsi"
 +#include "pm660l.dtsi"
@@ -160,6 +162,21 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +		};
 +	};
 +
++	/*
++	 * Touchscreen 2.8 V: an external switch enabled by PM660 GPIO 13
++	 * (stock enable2v8_gpio of the synaptics-s3706 node)
++	 */
++	ts_vdd_2p8: ts-vdd-2p8-regulator {
++		compatible = "regulator-fixed";
++		regulator-name = "ts_vdd_2p8";
++		regulator-min-microvolt = <2800000>;
++		regulator-max-microvolt = <2800000>;
++
++		gpio = <&pm660_gpios 13 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++		startup-delay-us = <10000>;
++	};
++
 +	vph_pwr: vph-pwr-regulator {
 +		compatible = "regulator-fixed";
 +		regulator-name = "vph_pwr";
@@ -252,6 +269,48 @@ patch only creates new files and applies to any sdm670 kernel tree.
 + * Supplies, reset gpio26 and TE gpio10 from the stock panel and display
 + * nodes (dsi_rm19651samsung_ams641rw01_1080_2340_cmd_display).
 + */
++/*
++ * Touchscreen: Synaptics S3706 on i2c9 (stock i2c@a84000) at 0x20,
++ * irq gpio125, reset gpio99 (held high by pinctrl, like the OnePlus 6
++ * with the same chip and pins), vio pm660_l8.
++ */
++&i2c9 {
++	clock-frequency = <400000>;
++	status = "okay";
++
++	touchscreen@20 {
++		compatible = "syna,rmi4-s3706b", "syna,rmi4-i2c";
++		reg = <0x20>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		interrupts-extended = <&tlmm 125 IRQ_TYPE_EDGE_FALLING>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&ts_default>;
++
++		vdd-supply = <&ts_vdd_2p8>;
++		vio-supply = <&vreg_l8a_1p8>;
++
++		syna,reset-delay-ms = <200>;
++		syna,startup-delay-ms = <200>;
++
++		rmi4-f01@1 {
++			reg = <0x01>;
++			syna,nosleep-mode = <1>;
++		};
++
++		rmi4-f12@12 {
++			reg = <0x12>;
++			touchscreen-x-mm = <69>;
++			touchscreen-y-mm = <148>;
++			syna,clip-x-high = <1079>;
++			syna,clip-y-high = <2339>;
++			syna,sensor-type = <1>;
++			syna,rezero-wait-ms = <200>;
++		};
++	};
++};
++
 +&mdss {
 +	status = "okay";
 +};
@@ -412,6 +471,24 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +
 +&tlmm {
 +	gpio-reserved-ranges = <0 4>, <81 4>;
++
++	/* stock ts_int_active / ts_reset_active */
++	ts_default: ts-default-state {
++		reset-pins {
++			pins = "gpio99";
++			function = "gpio";
++			drive-strength = <8>;
++			bias-pull-up;
++			output-high;
++		};
++
++		int-pins {
++			pins = "gpio125";
++			function = "gpio";
++			drive-strength = <8>;
++			bias-disable;
++		};
++	};
 +
 +	/* stock sde_dsi_active / sde_te_active */
 +	panel_default: panel-default-state {

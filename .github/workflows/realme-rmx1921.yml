@@ -81,7 +81,7 @@ jobs:
             out/boot-img-info.txt
             out/upstream-reference.txt
             out/kernel-APKBUILD.txt
-            out/kernel-config-storage.txt
+            out/kernel-check.txt
             out/*-error.txt
           if-no-files-found: warn
 

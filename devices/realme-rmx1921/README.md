@@ -12,9 +12,10 @@ UFS storage and a microSD slot.
 | Step | State |
 |---|---|
 | Bootloader unlock (realme In-Depth Test app) | done |
-| Device tree: memory map, serial, USB, framebuffer, keys | written, not booted yet |
-| Kernel + initramfs boot, USB networking | next |
-| Display, touch, storage (UFS, microSD) | later |
+| Device tree: memory map, serial, USB, framebuffer, keys | done |
+| Kernel + initramfs boot, USB networking, telnet at 172.16.42.1 | done (8 Dec 2026) |
+| microSD for the rootfs | next |
+| Display, touch, internal storage (UFS) | later |
 | aarch64 build of the Cheip OS shell | not in the project yet |
 
 ## What's here
@@ -26,17 +27,33 @@ UFS storage and a microSD slot.
   `deviceinfo`. The boot image layout (header v1, 4 KiB pages, base 0x0,
   DTB appended) is copied from the stock `boot.img`.
 - [`build.sh`](build.sh): builds kernel, rootfs and `boot.img` with
-  pmbootstrap. Run by `.github/workflows/realme-rmx1921.yml`.
+  pmbootstrap, then sets the `boot.img` header version like OrangeFox
+  (127.0.0, 2127-12). Run by `.github/workflows/realme-rmx1921.yml`.
+- [`tools/`](tools/): `gen-dtbo-sink.py` writes the `-dtbo-sink.dtsi` of
+  the patch from `dtbo-labels.txt` (label names only).
+
+## Flashing (fastboot, the phone has no `fastboot boot`)
+
+    fastboot --disable-verity --disable-verification flash vbmeta vbmeta.img   # once, stock vbmeta
+    fastboot flash boot boot.img
+    fastboot reboot
+
+Keep the **stock** `dtbo`: this bootloader refuses an empty, dummy or
+erased one. On Windows, give the `18d1:d001` device the "USB Composite
+Device" driver, not the Google ADB one, to get the USB network.
 
 ## Notes for whoever continues
 
 - `fastboot boot` is not supported ("unknown command"): every test is a
   `fastboot flash`. Back up `boot`, `dtbo`, `vbmeta` and `recovery` first.
 - The realme bootloader picks the base DTB by the root property
-  `oppo,prjversion` (19651 for this phone) and then applies a matching
-  overlay from `dtbo`. The realme overlay cannot apply to a mainline DTB
-  (no `__symbols__`, different labels), so `dtbo` needs an overlay that
-  matches board-id 8 and changes nothing.
+  `oppo,prjversion` (19651 for this phone), then applies a matching
+  overlay from the stock `dtbo`; if that fails it stays in fastboot. The
+  DTB therefore carries `/realme-overlay-sink`: a disabled stub node per
+  label the overlays reference, plus `__symbols__`. 73 of 76 stock entries
+  apply, those of this phone change nothing outside the sink.
+- Without `clk_ignore_unused pd_ignore_unused` the display, and with it
+  the console, stops at about 0.65 s.
 - The stock `vbmeta` describes a 16.6 MB boot image: flash it with
   verification disabled (`fastboot --disable-verity --disable-verification
   flash vbmeta vbmeta.img`), or the bootloader reports "the current image

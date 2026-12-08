@@ -99,11 +99,29 @@ pmbootstrap -y install --password cheip || {
 rm -rf /tmp/pmos-export && pmbootstrap export /tmp/pmos-export
 ls -la /tmp/pmos-export
 cp -L /tmp/pmos-export/boot.img "$CHEIP_OUT/boot.img"
+# The boot.img header carries an Android version and security patch level.
+# mkbootimg leaves them at 0; set them like OrangeFox does (127.0.0, 2127-12),
+# the highest values, so the security chip never sees a downgrade.
+python3 - "$CHEIP_OUT/boot.img" <<'PY'
+import struct, sys
+p = sys.argv[1]
+b = bytearray(open(p, 'rb').read())
+assert b[:8] == b'ANDROID!'
+v = (((127 << 14) | (0 << 7) | 0) << 11) | (((2127 - 2000) << 4) | 12)
+struct.pack_into('<I', b, 44, v)
+open(p, 'wb').write(b)
+print('os_version/patch level set to %#x' % v)
+PY
 for f in /tmp/pmos-export/*.img; do
 	case "$(basename "$f")" in boot.img) ;; *) cp -L "$f" "$CHEIP_OUT/rootfs-realme-rmx1921.img" ;; esac
 done
 DTBF="$(sudo find "$WORK"/chroot_rootfs_realme-rmx1921/boot -name "$DTB.dtb" 2>/dev/null | head -1)"
 [ -n "$DTBF" ] && sudo cp "$DTBF" "$CHEIP_OUT/$DTB.dtb"
+# The two things the realme bootloader needs, or it stays in fastboot
+for need in "oppo,prjversion" "realme-overlay-sink" "__symbols__"; do
+	sudo grep -qa "$need" "$CHEIP_OUT/$DTB.dtb" || { echo "::error::$DTB.dtb lacks $need"; exit 4; }
+done
+note "DTB has oppo,prjversion and the dtbo parking area"
 sudo chown -R "$(id -u):$(id -g)" "$CHEIP_OUT"
 [ -f "$CHEIP_OUT/rootfs-realme-rmx1921.img" ] && xz -T0 -6 "$CHEIP_OUT/rootfs-realme-rmx1921.img"
 

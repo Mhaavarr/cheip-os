@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,526 @@
+@@ -0,0 +1,542 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -294,6 +294,19 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +		syna,reset-delay-ms = <200>;
 +		syna,startup-delay-ms = <200>;
 +
++		/*
++		 * Used only when the controller's own PDT is empty, as with the
++		 * third-party controller of replacement displays: the register
++		 * map the realme driver reads (F12 4a/00/13/08, F01 2b/22/0d/06),
++		 * with the interrupt bit of F34 reserved so the touch interrupt
++		 * stays bit 2.
++		 */
++		syna,pdt-override = /bits/ 8 <
++			0x00 0x00 0x00 0x00 0x01 0x00	/* F34, interrupt bit only */
++			0x2b 0x22 0x0d 0x06 0x01 0x01	/* F01 */
++			0x4a 0x00 0x13 0x08 0x01 0x12	/* F12 */
++		>;
++
 +		rmi4-f01@1 {
 +			reg = <0x01>;
 +			syna,nosleep-mode = <1>;
@@ -307,6 +320,9 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +			syna,clip-y-high = <2339>;
 +			syna,sensor-type = <1>;
 +			syna,rezero-wait-ms = <200>;
++			/* replacement controller: 5 finger slots after 2 bytes */
++			syna,max-fingers = <5>;
++			syna,data1-offset = <2>;
 +		};
 +	};
 +};

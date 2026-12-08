@@ -1,0 +1,290 @@
+From: Mhaavarr <Mhaavarr@users.noreply.github.com>
+Subject: [PATCH] Input: synaptics-rmi4 - PDT from the devicetree for replacement controllers
+
+The replacement display of a realme XT (RMX1921) carries a third-party
+"S3706B" touch controller that does not implement the RMI4 register map.
+It ignores the register address of every read and plays back fixed data:
+after power-up or reset, its identification bytes in exactly the order the
+vendor (oppo) driver reads them; once configured (F01 control 0 and the
+interrupt enable written), one packet per interrupt:
+
+  status, interrupt status | object attention (2) | 8 bytes per finger
+
+Measured on the phone with the vendor driver's register map
+(F01 bases 2b/22/0d/06, F12 bases 4a/00/13/08, touch interrupt bit 2) and
+then with exactly the read sequence this driver uses: start-up with soft
+reset, configuration, interrupts enabled for F01 and F12, then per
+interrupt 2 bytes of status and a 42-byte F12 packet with 5 finger slots
+after a 2-byte prefix. Slots 5-9 of a 10-slot read hold junk.
+
+When the device's PDT is empty, take the PDT from "syna,pdt-override"
+(six bytes per entry, function number 0 only reserving interrupt bits),
+skip the bootloader check that cannot be read on such devices, use the
+fixed F12 layout with "syna,max-fingers" slots after "syna,data1-offset"
+bytes, and use 12-bit coordinates like the vendor driver. A device with a
+readable PDT (the original controller) is not affected.
+
+---
+diff --git a/drivers/input/rmi4/rmi_driver.c b/drivers/input/rmi4/rmi_driver.c
+index 32e51ce30..6bc8a76df 100644
+--- a/drivers/input/rmi4/rmi_driver.c
++++ b/drivers/input/rmi4/rmi_driver.c
+@@ -549,6 +549,58 @@ static bool rmi_pdt_entry_is_valid(struct rmi_device *rmi_dev,
+ #define RMI_SCAN_CONTINUE	0
+ #define RMI_SCAN_DONE		1
+ 
++static int rmi_count_irqs(struct rmi_device *rmi_dev,
++			  void *ctx, const struct pdt_entry *pdt);
++static int rmi_create_function(struct rmi_device *rmi_dev,
++			       void *ctx, const struct pdt_entry *pdt);
++
++/*
++ * Walk a PDT given in the devicetree ("syna,pdt-override") instead of the
++ * one in the device. Some replacement controllers do not implement the PDT
++ * registers at all and only answer the reads of the vendor driver, which
++ * hardcodes the register map. Each entry is six bytes, in the PDT's own
++ * layout: query, command, control and data base, interrupt source count
++ * and function version, function number. An entry with function number 0
++ * only reserves interrupt bits (for a function the device has but that the
++ * driver must not touch), so the interrupt positions of the others match.
++ */
++static int rmi_scan_pdt_override(struct rmi_device *rmi_dev, void *ctx,
++				 int (*callback)(struct rmi_device *rmi_dev,
++						 void *ctx, const struct pdt_entry *entry))
++{
++	const struct rmi_device_platform_data *pdata = rmi_get_platform_data(rmi_dev);
++	unsigned int i;
++	int retval;
++
++	for (i = 0; i + RMI_PDT_ENTRY_SIZE <= pdata->pdt_override_size;
++	     i += RMI_PDT_ENTRY_SIZE) {
++		const u8 *buf = &pdata->pdt_override[i];
++		struct pdt_entry entry = {
++			.page_start = 0,
++			.query_base_addr = buf[0],
++			.command_base_addr = buf[1],
++			.control_base_addr = buf[2],
++			.data_base_addr = buf[3],
++			.interrupt_source_count = buf[4] & RMI_PDT_INT_SOURCE_COUNT_MASK,
++			.function_version = (buf[4] & RMI_PDT_FUNCTION_VERSION_MASK) >> 5,
++			.function_number = buf[5],
++		};
++
++		if (!entry.function_number) {
++			if (ctx && (callback == rmi_count_irqs ||
++				    callback == rmi_create_function))
++				*(int *)ctx += entry.interrupt_source_count;
++			continue;
++		}
++
++		retval = callback(rmi_dev, ctx, &entry);
++		if (retval != RMI_SCAN_CONTINUE)
++			return retval;
++	}
++
++	return RMI_SCAN_DONE;
++}
++
+ static int rmi_scan_pdt_page(struct rmi_device *rmi_dev,
+ 			     int page,
+ 			     struct pdt_scan_state *state,
+@@ -599,10 +651,16 @@ int rmi_scan_pdt(struct rmi_device *rmi_dev, void *ctx,
+ 		 int (*callback)(struct rmi_device *rmi_dev,
+ 		 void *ctx, const struct pdt_entry *entry))
+ {
++	const struct rmi_device_platform_data *pdata = rmi_get_platform_data(rmi_dev);
+ 	int page;
+ 	struct pdt_scan_state state = {0, 0, {0}};
+ 	int retval = RMI_SCAN_DONE;
+ 
++	if (pdata->pdt_override_size) {
++		retval = rmi_scan_pdt_override(rmi_dev, ctx, callback);
++		return retval < 0 ? retval : 0;
++	}
++
+ 	for (page = 0; page <= RMI4_MAX_PAGE; page++) {
+ 		retval = rmi_scan_pdt_page(rmi_dev, page, &state,
+ 					   ctx, callback);
+@@ -846,6 +904,10 @@ static int rmi_check_bootloader_mode(struct rmi_device *rmi_dev,
+ 	int ret;
+ 	u8 status;
+ 
++	/* Devices with a devicetree PDT do not have a readable status here */
++	if (rmi_get_platform_data(rmi_dev)->pdt_override_size)
++		return 0;
++
+ 	if (pdt->function_number == 0x34 && pdt->function_version > 1) {
+ 		ret = rmi_read(rmi_dev, pdt->data_base_addr, &status);
+ 		if (ret) {
+@@ -1104,6 +1166,8 @@ static int rmi_driver_of_probe(struct rmi_device *rmi_dev,
+ {
+ 	struct device *dev = rmi_dev->xport->dev;
+ 	u8 buf[RMI_PDT_ENTRY_SIZE];
++	u8 *override;
++	int count;
+ 	int retval;
+ 
+ 	retval = rmi_of_property_read_u32(dev, &pdata->reset_delay_ms,
+@@ -1128,6 +1192,31 @@ static int rmi_driver_of_probe(struct rmi_device *rmi_dev,
+ 	if (!RMI4_END_OF_PDT(buf[5]))
+ 		return 0;
+ 
++	/*
++	 * The PDT is empty: a replacement controller. Prefer a complete PDT
++	 * from the devicetree over the fallback function numbers.
++	 */
++	count = of_property_count_u8_elems(dev->of_node, "syna,pdt-override");
++	if (count > 0) {
++		if (count % RMI_PDT_ENTRY_SIZE) {
++			dev_err(dev, "syna,pdt-override: %d bytes, not a multiple of %d\n",
++				count, RMI_PDT_ENTRY_SIZE);
++			return -EINVAL;
++		}
++		override = devm_kmalloc(dev, count, GFP_KERNEL);
++		if (!override)
++			return -ENOMEM;
++		retval = of_property_read_u8_array(dev->of_node, "syna,pdt-override",
++						   override, count);
++		if (retval)
++			return retval;
++		pdata->pdt_override = override;
++		pdata->pdt_override_size = count;
++		dev_info(dev, "using the PDT from the devicetree (%d entries)\n",
++			 count / RMI_PDT_ENTRY_SIZE);
++		return 0;
++	}
++
+ 	/* List of known PDT entries per compatible. */
+ 	if (of_device_is_compatible(dev->of_node, "syna,rmi4-s3706b")) {
+ 		pdata->pdt_fallback_desc = rmi_s3706_fallback_pdt;
+diff --git a/drivers/input/rmi4/rmi_f01.c b/drivers/input/rmi4/rmi_f01.c
+index 180556c47..0cf1bc11d 100644
+--- a/drivers/input/rmi4/rmi_f01.c
++++ b/drivers/input/rmi4/rmi_f01.c
+@@ -580,7 +580,7 @@ static int rmi_f01_probe(struct rmi_function *fn)
+ 		 * while being configured and report "unconfigured"; the vendor
+ 		 * driver ignores this. Tolerate it for those only.
+ 		 */
+-		if (rmi_get_platform_data(rmi_dev)->pdt_fallback_size) {
++		if (pdata->pdt_fallback_size || pdata->pdt_override_size) {
+ 			dev_warn(&fn->dev,
+ 				 "Device reset during configuration (status %#02x); continuing.\n",
+ 				 RMI_F01_STATUS_CODE(device_status));
+diff --git a/drivers/input/rmi4/rmi_f12.c b/drivers/input/rmi4/rmi_f12.c
+index 4614cf468..04260d9b1 100644
+--- a/drivers/input/rmi4/rmi_f12.c
++++ b/drivers/input/rmi4/rmi_f12.c
+@@ -4,6 +4,7 @@
+  */
+ #include <linux/input.h>
+ #include <linux/input/mt.h>
++#include <linux/of.h>
+ #include <linux/rmi.h>
+ #include <linux/sizes.h>
+ #include <linux/unaligned.h>
+@@ -42,6 +43,7 @@ struct f12_data {
+ 	/* F12 Data1 describes sensed objects */
+ 	const struct rmi_register_desc_item *data1;
+ 	u16 data1_offset;
++	bool coords_12bit;
+ 
+ 	/* F12 Data5 describes finger ACM */
+ 	const struct rmi_register_desc_item *data5;
+@@ -233,6 +235,11 @@ static void rmi_f12_process_objects(struct f12_data *f12, u8 *data1, u32 size)
+ 
+ 		obj->x = get_unaligned_le16(&data1[1]);
+ 		obj->y = get_unaligned_le16(&data1[3]);
++		/* the vendor driver only uses 12 bits of each coordinate */
++		if (f12->coords_12bit) {
++			obj->x &= 0x0fff;
++			obj->y &= 0x0fff;
++		}
+ 		obj->z = data1[5];
+ 		obj->wx = data1[6];
+ 		obj->wy = data1[7];
+@@ -257,12 +264,31 @@ static int rmi_f12_set_hardcoded_desc(struct rmi_function *fn, struct f12_data *
+ {
+ 	struct rmi_2d_sensor *sensor = &f12->sensor;
+ 	struct rmi_register_desc_item *reg_desc;
++	u32 fingers = 10;
++	u32 offset = 0;
+ 
+ 	/* We have no f12->data_reg_desc, so the pkt_size is 0, override it with
+ 	 * a somewhat sensible default (this corresponds to 10 fingers).
+ 	 */
+ 	sensor->pkt_size = 88;
+ 
++	/*
++	 * Replacement controllers with a devicetree PDT send one fixed packet
++	 * per interrupt, whatever register is read: the devicetree gives the
++	 * number of finger slots and the bytes before them (e.g. the 2-byte
++	 * object attention the vendor driver reads first).
++	 */
++	bool has_fingers = fn->dev.of_node &&
++		!of_property_read_u32(fn->dev.of_node, "syna,max-fingers", &fingers);
++	bool has_offset = fn->dev.of_node &&
++		!of_property_read_u32(fn->dev.of_node, "syna,data1-offset", &offset);
++
++	if (has_fingers || has_offset) {
++		if (!fingers || fingers > 10 || offset > 16)
++			return -EINVAL;
++		sensor->pkt_size = offset + fingers * F12_DATA1_BYTES_PER_OBJ;
++	}
++
+ 	/*
+ 	 * There are no register descriptors to get these values from.
+ 	 * We set them to high values to either be overwritten by the clip
+@@ -280,11 +306,12 @@ static int rmi_f12_set_hardcoded_desc(struct rmi_function *fn, struct f12_data *
+ 	if (!reg_desc)
+ 		return -ENOMEM;
+ 	reg_desc->reg = 1;
+-	reg_desc->reg_size = 80;
+-	reg_desc->num_subpackets = 10;
++	reg_desc->reg_size = fingers * F12_DATA1_BYTES_PER_OBJ;
++	reg_desc->num_subpackets = fingers;
+ 
+ 	f12->data1 = reg_desc;
+-	f12->data1_offset = 0;
++	f12->data1_offset = offset;
++	f12->coords_12bit = offset != 0;
+ 	sensor->nbr_fingers = reg_desc->num_subpackets;
+ 	sensor->report_abs = 1;
+ 	sensor->attn_size += reg_desc->reg_size;
+@@ -319,7 +346,8 @@ static irqreturn_t rmi_f12_attention(int irq, void *ctx)
+ 
+ 	if (f12->data1)
+ 		rmi_f12_process_objects(f12, &sensor->data_pkt[f12->data1_offset],
+-					valid_bytes);
++					f12->coords_12bit ?
++					valid_bytes - f12->data1_offset : valid_bytes);
+ 
+ 	input_mt_sync_frame(sensor->input);
+ 
+@@ -479,7 +507,11 @@ static int rmi_f12_probe(struct rmi_function *fn)
+ 	}
+ 	++query_addr;
+ 
+-	if (!(buf & BIT(0))) {
++	if (pdata->pdt_override_size) {
++		rmi_dbg(RMI_DEBUG_FN, &fn->dev,
++			"PDT from the devicetree, using the fixed F12 layout\n");
++		hardcoded_desc_quirk = true;
++	} else if (!(buf & BIT(0))) {
+ 		rmi_dbg(RMI_DEBUG_FN, &fn->dev,
+ 			"No register descriptors defined for F12, using fallback\n");
+ 		hardcoded_desc_quirk = true;
+diff --git a/include/linux/rmi.h b/include/linux/rmi.h
+index 4ba2cefac..6fd9fa644 100644
+--- a/include/linux/rmi.h
++++ b/include/linux/rmi.h
+@@ -217,6 +217,10 @@ struct rmi_device_platform_data {
+ 	unsigned int pdt_fallback_size;
+ 	const u8 *pdt_fallback_desc;
+ 
++	/* Complete PDT from the devicetree, used instead of reading it */
++	unsigned int pdt_override_size;
++	const u8 *pdt_override;
++
+ 	struct rmi_device_platform_data_spi spi_data;
+ 
+ 	/* function handler pdata */

@@ -2,7 +2,7 @@
 pkgname=device-realme-rmx1921
 pkgdesc="realme XT"
 pkgver=1
-pkgrel=0
+pkgrel=1
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -13,7 +13,11 @@ depends="
 	postmarketos-base
 "
 makedepends="devicepkg-dev"
-source="deviceinfo"
+source="
+	deviceinfo
+	90-realme-rmx1921-touch.rules
+	realme-touch-restart
+"
 
 build() {
 	devicepkg_build $startdir $pkgname
@@ -21,4 +25,8 @@ build() {
 
 package() {
 	devicepkg_package $startdir $pkgname
+	install -Dm644 "$srcdir"/90-realme-rmx1921-touch.rules \
+		"$pkgdir"/usr/lib/udev/rules.d/90-realme-rmx1921-touch.rules
+	install -Dm755 "$srcdir"/realme-touch-restart \
+		"$pkgdir"/usr/libexec/realme-touch-restart
 }

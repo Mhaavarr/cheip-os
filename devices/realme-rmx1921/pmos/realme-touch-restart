@@ -1,0 +1,17 @@
+#!/bin/sh
+# realme XT: restart the touchscreen once the display driver has set up the
+# panel. The touch controller is part of the (on-cell) display panel; when
+# the msm display driver re-initialises the panel at boot (about 10 s after
+# the touch driver has started), the controller falls back to its idle mode
+# and sends no more touch interrupts until it is started again.
+# Run by udev (90-realme-rmx1921-touch.rules) when the display device appears.
+drv=/sys/bus/i2c/drivers/rmi4_i2c
+dev=0-0020
+
+# give the display driver time to switch the panel on
+sleep 2
+[ -e "$drv/$dev" ] || exit 0
+echo "$dev" > "$drv/unbind"
+echo "$dev" > "$drv/bind"
+logger -t realme-touch "touchscreen restarted after the display came up" 2>/dev/null
+exit 0

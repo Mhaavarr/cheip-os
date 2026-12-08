@@ -41,7 +41,7 @@ note "kernel package: $(sed -n 's/^pkgver=//p' "$KAPK")-r$(sed -n 's/^pkgrel=//p
 # --- 1. device package
 PKG="$APORTS/device/testing/device-realme-rmx1921"
 rm -rf "$PKG" && mkdir -p "$PKG"
-cp "$DEVICE_DIR/pmos/APKBUILD" "$DEVICE_DIR/pmos/deviceinfo" "$PKG/"
+cp "$DEVICE_DIR"/pmos/* "$PKG/"
 pmbootstrap checksum device-realme-rmx1921
 
 # --- 2. device tree into the kernel package

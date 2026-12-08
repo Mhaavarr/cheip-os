@@ -1,0 +1,3 @@
+# realme XT: restart the touchscreen after the display driver has started,
+# see /usr/libexec/realme-touch-restart
+ACTION=="add", SUBSYSTEM=="drm", KERNEL=="card[0-9]*", RUN+="/usr/libexec/realme-touch-restart"

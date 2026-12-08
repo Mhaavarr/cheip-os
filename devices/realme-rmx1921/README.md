@@ -22,7 +22,7 @@ UFS storage and a microSD slot.
 | Battery: fuel gauge BQ27411 on i2c10 (percentage, voltage, temperature, capacity) | done (8 Dec 2026) |
 | Charging: PM660 charger, 4.35 V, USB 500 mA / 1.5 A, no VOOC | driver up, USB online, holds a full battery; charging from a lower level still to be seen |
 | Modem DSP (remoteproc, firmware from the phone's modem partition via msm-firmware-loader; rmtfs read-only) | runs (8 Dec 2026) |
-| Wi-Fi: WCN3990 / ath10k, board file built at boot from persist/bdwlan_19651.bin | scans (8 Dec 2026); connecting with NetworkManager next; MAC address random for now |
+| Wi-Fi: WCN3990 / ath10k, board file built at boot from persist/bdwlan_19651.bin | works (8 Dec 2026): connects with NetworkManager (`nmcli device wifi connect`), internet OK; MAC address random for now |
 | aarch64 build of the Cheip OS shell | not in the project yet |
 
 ## What's here

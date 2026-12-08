@@ -11,7 +11,8 @@
     "storage",
     "display",
     "touch",
-    "battery"
+    "battery",
+    "wifi"
   ],
   "missing": [
     "touch",

@@ -13,11 +13,43 @@ concurrency:
 permissions:
   contents: write
 jobs:
+  # The Cheip OS shell for the phone, cross-compiled for aarch64 (FemtoVG on
+  # the Adreno). A failure here leaves a console image, it never stops it
+  shell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Alpine edge aarch64 sysroot
+        run: sh devices/realme-rmx1921/shell/cross-sysroot-aarch64.sh "$PWD/sysroot"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-musl
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: shell
+          shared-key: aarch64-femtovg-rmx1921
+      - name: Build
+        run: sh devices/realme-rmx1921/shell/cross-shell-aarch64.sh sysroot cheip-shell-aarch64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shell-aarch64
+          path: cheip-shell-aarch64
+
   build:
+    needs: shell
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cheip OS shell from the shell job
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: shell-aarch64
+          path: shell-bin
 
       - name: Device folder check
         run: python3 tools/device_check.py devices/realme-rmx1921
@@ -56,7 +88,9 @@ jobs:
           true
 
       - name: Build
-        run: CHEIP_OUT="$PWD/out" bash devices/realme-rmx1921/build.sh
+        run: |
+          if [ -s shell-bin/cheip-shell-aarch64 ]; then export CHEIP_SHELL_BIN="$PWD/shell-bin/cheip-shell-aarch64"; fi
+          CHEIP_OUT="$PWD/out" bash devices/realme-rmx1921/build.sh
 
       - name: Save compiler cache
         if: always()

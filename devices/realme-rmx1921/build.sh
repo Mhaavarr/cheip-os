@@ -151,7 +151,25 @@ else
 	echo "::error::$(basename "$KAPKF") has no $DTB.dtb"; exit 2
 fi
 
-pmbootstrap -y install --password cheip || {
+# --- 3b. Cheip OS shell, when the "shell" job built it (CHEIP_SHELL_BIN)
+EXTRA=""
+if [ -n "${CHEIP_SHELL_BIN:-}" ] && [ -s "$CHEIP_SHELL_BIN" ]; then
+	SP="$APORTS/device/testing/cheip-shell-rmx1921"
+	rm -rf "$SP" && mkdir -p "$SP"
+	cp "$DEVICE_DIR"/cheip/* "$SP/"
+	cp "$CHEIP_SHELL_BIN" "$SP/cheip-shell"
+	cp "$DEVICE_DIR/../../system/cheip-session" "$SP/cheip-session"
+	pmbootstrap checksum cheip-shell-rmx1921
+	pmbootstrap build --force --arch aarch64 cheip-shell-rmx1921 || {
+		tail -n 200 "$WORK/log.txt" > "$CHEIP_OUT/shell-package-error.txt"
+		echo "::error::cheip-shell-rmx1921 did not package"; exit 5; }
+	EXTRA="--add cheip-shell-rmx1921"
+	note "Cheip OS shell added: $(file -b "$CHEIP_SHELL_BIN" | cut -c1-80)"
+else
+	echo "::warning::no aarch64 Cheip OS shell: console image only"
+fi
+
+pmbootstrap -y install --password cheip $EXTRA || {
 	tail -n 300 "$WORK/log.txt" > "$CHEIP_OUT/install-error.txt"
 	grep -iE "error|fail|not found|missing" "$WORK/log.txt" | tail -n 15 | while IFS= read -r l; do echo "::error::install: ${l:0:300}"; done
 	exit 3; }

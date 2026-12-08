@@ -1,0 +1,21 @@
+# Cheip OS shell on the realme XT: draws straight on DRM/KMS (no compositor)
+# and reads touch and keys from evdev, as the user "user"
+[Unit]
+Description=Cheip OS shell
+After=systemd-user-sessions.service systemd-logind.service dbus.service NetworkManager.service
+# the text login on tty1 must not share the screen with the shell
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+User=user
+SupplementaryGroups=video input render audio
+WorkingDirectory=~
+ExecStart=/usr/libexec/cheip/realme-cheip-session
+Restart=always
+RestartSec=2
+# the shell is the last thing to go when memory runs out
+OOMScoreAdjust=-800
+
+[Install]
+WantedBy=graphical.target

@@ -1,0 +1,2 @@
+# realme XT: Cheip OS shell at boot
+enable cheip-shell.service

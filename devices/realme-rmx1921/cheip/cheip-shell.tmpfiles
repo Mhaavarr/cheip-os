@@ -1,0 +1,5 @@
+# Settings the shell keeps (renderer, saver, ...)
+d /var/lib/cheip 0755 user user -
+# The user lingers: logind makes /run/user/<uid> at boot for the shell, and
+# an SSH logout does not remove it
+f /var/lib/systemd/linger/user 0644 root root -

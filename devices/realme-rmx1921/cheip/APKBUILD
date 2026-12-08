@@ -1,0 +1,30 @@
+# Maintainer: Mhaavarr <Mhaavarr@users.noreply.github.com>
+# Cheip OS shell for the realme XT. The shell binary is cross-compiled by the
+# "shell" job of .github/workflows/realme-rmx1921.yml and copied here by
+# build.sh, together with system/cheip-session; nothing is compiled here.
+pkgname=cheip-shell-rmx1921
+pkgver=0.6.34
+pkgrel=0
+pkgdesc="Cheip OS shell for the realme XT (aarch64, msm DRM with the Adreno GPU)"
+url="https://cheipstudio.org"
+arch="aarch64"
+license="GPL-3.0-or-later"
+depends="dbus mesa-dri-gallium mesa-egl mesa-gbm xkeyboard-config gst-plugins-base gst-plugins-good"
+options="!check !strip"
+source="
+	cheip-shell
+	cheip-session
+	realme-cheip-session
+	cheip-shell.service
+	cheip-shell.tmpfiles
+	85-cheip-shell.preset
+	"
+
+package() {
+	install -Dm755 "$srcdir"/cheip-shell "$pkgdir"/usr/bin/cheip-shell
+	install -Dm755 "$srcdir"/cheip-session "$pkgdir"/usr/libexec/cheip/cheip-session
+	install -Dm755 "$srcdir"/realme-cheip-session "$pkgdir"/usr/libexec/cheip/realme-cheip-session
+	install -Dm644 "$srcdir"/cheip-shell.service "$pkgdir"/usr/lib/systemd/system/cheip-shell.service
+	install -Dm644 "$srcdir"/cheip-shell.tmpfiles "$pkgdir"/usr/lib/tmpfiles.d/cheip-shell.conf
+	install -Dm644 "$srcdir"/85-cheip-shell.preset "$pkgdir"/usr/lib/systemd/system-preset/85-cheip-shell.preset
+}

@@ -27,7 +27,7 @@ UFS storage and a microSD slot.
 | Modem DSP (remoteproc, firmware from the phone's modem partition via msm-firmware-loader; rmtfs read-only) | runs (8 Dec 2026) |
 | Wi-Fi: WCN3990 / ath10k, board file built at boot from persist/bdwlan_19651.bin | works (8 Dec 2026): connects with NetworkManager (`nmcli device wifi connect`), internet OK; MAC address random for now |
 | GPU: Adreno 616 (msm a6xx, Mesa freedreno "FD615"), zap shader a615_zap.mbn from the phone, SQE/GMU from firmware-qcom-adreno-a630 | works (8 Dec 2026): kmscube draws on screen with the GPU; speed-bin 128 not in the OPP table yet, so top clocks are left out |
-| aarch64 build of the Cheip OS shell | not in the project yet |
+| Cheip OS shell: aarch64 cross-build (FemtoVG GLES on the Adreno), started by systemd as `user` on the msm DRM display (`cheip/`, job "shell" in the workflow) | first build (8 Dec 2026) |
 
 ## What's here
 

@@ -1,0 +1,32 @@
+#!/bin/sh
+# realme XT: start the Cheip OS shell on the msm DRM driver (card0), drawn by
+# the Adreno GPU through Mesa (FemtoVG GLES). Not the Lumia display path:
+# cheip-session's "-mdp" backends write Lumia display registers, so the
+# backend is always chosen here, before cheip-session runs.
+
+# /run/user/<uid> comes from logind (the user lingers, see cheip-shell.tmpfiles)
+U=/run/user/$(id -u)
+i=0
+while [ ! -d "$U" ] && [ $i -lt 20 ]; do sleep 0.5; i=$((i + 1)); done
+
+if [ -z "${SLINT_BACKEND:-}" ]; then
+	# Starts less than two minutes apart count as a crash. After three in a
+	# row the shell draws on the CPU until the next boot.
+	# /var/lib/cheip/renderer = software forces the CPU path.
+	F=$U/cheip-gpu-fails T=$U/cheip-started
+	now=$(cut -d. -f1 /proc/uptime)
+	last=$(cat "$T" 2>/dev/null || echo 0)
+	n=$(cat "$F" 2>/dev/null || echo 0)
+	if [ -e "$T" ] && [ $((now - last)) -lt 120 ]; then n=$((n + 1)); else n=0; fi
+	echo "$n" > "$F"; echo "$now" > "$T"
+	if [ "$(cat /var/lib/cheip/renderer 2>/dev/null)" = software ] || [ "$n" -ge 3 ]; then
+		export SLINT_BACKEND=linuxkms-software
+	else
+		export SLINT_BACKEND=linuxkms-femtovg
+	fi
+fi
+echo "realme-cheip-session: SLINT_BACKEND=$SLINT_BACKEND"
+
+# 1080x2340 at 3x: 360x780 logical points (the shell is designed for 360 wide)
+export SLINT_SCALE_FACTOR="${SLINT_SCALE_FACTOR:-3}"
+exec /usr/libexec/cheip/cheip-session

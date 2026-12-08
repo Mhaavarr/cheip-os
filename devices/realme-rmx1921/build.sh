@@ -159,6 +159,13 @@ if [ -n "${CHEIP_SHELL_BIN:-}" ] && [ -s "$CHEIP_SHELL_BIN" ]; then
 	cp "$DEVICE_DIR"/cheip/* "$SP/"
 	cp "$CHEIP_SHELL_BIN" "$SP/cheip-shell"
 	cp "$DEVICE_DIR/../../system/cheip-session" "$SP/cheip-session"
+	# abuild traces the binary's libraries only if they are installed in the
+	# build root: list them (from its ELF header) as makedepends
+	NEEDED="$(readelf -d "$CHEIP_SHELL_BIN" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p' | tr '\n' ' ')"
+	echo "$NEEDED" | tr ' ' '\n' > "$CHEIP_OUT/shell-needed.txt"
+	MD="$(for l in $NEEDED; do printf 'so:%s ' "$l"; done)"
+	sed -i "s|^makedepends=.*|makedepends=\"$MD\"|" "$SP/APKBUILD"
+	note "shell links: $NEEDED"
 	pmbootstrap checksum cheip-shell-rmx1921
 	pmbootstrap build --force --arch aarch64 cheip-shell-rmx1921 || {
 		tail -n 200 "$WORK/log.txt" > "$CHEIP_OUT/shell-package-error.txt"

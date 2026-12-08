@@ -10,6 +10,9 @@ url="https://cheipstudio.org"
 arch="aarch64"
 license="GPL-3.0-or-later"
 depends="dbus mesa-dri-gallium mesa-egl mesa-gbm xkeyboard-config gst-plugins-base gst-plugins-good"
+# The libraries the binary links (so:...), filled in by build.sh from its
+# ELF header so abuild can trace them into depends
+makedepends=""
 options="!check !strip"
 source="
 	cheip-shell

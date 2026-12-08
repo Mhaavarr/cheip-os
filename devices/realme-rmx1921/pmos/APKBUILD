@@ -2,21 +2,29 @@
 pkgname=device-realme-rmx1921
 pkgdesc="realme XT"
 pkgver=1
-pkgrel=2
+pkgrel=3
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
 options="!check !archcheck"
 depends="
+	iw
+	linux-firmware-ath10k
 	linux-postmarketos-qcom-sdm670
 	mkbootimg
+	msm-firmware-loader
 	postmarketos-base
+	rmtfs
+	tqftpserv
 "
 makedepends="devicepkg-dev"
 source="
 	deviceinfo
 	90-realme-rmx1921-touch.rules
 	realme-touch-restart
+	realme-rmx1921-rmtfs-readonly.conf
+	80-realme-rmx1921.preset
+	realme-rmx1921-modules.conf
 "
 
 build() {
@@ -29,4 +37,10 @@ package() {
 		"$pkgdir"/usr/lib/udev/rules.d/90-realme-rmx1921-touch.rules
 	install -Dm755 "$srcdir"/realme-touch-restart \
 		"$pkgdir"/usr/libexec/realme-touch-restart
+	install -Dm644 "$srcdir"/realme-rmx1921-rmtfs-readonly.conf \
+		"$pkgdir"/usr/lib/systemd/system/rmtfs.service.d/realme-rmx1921-readonly.conf
+	install -Dm644 "$srcdir"/80-realme-rmx1921.preset \
+		"$pkgdir"/usr/lib/systemd/system-preset/80-realme-rmx1921.preset
+	install -Dm644 "$srcdir"/realme-rmx1921-modules.conf \
+		"$pkgdir"/usr/lib/modules-load.d/realme-rmx1921.conf
 }

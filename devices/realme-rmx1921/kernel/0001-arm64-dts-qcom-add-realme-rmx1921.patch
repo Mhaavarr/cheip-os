@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,600 @@
+@@ -0,0 +1,678 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -29,6 +29,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +
 +#include <dt-bindings/input/input.h>
 +#include <dt-bindings/clock/qcom,gcc-sdm845.h>
++#include <dt-bindings/firmware/qcom,scm.h>
 +#include <dt-bindings/gpio/gpio.h>
 +#include <dt-bindings/interrupt-controller/irq.h>
 +#include "sdm670.dtsi"
@@ -50,6 +51,8 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +/delete-node/ &ipa_gsi_mem;
 +/delete-node/ &gpu_mem;
 +/delete-node/ &spss_mem;
++/* sdm670.dtsi puts rmtfs at 0x88f00000, inside the stock removed region */
++/delete-node/ &rmtfs_mem;
 +
 +/ {
 +	model = "realme XT";
@@ -143,6 +146,30 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +
 +		gpu_mem: gpu@99215000 {
 +			reg = <0 0x99215000 0 0x2000>;
++			no-map;
++		};
++
++		/*
++		 * rmtfs: allocated dynamically by the stock kernel (msm_sharedmem);
++		 * placed like on the Pixel 3a (same SoC family), in RAM that is
++		 * free here, with guard pages against XPU violations.
++		 */
++		rmtfs_lower_guard: rmtfs-lower-guard@fc200000 {
++			reg = <0 0xfc200000 0 0x1000>;
++			no-map;
++		};
++
++		rmtfs_mem: rmtfs-mem@fc201000 {
++			compatible = "qcom,rmtfs-mem";
++			reg = <0 0xfc201000 0 0x200000>;
++			no-map;
++
++			qcom,client-id = <1>;
++			qcom,vmid = <QCOM_SCM_VMID_MSS_MSA>;
++		};
++
++		rmtfs_upper_guard: rmtfs-upper-guard@fc401000 {
++			reg = <0 0xfc401000 0 0x1000>;
 +			no-map;
 +		};
 +
@@ -249,6 +276,34 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +			regulator-max-microvolt = <1800000>;
 +			regulator-enable-ramp-delay = <250>;
 +			regulator-always-on;
++		};
++
++		/* Wi-Fi (stock icnss vdd-0.8-cx-mx, pm660_l5) */
++		vreg_l5a_0p8: ldo5 {
++			regulator-min-microvolt = <800000>;
++			regulator-max-microvolt = <800000>;
++			regulator-enable-ramp-delay = <250>;
++		};
++
++		/* Wi-Fi (stock icnss vdd-1.3-rfa, pm660_l6) */
++		vreg_l6a_1p3: ldo6 {
++			regulator-min-microvolt = <1248000>;
++			regulator-max-microvolt = <1304000>;
++			regulator-enable-ramp-delay = <250>;
++		};
++
++		/* Wi-Fi (stock icnss vdd-1.8-xo, pm660_l9) */
++		vreg_l9a_1p8: ldo9 {
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
++			regulator-enable-ramp-delay = <250>;
++		};
++
++		/* Wi-Fi (stock icnss vdd-3.3-ch0, pm660_l19) */
++		vreg_l19a_3p3: ldo19 {
++			regulator-min-microvolt = <3000000>;
++			regulator-max-microvolt = <3312000>;
++			regulator-enable-ramp-delay = <250>;
 +		};
 +
 +		vreg_l10a_1p8: ldo10 {
@@ -377,6 +432,29 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +};
 +
 +&mdss {
++	status = "okay";
++};
++
++/*
++ * Modem DSP: runs the Wi-Fi firmware (wlanmdsp.mbn) too. Firmware from the
++ * phone's own modem partition (msm-firmware-loader); memory regions as stock
++ * (modem_region@8b800000, pil_mba_region@97200000).
++ */
++&mss_pil {
++	firmware-name = "mba.mbn", "modem.mdt";
++	status = "okay";
++};
++
++/* Wi-Fi: WCN3990 (stock qcom,icnss), supplies as stock */
++&wifi {
++	vdd-0.8-cx-mx-supply = <&vreg_l5a_0p8>;
++	vdd-1.8-xo-supply = <&vreg_l9a_1p8>;
++	vdd-1.3-rfa-supply = <&vreg_l6a_1p3>;
++	vdd-3.3-ch0-supply = <&vreg_l19a_3p3>;
++
++	qcom,snoc-host-cap-8bit-quirk;
++	qcom,calibration-variant = "realme_rmx1921";
++
 +	status = "okay";
 +};
 +

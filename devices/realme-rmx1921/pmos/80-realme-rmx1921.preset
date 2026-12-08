@@ -1,0 +1,4 @@
+# realme XT: modem and Wi-Fi helpers
+enable msm-firmware-loader*.service
+enable rmtfs.service
+enable tqftpserv.service

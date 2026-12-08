@@ -20,6 +20,8 @@ UFS storage and a microSD slot.
 | Display: AMS641RW01 panel driver (generated, `kernel/panel/`), msm DRM console | done (8 Dec 2026) |
 | Touch: Synaptics S3706 (RMI4) on i2c9 | works (replacement-display controller: register map from the devicetree, kernel patches 0002, 0003; reset after the 2.8 V supply; restarted after the display comes up). Not yet: restart after screen off/on |
 | Volume keys: gpio-keys on tlmm 24 (up) and 92 (down); the PMIC RESIN line gives nothing on this phone | works (8 Dec 2026) |
+| Vibration: ERM motor on PM660 haptics, direct mode, 3.0 V (kernel patch 0004) | works (8 Dec 2026) |
+| Flashlight: PM660L flash channels 1+2, torch 250 mA and flash 750 mA per channel | works (8 Dec 2026), as `white:flash` |
 | Battery: fuel gauge BQ27411 on i2c10 (percentage, voltage, temperature, capacity) | done (8 Dec 2026) |
 | Charging: PM660 charger, 4.35 V, USB 500 mA / 1.5 A, no VOOC | driver up, USB online, holds a full battery; charging from a lower level still to be seen |
 | Modem DSP (remoteproc, firmware from the phone's modem partition via msm-firmware-loader; rmtfs read-only) | runs (8 Dec 2026) |

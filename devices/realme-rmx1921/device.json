@@ -13,7 +13,10 @@
     "touch",
     "battery",
     "wifi",
-    "gpu"
+    "gpu",
+    "keys",
+    "vibration",
+    "flashlight"
   ],
   "missing": [
     "audio",

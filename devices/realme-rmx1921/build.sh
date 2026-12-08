@@ -45,8 +45,8 @@ cp "$DEVICE_DIR/pmos/APKBUILD" "$DEVICE_DIR/pmos/deviceinfo" "$PKG/"
 pmbootstrap checksum device-realme-rmx1921
 
 # --- 2. device tree into the kernel package
-cp "$DEVICE_DIR"/kernel/0*.patch "$KDIR/"
-python3 - "$KAPK" "$DTB" "$DEVICE_DIR"/kernel/0*.patch <<'PY'
+cp "$DEVICE_DIR"/kernel/0*.patch "$DEVICE_DIR"/kernel/panel/*.c "$KDIR/"
+python3 - "$KAPK" "$DTB" "$DEVICE_DIR"/kernel/0*.patch "$DEVICE_DIR"/kernel/panel/*.c <<'PY'
 import os, re, sys
 apkbuild, dtb, patches = sys.argv[1], sys.argv[2], sys.argv[3:]
 s = open(apkbuild).read()
@@ -56,6 +56,14 @@ s = re.sub(r'^source="', 'source="\n' + ''.join('\t' + n + '\n' for n in names) 
 # the DTB to the Makefile, whatever the Makefile around it looks like
 hook = ("\techo 'dtb-$(CONFIG_ARCH_QCOM) += %s.dtb' >> arch/arm64/boot/dts/qcom/Makefile\n"
         "\ttest -f arch/arm64/boot/dts/qcom/%s.dts || { echo 'realme XT device tree missing'; return 1; }\n") % (dtb, dtb)
+# Panel drivers (kernel/panel/panel-*.c): copy them into drivers/gpu/drm/panel
+# and add their Kconfig and Makefile entries, again whatever is around them
+for c in [n for n in names if n.endswith('.c')]:
+    base = c[:-2]                                   # panel-samsung-ams641rw01
+    sym = 'DRM_PANEL_' + base[len('panel-'):].upper().replace('-', '_')
+    hook += ("\tcp \"$srcdir\"/%s drivers/gpu/drm/panel/\n"
+             "\tprintf '\\nconfig %s\\n\\ttristate \"%s (realme XT)\"\\n\\tdepends on OF\\n\\tdepends on DRM_MIPI_DSI\\n\\tdepends on BACKLIGHT_CLASS_DEVICE\\n' >> drivers/gpu/drm/panel/Kconfig\n"
+             "\techo 'obj-$(CONFIG_%s) += %s.o' >> drivers/gpu/drm/panel/Makefile\n") % (c, sym, base, sym, base)
 s2, n = re.subn(r'(^\s*default_prepare\s*\n)', lambda m: m.group(1) + hook, s, count=1, flags=re.M)
 if n == 0:
     s2 = s.rstrip('\n') + '\n\nprepare() {\n\tdefault_prepare\n' + hook + '}\n'
@@ -76,6 +84,8 @@ CONFIG_SCSI_UFSHCD_PLATFORM=y
 CONFIG_SCSI_UFS_QCOM=y
 CONFIG_PHY_QCOM_QMP=y
 CONFIG_PHY_QCOM_QMP_UFS=y
+# realme XT (RMX1921): display panel, kernel/panel/panel-samsung-ams641rw01.c
+CONFIG_DRM_PANEL_SAMSUNG_AMS641RW01=m
 KC
 pmbootstrap checksum "$KPKG"
 cp "$KAPK" "$CHEIP_OUT/kernel-APKBUILD.txt"
@@ -99,7 +109,9 @@ KAPKF="$(find "$WORK/packages" -name "$KPKG-*.apk" | sort | tail -1)"
 mkdir -p /tmp/kcheck && tar -xzif "$KAPKF" -C /tmp/kcheck 2>/dev/null || true
 KCFG="$(sudo find "$WORK"/chroot_buildroot_aarch64/home/pmos/build/src "$WORK"/chroot_native/home/pmos/build/src -maxdepth 2 -name .config 2>/dev/null | head -1)"
 if [ -n "$KCFG" ]; then
-	sudo grep -E "^(# )?CONFIG_(SCSI_UFS|PHY_QCOM_QMP|BLK_DEV_SD|SCSI)[A-Z_]*[= ]" "$KCFG" | sort > "$CHEIP_OUT/kernel-config-storage.txt" || true
+	sudo grep -E "^(# )?CONFIG_(SCSI_UFS|PHY_QCOM_QMP|BLK_DEV_SD|SCSI|DRM_MSM|DRM_PANEL_SAMSUNG|DRM_MIPI_DSI|FB_SIMPLE|DRM_SIMPLEDRM)[A-Z_0-9]*[= ]" "$KCFG" | sort > "$CHEIP_OUT/kernel-config-storage.txt" || true
+	sudo grep -qE "^CONFIG_DRM_PANEL_SAMSUNG_AMS641RW01=(m|y)" "$KCFG" || { echo "::error::kernel lacks the AMS641RW01 panel driver (see kernel-config-storage.txt)"; exit 2; }
+	note "kernel config: $(sudo grep -E '^CONFIG_(DRM_MSM|DRM_PANEL_SAMSUNG_AMS641RW01)=' "$KCFG" | tr '\n' ' ')"
 	for o in SCSI_UFSHCD SCSI_UFSHCD_PLATFORM SCSI_UFS_QCOM PHY_QCOM_QMP_UFS BLK_DEV_SD; do
 		sudo grep -q "^CONFIG_$o=y" "$KCFG" || { echo "::error::kernel lacks CONFIG_$o=y (see kernel-config-storage.txt)"; exit 2; }
 	done

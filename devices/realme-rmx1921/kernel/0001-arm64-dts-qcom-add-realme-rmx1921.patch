@@ -1,18 +1,17 @@
 From: Mhaavarr <Mhaavarr@users.noreply.github.com>
 Subject: [PATCH] arm64: dts: qcom: add realme XT (RMX1921)
 
-Bring-up device tree for the realme XT (SDM712, project 19651): stock
-memory map, serial, USB peripheral, bootloader framebuffer, power and
-volume-down keys, UFS internal storage (one lane, sm7150 PHY), oppo,prjversion
-so the realme bootloader picks this DTB,
-and stub targets for the stock dtbo overlay it always applies. The
-Makefile line is added by build.sh, so this patch only creates new files
-and applies to any sdm670 kernel tree.
+Device tree for the realme XT (SDM712, project 19651): stock memory map,
+serial, USB peripheral, keys, UFS internal storage (one lane, sm7150 PHY),
+display (Samsung AMS641RW01 on DSI0, command mode), oppo,prjversion so the
+realme bootloader picks this DTB, and stub targets for the stock dtbo
+overlay it always applies. The Makefile line is added by build.sh, so this
+patch only creates new files and applies to any sdm670 kernel tree.
 
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,380 @@
+@@ -0,0 +1,450 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -211,6 +210,13 @@ and applies to any sdm670 kernel tree.
 +		compatible = "qcom,pm660l-rpmh-regulators";
 +		qcom,pmic-id = "b";
 +
++		/* Display panel vci (stock pm660l_l6, "vdda-3p3", 3.008 V) */
++		vreg_l6b_3p0: ldo6 {
++			regulator-min-microvolt = <3008000>;
++			regulator-max-microvolt = <3008000>;
++			regulator-enable-ramp-delay = <250>;
++		};
++
 +		/* USB and UFS PHYs (stock pm660l_l1) */
 +		vreg_l1b_0p925: ldo1 {
 +			regulator-min-microvolt = <880000>;
@@ -239,6 +245,52 @@ and applies to any sdm670 kernel tree.
 +	protected-clocks = <GCC_QSPI_CORE_CLK>,
 +			   <GCC_QSPI_CORE_CLK_SRC>,
 +			   <GCC_QSPI_CNOC_PERIPH_AHB_CLK>;
++};
++
++/*
++ * Display: Samsung AMS641RW01 1080x2340 AMOLED, DSI command mode, 4 lanes.
++ * Supplies, reset gpio26 and TE gpio10 from the stock panel and display
++ * nodes (dsi_rm19651samsung_ams641rw01_1080_2340_cmd_display).
++ */
++&mdss {
++	status = "okay";
++};
++
++&mdss_dsi0 {
++	vdda-supply = <&vreg_l1a_1p225>;
++	status = "okay";
++
++	panel: panel@0 {
++		compatible = "samsung,ams641rw01";
++		reg = <0>;
++
++		vddio-supply = <&vreg_l8a_1p8>;
++		vci-supply = <&vreg_l6b_3p0>;
++		reset-gpios = <&tlmm 26 GPIO_ACTIVE_LOW>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&panel_default>;
++
++		port {
++			panel_in: endpoint {
++				remote-endpoint = <&mdss_dsi0_out>;
++			};
++		};
++	};
++};
++
++&mdss_dsi0_out {
++	remote-endpoint = <&panel_in>;
++	data-lanes = <0 1 2 3>;
++};
++
++&mdss_dsi0_phy {
++	vdds-supply = <&vreg_l1b_0p925>;
++	status = "okay";
++};
++
++&mdss_mdp {
++	status = "okay";
 +};
 +
 +&pon_pwrkey {
@@ -360,6 +412,23 @@ and applies to any sdm670 kernel tree.
 +
 +&tlmm {
 +	gpio-reserved-ranges = <0 4>, <81 4>;
++
++	/* stock sde_dsi_active / sde_te_active */
++	panel_default: panel-default-state {
++		te-pins {
++			pins = "gpio10";
++			function = "mdp_vsync";
++			drive-strength = <2>;
++			bias-pull-down;
++		};
++
++		reset-pins {
++			pins = "gpio26";
++			function = "gpio";
++			drive-strength = <8>;
++			bias-disable;
++		};
++	};
 +};
 +
 +&uart12 {

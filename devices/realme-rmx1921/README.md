@@ -17,7 +17,8 @@ UFS storage and a microSD slot.
 | Internal storage (UFS, Samsung KM5H7001DM 64 GB, one lane) | done (8 Dec 2026) |
 | postmarketOS from `userdata`, ssh `user@172.16.42.1` | done (8 Dec 2026) |
 | microSD (stock values collected, needs a card to test) | later |
-| Display, touch | later |
+| Display: AMS641RW01 panel driver (generated, `kernel/panel/`) | written, testing |
+| Touch | later |
 | aarch64 build of the Cheip OS shell | not in the project yet |
 
 ## What's here
@@ -28,6 +29,10 @@ UFS storage and a microSD slot.
 - [`pmos/`](pmos/): the `device-realme-rmx1921` package and its
   `deviceinfo`. The boot image layout (header v1, 4 KiB pages, base 0x0,
   DTB appended) is copied from the stock `boot.img`.
+- [`kernel/panel/`](kernel/panel/): `panel-samsung-ams641rw01.c`, the
+  panel driver generated with linux-mdss-dsi-panel-driver-generator from
+  the realme device tree, plus the stock "display on after the first
+  frame" step. build.sh adds it to the kernel with its Kconfig entry.
 - [`build.sh`](build.sh): builds kernel, rootfs and `boot.img` with
   pmbootstrap, then sets the `boot.img` header version like OrangeFox
   (127.0.0, 2127-12). Run by `.github/workflows/realme-rmx1921.yml`.
@@ -47,10 +52,10 @@ sparse image that fastboot writes as it is.
     fastboot flash boot boot.img
     fastboot reboot
 
-The CI image stops in the initramfs debug shell (`pmos.debug-shell` in the
-kernel command line, telnet at 172.16.42.1). Remove that word from the
-boot.img command line to boot the installed system, then
-`ssh user@172.16.42.1`. Force restart: unplug USB, hold Volume Down +
+The CI boot image boots the installed system: `ssh user@172.16.42.1`
+(password set by the build: `cheip`, change it). For the initramfs debug
+shell (telnet 172.16.42.1), add `pmos.debug-shell` to the kernel command
+line. A new kernel brings new modules: flash the rootfs of the same run too. Force restart: unplug USB, hold Volume Down +
 Power for about 30 s.
 
 Keep the **stock** `dtbo`: this bootloader refuses an empty, dummy or

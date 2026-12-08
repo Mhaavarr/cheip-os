@@ -18,10 +18,9 @@ deviceinfo_screen_height="2340"
 deviceinfo_getty="ttyMSM0;115200"
 
 # Bootloader related
-# pmos.debug-shell: bring-up, stop in the initramfs with USB networking.
 # clk_ignore_unused pd_ignore_unused: keep what the bootloader turned on,
 # otherwise the display (and more) stops at about 0.65 s.
-deviceinfo_kernel_cmdline="console=ttyMSM0,115200 console=tty0 pmos.debug-shell clk_ignore_unused pd_ignore_unused"
+deviceinfo_kernel_cmdline="console=ttyMSM0,115200 console=tty0 clk_ignore_unused pd_ignore_unused"
 deviceinfo_flash_method="fastboot"
 deviceinfo_generate_bootimg="true"
 deviceinfo_append_dtb="true"

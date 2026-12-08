@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,678 @@
+@@ -0,0 +1,690 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -456,6 +456,18 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +	qcom,calibration-variant = "realme_rmx1921";
 +
 +	status = "okay";
++};
++
++/*
++ * GPU: Adreno 615 (SDM712's Adreno 616). The zap shader and the SQE/GMU
++ * microcode come from the phone's own partitions (msm-firmware-loader).
++ */
++&gpu {
++	status = "okay";
++};
++
++&gpu_zap_shader {
++	firmware-name = "a615_zap.mbn";
 +};
 +
 +/* PM660 internal charger (stock qcom,qpnp-smb2): USB 500 mA, 1.5 A on CDP/DCP */

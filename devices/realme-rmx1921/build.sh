@@ -97,7 +97,7 @@ if [ "$rc" -ne 0 ]; then
 fi
 KAPKF="$(find "$WORK/packages" -name "$KPKG-*.apk" | sort | tail -1)"
 mkdir -p /tmp/kcheck && tar -xzif "$KAPKF" -C /tmp/kcheck 2>/dev/null || true
-KCFG="$(sudo find "$WORK"/chroot_native/home/pmos/build/src -maxdepth 2 -name .config 2>/dev/null | head -1)"
+KCFG="$(sudo find "$WORK"/chroot_buildroot_aarch64/home/pmos/build/src "$WORK"/chroot_native/home/pmos/build/src -maxdepth 2 -name .config 2>/dev/null | head -1)"
 if [ -n "$KCFG" ]; then
 	sudo grep -E "^(# )?CONFIG_(SCSI_UFS|PHY_QCOM_QMP|BLK_DEV_SD|SCSI)[A-Z_]*[= ]" "$KCFG" | sort > "$CHEIP_OUT/kernel-config-storage.txt" || true
 	for o in SCSI_UFSHCD SCSI_UFSHCD_PLATFORM SCSI_UFS_QCOM PHY_QCOM_QMP_UFS BLK_DEV_SD; do

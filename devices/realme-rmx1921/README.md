@@ -14,8 +14,9 @@ UFS storage and a microSD slot.
 | Bootloader unlock (realme In-Depth Test app) | done |
 | Device tree: memory map, serial, USB, framebuffer, keys | done |
 | Kernel + initramfs boot, USB networking, telnet at 172.16.42.1 | done (8 Dec 2026) |
-| Internal storage (UFS): driver and device tree | written, testing |
-| Rootfs on the data partition, microSD | later |
+| Internal storage (UFS, Samsung KM5H7001DM 64 GB, one lane) | done (8 Dec 2026) |
+| postmarketOS from `userdata`, ssh `user@172.16.42.1` | done (8 Dec 2026) |
+| microSD (stock values collected, needs a card to test) | later |
 | Display, touch | later |
 | aarch64 build of the Cheip OS shell | not in the project yet |
 
@@ -33,11 +34,24 @@ UFS storage and a microSD slot.
 - [`tools/`](tools/): `gen-dtbo-sink.py` writes the `-dtbo-sink.dtsi` of
   the patch from `dtbo-labels.txt` (label names only).
 
-## Flashing (fastboot, the phone has no `fastboot boot`)
+## Installing (fastboot, the phone has no `fastboot boot`)
+
+From one run of the workflow, take `boot.img` (artifact `realme-rmx1921-boot`)
+and `rootfs-realme-rmx1921.img.xz` (artifact `realme-rmx1921-rootfs`):
+both must come from the **same** run, the boot image looks for the root
+partition by its UUID. Unpack the `.xz`: what is inside is an Android
+sparse image that fastboot writes as it is.
 
     fastboot --disable-verity --disable-verification flash vbmeta vbmeta.img   # once, stock vbmeta
+    fastboot flash userdata rootfs-realme-rmx1921.img                           # erases userdata
     fastboot flash boot boot.img
     fastboot reboot
+
+The CI image stops in the initramfs debug shell (`pmos.debug-shell` in the
+kernel command line, telnet at 172.16.42.1). Remove that word from the
+boot.img command line to boot the installed system, then
+`ssh user@172.16.42.1`. Force restart: unplug USB, hold Volume Down +
+Power for about 30 s.
 
 Keep the **stock** `dtbo`: this bootloader refuses an empty, dummy or
 erased one. On Windows, give the `18d1:d001` device the "USB Composite

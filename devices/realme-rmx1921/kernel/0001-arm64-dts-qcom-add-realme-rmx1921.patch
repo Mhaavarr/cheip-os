@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,578 @@
+@@ -0,0 +1,600 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -160,6 +160,18 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +			reg = <0 0xa7800000 0 0xc00000>;
 +			no-map;
 +		};
++	};
++
++	/*
++	 * The realme XT battery is a 4.4 V cell (stock qcom,oplus_batt_4400mv,
++	 * 4000 mAh). Charge to 4.35 V: a little below the stock 4.4 V, gentler
++	 * on an older battery. No fast charging (VOOC) here.
++	 */
++	battery: battery {
++		compatible = "simple-battery";
++		voltage-min-design-microvolt = <3400000>;
++		voltage-max-design-microvolt = <4350000>;
++		charge-full-design-microamp-hours = <4000000>;
 +	};
 +
 +	/*
@@ -365,6 +377,16 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +};
 +
 +&mdss {
++	status = "okay";
++};
++
++/* PM660 internal charger (stock qcom,qpnp-smb2): USB 500 mA, 1.5 A on CDP/DCP */
++&pm660_charger {
++	monitored-battery = <&battery>;
++	status = "okay";
++};
++
++&pm660_rradc {
 +	status = "okay";
 +};
 +

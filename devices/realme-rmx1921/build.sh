@@ -64,6 +64,19 @@ if n == 0:
 s2 = re.sub(r'^pkgrel=(\d+)', lambda m: 'pkgrel=%d' % (int(m.group(1)) + 100), s2, count=1, flags=re.M)
 open(apkbuild, 'w').write(s2)
 PY
+# The realme XT stores everything on UFS (the Pixel 3a this kernel was made
+# for uses eMMC): build the UFS host, Qualcomm glue and PHY into the kernel.
+KCONF="$(ls "$KDIR"/config-*.aarch64 | head -1)"
+cat >> "$KCONF" <<'KC'
+# realme XT (RMX1921): internal storage is UFS
+CONFIG_SCSI=y
+CONFIG_BLK_DEV_SD=y
+CONFIG_SCSI_UFSHCD=y
+CONFIG_SCSI_UFSHCD_PLATFORM=y
+CONFIG_SCSI_UFS_QCOM=y
+CONFIG_PHY_QCOM_QMP=y
+CONFIG_PHY_QCOM_QMP_UFS=y
+KC
 pmbootstrap checksum "$KPKG"
 cp "$KAPK" "$CHEIP_OUT/kernel-APKBUILD.txt"
 
@@ -84,6 +97,16 @@ if [ "$rc" -ne 0 ]; then
 fi
 KAPKF="$(find "$WORK/packages" -name "$KPKG-*.apk" | sort | tail -1)"
 mkdir -p /tmp/kcheck && tar -xzif "$KAPKF" -C /tmp/kcheck 2>/dev/null || true
+KCFG="$(sudo find "$WORK"/chroot_native/home/pmos/build/src -maxdepth 2 -name .config 2>/dev/null | head -1)"
+if [ -n "$KCFG" ]; then
+	sudo grep -E "^(# )?CONFIG_(SCSI_UFS|PHY_QCOM_QMP|BLK_DEV_SD|SCSI)[A-Z_]*[= ]" "$KCFG" | sort > "$CHEIP_OUT/kernel-config-storage.txt" || true
+	for o in SCSI_UFSHCD SCSI_UFSHCD_PLATFORM SCSI_UFS_QCOM PHY_QCOM_QMP_UFS BLK_DEV_SD; do
+		sudo grep -q "^CONFIG_$o=y" "$KCFG" || { echo "::error::kernel lacks CONFIG_$o=y (see kernel-config-storage.txt)"; exit 2; }
+	done
+	note "kernel has the UFS drivers built in"
+else
+	echo "::warning::kernel .config not found, UFS options not verified"
+fi
 if find /tmp/kcheck -name "$DTB.dtb" | grep -q .; then
 	note "kernel built: $(basename "$KAPKF") contains $DTB.dtb"
 else

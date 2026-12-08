@@ -3,7 +3,8 @@ Subject: [PATCH] arm64: dts: qcom: add realme XT (RMX1921)
 
 Bring-up device tree for the realme XT (SDM712, project 19651): stock
 memory map, serial, USB peripheral, bootloader framebuffer, power and
-volume-down keys, oppo,prjversion so the realme bootloader picks this DTB,
+volume-down keys, UFS internal storage (one lane, sm7150 PHY), oppo,prjversion
+so the realme bootloader picks this DTB,
 and stub targets for the stock dtbo overlay it always applies. The
 Makefile line is added by build.sh, so this patch only creates new files
 and applies to any sdm670 kernel tree.
@@ -11,7 +12,7 @@ and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,246 @@
+@@ -0,0 +1,380 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -28,6 +29,7 @@ and applies to any sdm670 kernel tree.
 +
 +#include <dt-bindings/input/input.h>
 +#include <dt-bindings/clock/qcom,gcc-sdm845.h>
++#include <dt-bindings/gpio/gpio.h>
 +#include "sdm670.dtsi"
 +#include "pm660.dtsi"
 +#include "pm660l.dtsi"
@@ -179,6 +181,25 @@ and applies to any sdm670 kernel tree.
 +		compatible = "qcom,pm660-rpmh-regulators";
 +		qcom,pmic-id = "a";
 +
++		/* UFS PHY PLL (stock pm660_l1). Always on: storage must not lose power. */
++		vreg_l1a_1p225: ldo1 {
++			regulator-min-microvolt = <1200000>;
++			regulator-max-microvolt = <1250000>;
++			regulator-enable-ramp-delay = <250>;
++			regulator-always-on;
++		};
++
++		/*
++		 * UFS vccq2, display vddio and touch (stock pm660_l8). Always on:
++		 * the bootloader's display and the storage both depend on it.
++		 */
++		vreg_l8a_1p8: ldo8 {
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
++			regulator-enable-ramp-delay = <250>;
++			regulator-always-on;
++		};
++
 +		vreg_l10a_1p8: ldo10 {
 +			regulator-min-microvolt = <1800000>;
 +			regulator-max-microvolt = <1800000>;
@@ -190,10 +211,20 @@ and applies to any sdm670 kernel tree.
 +		compatible = "qcom,pm660l-rpmh-regulators";
 +		qcom,pmic-id = "b";
 +
++		/* USB and UFS PHYs (stock pm660l_l1) */
 +		vreg_l1b_0p925: ldo1 {
 +			regulator-min-microvolt = <880000>;
 +			regulator-max-microvolt = <900000>;
 +			regulator-enable-ramp-delay = <250>;
++			regulator-always-on;
++		};
++
++		/* UFS vcc (stock pm660l_l4). Always on: storage must not lose power. */
++		vreg_l4b_2p96: ldo4 {
++			regulator-min-microvolt = <2960000>;
++			regulator-max-microvolt = <2960000>;
++			regulator-enable-ramp-delay = <250>;
++			regulator-always-on;
 +		};
 +
 +		vreg_l7b_3p125: ldo7 {
@@ -221,6 +252,110 @@ and applies to any sdm670 kernel tree.
 +
 +&qupv3_id_1 {
 +	status = "okay";
++};
++
++&soc {
++	/*
++	 * Internal storage: UFS, one lane (stock lanes-per-direction = <1>).
++	 * Not in sdm670.dtsi. Register map and interrupt from the stock DTB,
++	 * the rest like sdm845.dtsi with the single-lane clock list; the PHY
++	 * is the sm7150 one (QMP v3 tables, one lane), like this chip's.
++	 * No inline crypto engine yet.
++	 */
++	ufs_mem_hc: ufshc@1d84000 {
++		compatible = "qcom,sdm670-ufshc", "qcom,ufshc", "jedec,ufs-2.0";
++		reg = <0 0x01d84000 0 0x3000>;
++		interrupts = <GIC_SPI 265 IRQ_TYPE_LEVEL_HIGH>;
++		phys = <&ufs_mem_phy>;
++		phy-names = "ufsphy";
++		lanes-per-direction = <1>;
++		power-domains = <&gcc UFS_PHY_GDSC>;
++		#reset-cells = <1>;
++		resets = <&gcc GCC_UFS_PHY_BCR>;
++		reset-names = "rst";
++		reset-gpios = <&tlmm 150 GPIO_ACTIVE_LOW>;
++
++		/* same stream id as sdm845, whose ids match this chip (usb 0x740, qup 0x6c3) */
++		iommus = <&apps_smmu 0x100 0xf>;
++
++		clock-names = "core_clk",
++			      "bus_aggr_clk",
++			      "iface_clk",
++			      "core_clk_unipro",
++			      "ref_clk",
++			      "tx_lane0_sync_clk",
++			      "rx_lane0_sync_clk",
++			      "ice_core_clk";
++		clocks = <&gcc GCC_UFS_PHY_AXI_CLK>,
++			 <&gcc GCC_AGGRE_UFS_PHY_AXI_CLK>,
++			 <&gcc GCC_UFS_PHY_AHB_CLK>,
++			 <&gcc GCC_UFS_PHY_UNIPRO_CORE_CLK>,
++			 <&rpmhcc RPMH_CXO_CLK>,
++			 <&gcc GCC_UFS_PHY_TX_SYMBOL_0_CLK>,
++			 <&gcc GCC_UFS_PHY_RX_SYMBOL_0_CLK>,
++			 <&gcc GCC_UFS_PHY_ICE_CORE_CLK>;
++		operating-points-v2 = <&ufs_opp_table>;
++
++		interconnects = <&aggre1_noc MASTER_UFS_MEM 0 &aggre1_noc SLAVE_A1NOC_SNOC 0>,
++				<&gladiator_noc MASTER_AMPSS_M0 0 &config_noc SLAVE_UFS_MEM_CFG 0>;
++		interconnect-names = "ufs-ddr", "cpu-ufs";
++
++		vcc-supply = <&vreg_l4b_2p96>;
++		vcc-max-microamp = <600000>;
++		vccq2-supply = <&vreg_l8a_1p8>;
++		vccq2-max-microamp = <600000>;
++
++		ufs_opp_table: opp-table {
++			compatible = "operating-points-v2";
++
++			/* stock freq-table-hz: core 50-200, unipro 37.5-150, ice 75-300 MHz */
++			opp-50000000 {
++				opp-hz = /bits/ 64 <50000000>,
++					 /bits/ 64 <0>,
++					 /bits/ 64 <0>,
++					 /bits/ 64 <37500000>,
++					 /bits/ 64 <0>,
++					 /bits/ 64 <0>,
++					 /bits/ 64 <0>,
++					 /bits/ 64 <75000000>;
++				required-opps = <&rpmhpd_opp_low_svs>;
++			};
++
++			opp-200000000 {
++				opp-hz = /bits/ 64 <200000000>,
++					 /bits/ 64 <0>,
++					 /bits/ 64 <0>,
++					 /bits/ 64 <150000000>,
++					 /bits/ 64 <0>,
++					 /bits/ 64 <0>,
++					 /bits/ 64 <0>,
++					 /bits/ 64 <300000000>;
++				required-opps = <&rpmhpd_opp_nom>;
++			};
++		};
++	};
++
++	ufs_mem_phy: phy@1d87000 {
++		compatible = "qcom,sm7150-qmp-ufs-phy";
++		reg = <0 0x01d87000 0 0x1000>;
++
++		clocks = <&rpmhcc RPMH_CXO_CLK>,
++			 <&gcc GCC_UFS_PHY_PHY_AUX_CLK>,
++			 <&gcc GCC_UFS_MEM_CLKREF_CLK>;
++		clock-names = "ref",
++			      "ref_aux",
++			      "qref";
++
++		power-domains = <&gcc UFS_PHY_GDSC>;
++
++		resets = <&ufs_mem_hc 0>;
++		reset-names = "ufsphy";
++
++		vdda-phy-supply = <&vreg_l1b_0p925>;
++		vdda-pll-supply = <&vreg_l1a_1p225>;
++
++		#phy-cells = <0>;
++	};
 +};
 +
 +&tlmm {

@@ -14,8 +14,9 @@ UFS storage and a microSD slot.
 | Bootloader unlock (realme In-Depth Test app) | done |
 | Device tree: memory map, serial, USB, framebuffer, keys | done |
 | Kernel + initramfs boot, USB networking, telnet at 172.16.42.1 | done (8 Dec 2026) |
-| microSD for the rootfs | next |
-| Display, touch, internal storage (UFS) | later |
+| Internal storage (UFS): driver and device tree | written, testing |
+| Rootfs on the data partition, microSD | later |
+| Display, touch | later |
 | aarch64 build of the Cheip OS shell | not in the project yet |
 
 ## What's here

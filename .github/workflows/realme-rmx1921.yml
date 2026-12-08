@@ -47,14 +47,17 @@ jobs:
             out/boot-img-info.txt
             out/upstream-reference.txt
             out/kernel-APKBUILD.txt
+            out/kernel-config-storage.txt
             out/*-error.txt
           if-no-files-found: warn
 
-      # Logs on a branch of their own, readable with plain git (no login)
+      # Logs, boot.img and DTB on a branch of their own, readable with plain git
+      # (no login). Kernel and initramfs only: no vendor files.
       - name: Save logs to the ci-logs-rmx1921 branch
         if: always()
         run: |
           mkdir -p /tmp/logs && cp out/*.txt /tmp/logs/ 2>/dev/null || true
+          cp out/boot.img out/*.dtb out/SHA256SUMS /tmp/logs/ 2>/dev/null || true
           WORK="$(pmbootstrap config work 2>/dev/null || true)"
           [ -n "$WORK" ] && sudo tail -n 2000 "$WORK/log.txt" > /tmp/logs/pmbootstrap-log.txt 2>/dev/null || true
           echo "${{ github.sha }} ${{ job.status }} run ${{ github.run_id }}" > /tmp/logs/RESULT.txt

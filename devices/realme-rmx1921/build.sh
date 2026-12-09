@@ -158,6 +158,9 @@ if [ -n "${CHEIP_SHELL_BIN:-}" ] && [ -s "$CHEIP_SHELL_BIN" ]; then
 	rm -rf "$SP" && mkdir -p "$SP"
 	cp "$DEVICE_DIR"/cheip/* "$SP/"
 	cp "$CHEIP_SHELL_BIN" "$SP/cheip-shell"
+	# a new package release for every CI run, so apk upgrades an installed
+	# phone with the package on its own
+	sed -i "s/^pkgrel=.*/pkgrel=${GITHUB_RUN_NUMBER:-0}/" "$SP/APKBUILD"
 	cp "$DEVICE_DIR/../../system/cheip-session" "$SP/cheip-session"
 	# abuild traces the binary's libraries only if they are installed in the
 	# build root: list them (from its ELF header) as makedepends

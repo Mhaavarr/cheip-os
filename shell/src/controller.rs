@@ -1438,9 +1438,43 @@ fn check_usb_host(ui: &AppWindow) {
     let Some(st) = shared() else { return };
     let Ok(mut s) = st.try_borrow_mut() else { return };
     let on = s.store.data.prefs.get("usb_files").map(|v| v == "1").unwrap_or(false);
-    let text = if on { "File transfer on: open Cheip OS on the computer" } else { "Charging. Tap to turn on File transfer" };
+    let debug = std::path::Path::new(USB_MODES).exists()
+        && s.store.data.prefs.get("usb_debug").map(|v| v == "1").unwrap_or(true);
+    let text = match (on, debug) {
+        (true, true) => "File transfer and USB debugging on",
+        (true, false) => "File transfer on: open Cheip OS on the computer",
+        (false, true) => "USB debugging on. Tap for File transfer",
+        (false, false) => "Charging only. Tap to turn on File transfer",
+    };
     s.notify("usb", "Connected to a computer", text);
     push_notifs(ui, &s);
+}
+
+/// Present on phones whose cheip-helper also switches the USB network link
+/// ("usb debug on|off"): Settings shows the USB debugging switch
+pub const USB_MODES: &str = "/usr/share/cheip/usb-modes";
+
+/// USB debugging (the network link: SSH and the PC tools) on or off. With
+/// File transfer off as well, the cable only charges
+pub fn set_usb_debug(ui: &AppWindow, on: bool) {
+    if let Some(st) = shared() {
+        if let Ok(mut s) = st.try_borrow_mut() {
+            s.store.data.prefs.insert("usb_debug".into(), if on { "1" } else { "0" }.into());
+            s.store.save();
+        }
+    }
+    toast(ui, if on { "Turning on USB debugging…" } else { "USB debugging off: the PC tools can no longer reach the phone" });
+    crate::bg(move || {
+        let ok = sys::helper(&["usb", "debug", if on { "on" } else { "off" }]);
+        eprintln!("usb: debugging {} -> {}", if on { "on" } else { "off" }, if ok { "ok" } else { "failed" });
+        let _ = slint::invoke_from_event_loop(move || {
+            let Some(ui) = ui_handle() else { return };
+            if on {
+                toast(&ui, if ok { "USB debugging on" } else { "USB debugging could not start. Try the cable again" });
+            }
+            crate::ctl_settings::refresh(&ui);
+        });
+    });
 }
 
 /// File transfer over the cable on or off (Settings > Connected devices)

@@ -1,0 +1,15 @@
+# realme XT: put back the USB mode chosen in the Cheip OS shell (File
+# transfer, USB debugging off) after a restart. Default (debugging on, no
+# File transfer) is what the initramfs made: nothing to do then
+[Unit]
+Description=Cheip OS USB mode
+After=usb-gadget.target unudhcpd@usb0.service
+ConditionPathExists=|/var/lib/cheip/mtp
+ConditionPathExists=|/var/lib/cheip/usb-nodebug
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/cheip/realme-usb-mode
+
+[Install]
+WantedBy=multi-user.target

@@ -142,3 +142,10 @@ jobs:
           name: realme-rmx1921-rootfs
           path: out/rootfs-realme-rmx1921.img.xz
           if-no-files-found: warn
+
+      - name: Upload the Cheip OS shell package
+        uses: actions/upload-artifact@v4
+        with:
+          name: cheip-shell-rmx1921-apk
+          path: out/cheip-shell-rmx1921-*.apk
+          if-no-files-found: warn

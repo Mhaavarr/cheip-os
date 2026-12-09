@@ -9,7 +9,7 @@ pkgdesc="Cheip OS shell for the realme XT (aarch64, msm DRM with the Adreno GPU)
 url="https://cheipstudio.org"
 arch="aarch64"
 license="GPL-3.0-or-later"
-depends="bluez bootmac dbus doas mesa-dri-gallium mesa-egl mesa-gbm polkit xkeyboard-config gst-plugins-base gst-plugins-good"
+depends="bluez bootmac dbus doas umtprd mesa-dri-gallium mesa-egl mesa-gbm polkit xkeyboard-config gst-plugins-base gst-plugins-good"
 # The libraries the binary links (so:...), filled in by build.sh from its
 # ELF header so abuild can trace them into depends
 makedepends=""
@@ -25,6 +25,8 @@ source="
 	cheip.doas.conf
 	50-cheip-shell.rules
 	70-cheip-leds.rules
+	realme-usb-mode
+	realme-usb-mode.service
 	"
 
 package() {
@@ -40,4 +42,9 @@ package() {
 	# the shell is not in a login session: polkit lets it switch the radios
 	install -Dm644 "$srcdir"/50-cheip-shell.rules "$pkgdir"/usr/share/polkit-1/rules.d/50-cheip-shell.rules
 	install -Dm644 "$srcdir"/70-cheip-leds.rules "$pkgdir"/usr/lib/udev/rules.d/70-cheip-leds.rules
+	# USB modes: File transfer (MTP), USB debugging, charging only
+	install -Dm755 "$srcdir"/realme-usb-mode "$pkgdir"/usr/libexec/cheip/realme-usb-mode
+	install -Dm644 "$srcdir"/realme-usb-mode.service "$pkgdir"/usr/lib/systemd/system/realme-usb-mode.service
+	# tells the shell that this helper switches USB debugging too
+	install -Dm644 /dev/null "$pkgdir"/usr/share/cheip/usb-modes
 }

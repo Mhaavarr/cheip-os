@@ -1,0 +1,103 @@
+#!/bin/sh
+# realme XT: the USB modes of the Cheip OS shell on postmarketOS's own
+# gadget g1 (made by the initramfs: network ncm.usb0, 172.16.42.1).
+#   USB debugging  = the network function (SSH, the PC tools); off when
+#                    /var/lib/cheip/usb-nodebug exists
+#   File transfer  = MTP through umtprd and FunctionFS; on when
+#                    /var/lib/cheip/mtp exists
+#   neither        = charging only: the gadget is left unbound
+# Run by "cheip-helper usb ..." and at boot by realme-usb-mode.service.
+exec >>/var/log/cheip-usb.txt 2>&1
+echo "== $(date) mtp=$([ -e /var/lib/cheip/mtp ] && echo on || echo off) debug=$([ -e /var/lib/cheip/usb-nodebug ] && echo off || echo on)"
+G=/sys/kernel/config/usb_gadget/g1
+[ -d "$G" ] || { echo "no gadget g1"; exit 1; }
+C=$(ls -d "$G"/configs/*/ | head -n 1); C=${C%/}
+UDC=$(cat "$G/UDC" 2>/dev/null); [ -n "$UDC" ] || UDC=$(ls /sys/class/udc | head -n 1)
+U=user; UID_=$(id -u $U 2>/dev/null || echo 10000); GID_=$(id -g $U 2>/dev/null || echo 10000)
+H=$(getent passwd $U | cut -d: -f6); H=${H:-/home/user}
+
+mtp_stop() {
+	rm -f "$C/ffs.mtp"
+	pkill -x umtprd 2>/dev/null
+	mountpoint -q /dev/ffs-mtp && umount /dev/ffs-mtp
+	rmdir "$G/functions/ffs.mtp" 2>/dev/null
+	true
+}
+
+# same settings as the Lumia's cheip-usb (0.4.86: no inotify, small buffers,
+# only the user's folders, low priority)
+mtp_start() {
+	command -v umtprd >/dev/null || { echo "mtp: umtprd missing"; return 1; }
+	modprobe usb_f_fs 2>/dev/null
+	mkdir -p "$G/functions/ffs.mtp" /dev/ffs-mtp /etc/umtprd
+	mountpoint -q /dev/ffs-mtp || mount -t functionfs mtp /dev/ffs-mtp
+	mountpoint -q /dev/ffs-mtp || { echo "mtp: functionfs not mounted"; return 1; }
+	STORES="storage \"$H\" \"Phone\" \"rw\"
+"
+	for d in Documents Downloads Pictures Music Movies; do
+		[ -d "$H/$d" ] || { mkdir -p "$H/$d" && chown "$UID_:$GID_" "$H/$d"; }
+		STORES="${STORES}storage \"$H/$d\" \"$d\" \"rw\"
+"
+	done
+	BAT=$(ls -d /sys/class/power_supply/*/capacity 2>/dev/null | head -n 1)
+	BATL=""; [ -n "$BAT" ] && BATL="battery_capacity \"$BAT\""
+	cat > /etc/umtprd/umtprd.conf <<CONF
+loop_on_disconnect 1
+default_uid ${UID_}
+default_gid ${GID_}
+umask 022
+${STORES}manufacturer "Cheip Studio"
+product "Cheip OS (realme XT)"
+serial "cheip-rmx1921"
+firmware_version "Cheip OS"
+interface "MTP"
+${BATL}
+no_inotify 0x1
+sync_when_close 0x1
+usb_max_rd_buffer_size 0x4000
+usb_max_wr_buffer_size 0x4000
+read_buffer_cache_size 0x8000
+usb_functionfs_mode 0x1
+usb_dev_path "/dev/ffs-mtp/ep0"
+usb_epin_path "/dev/ffs-mtp/ep1"
+usb_epout_path "/dev/ffs-mtp/ep2"
+usb_epint_path "/dev/ffs-mtp/ep3"
+usb_max_packet_size 0x200
+CONF
+	pkill -x umtprd 2>/dev/null
+	nice -n 10 umtprd >/var/log/cheip-mtp.txt 2>&1 &
+	i=0; while [ ! -e /dev/ffs-mtp/ep1 ] && [ $i -lt 10 ]; do sleep 0.5; i=$((i + 1)); done
+	[ -e /dev/ffs-mtp/ep1 ] || { echo "mtp: umtprd not ready, left out"; pkill -x umtprd; return 1; }
+	ln -s "$G/functions/ffs.mtp" "$C/" && echo "mtp: on ($H)"
+}
+
+echo "" > "$G/UDC" 2>/dev/null
+if [ -e /var/lib/cheip/usb-nodebug ]; then
+	rm -f "$C/ncm.usb0"
+elif [ ! -e "$C/ncm.usb0" ]; then
+	ln -s "$G/functions/ncm.usb0" "$C/"
+fi
+mtp_stop
+[ -e /var/lib/cheip/mtp ] && mtp_start
+
+if ls "$C" | grep -qE '^(ncm|ffs)\.'; then
+	echo "$UDC" > "$G/UDC" || { echo "bind failed: without MTP"; mtp_stop; echo "$UDC" > "$G/UDC"; }
+	echo "bound to $UDC: $(ls "$C" | grep -E '^(ncm|ffs)\.' | tr '\n' ' ')"
+else
+	echo "charging only: gadget not bound"
+fi
+
+# the rebind takes the network down: address and DHCP back for the PC
+if [ -e "$C/ncm.usb0" ]; then
+	ip addr add 172.16.42.1/16 dev usb0 2>/dev/null
+	ip link set usb0 up 2>/dev/null
+	systemctl restart unudhcpd@usb0.service 2>/dev/null
+fi
+
+# asked for File transfer but MTP did not come up: say so (the switch goes
+# back off instead of lying)
+if [ -e /var/lib/cheip/mtp ] && [ ! -e "$C/ffs.mtp" ]; then
+	rm -f /var/lib/cheip/mtp
+	exit 1
+fi
+exit 0

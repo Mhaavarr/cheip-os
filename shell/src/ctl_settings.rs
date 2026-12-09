@@ -567,6 +567,16 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
             }
             v.push(h("USB"));
             v.push(sw("usb:files", "File transfer", "Your folders on the computer, over the cable", pb(st, "usb_files", false)));
+            // phones whose helper also switches the network link (realme XT)
+            if std::path::Path::new(crate::controller::USB_MODES).exists() {
+                let debug = pb(st, "usb_debug", true);
+                let sub = if !debug && !pb(st, "usb_files", false) {
+                    "Off: the cable only charges"
+                } else {
+                    "Network and SSH over the cable, for the PC tools"
+                };
+                v.push(sw("usb:debug", "USB debugging", sub, debug));
+            }
             ("Connected devices".into(), v)
         }
         "apps" => {
@@ -1345,6 +1355,8 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
             crate::ctl_rotate::set(&ui, on);
         } else if key == "usb:files" {
             crate::controller::set_usb_files(&ui, on);
+        } else if key == "usb:debug" {
+            crate::controller::set_usb_debug(&ui, on);
         } else if key == "style:dark" {
             ui.global::<Style>().invoke_set_theme(if on { 0 } else { 1 });
         } else if let Some(k) = key.strip_prefix("p:") {

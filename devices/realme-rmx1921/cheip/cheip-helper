@@ -18,6 +18,18 @@ airplane)
 	off) rfkill unblock all ;;
 	*) exit 2 ;;
 	esac ;;
+usb)
+	# USB modes (Settings > Connected devices): File transfer and USB
+	# debugging, both off = charging only
+	mkdir -p /var/lib/cheip
+	case "${2:-} ${3:-}" in
+	"files on") touch /var/lib/cheip/mtp ;;
+	"files off") rm -f /var/lib/cheip/mtp ;;
+	"debug on") rm -f /var/lib/cheip/usb-nodebug ;;
+	"debug off") touch /var/lib/cheip/usb-nodebug ;;
+	*) exit 2 ;;
+	esac
+	exec /usr/libexec/cheip/realme-usb-mode ;;
 nmkey)
 	# a Wi-Fi keyfile from stdin, root-owned as NetworkManager wants it;
 	# only the shell's own cheip-<uuid>.nmconnection names

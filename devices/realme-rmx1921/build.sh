@@ -171,6 +171,9 @@ if [ -n "${CHEIP_SHELL_BIN:-}" ] && [ -s "$CHEIP_SHELL_BIN" ]; then
 		tail -n 200 "$WORK/log.txt" > "$CHEIP_OUT/shell-package-error.txt"
 		echo "::error::cheip-shell-rmx1921 did not package"; exit 5; }
 	EXTRA="--add cheip-shell-rmx1921"
+	# the package on its own too: interface updates go onto the phone with
+	# apk over the cable, without reinstalling (Wi-Fi and settings stay)
+	cp "$WORK"/packages/*/aarch64/cheip-shell-rmx1921-*.apk "$CHEIP_OUT/" 2>/dev/null || true
 	note "Cheip OS shell added: $(file -b "$CHEIP_SHELL_BIN" | cut -c1-80)"
 else
 	echo "::warning::no aarch64 Cheip OS shell: console image only"

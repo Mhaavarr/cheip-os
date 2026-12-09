@@ -30,6 +30,18 @@ export PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/share/pkgconfig
 export BINDGEN_EXTRA_CLANG_ARGS="--target=$T --sysroot=$SYSROOT"
 # skia-bindings: the wrappers already carry target and sysroot
 export SDKTARGETSYSROOT=$SYSROOT
+# skia-bindings treats *-linux-musl as Alpine and adds -I/usr/include/c++/V
+# with V from "g++ -dumpversion": the runner's Ubuntu headers (13), which
+# break against Alpine's libc. Answer a version with no such folder, so clang
+# takes libstdc++ from the sysroot (as for the Lumia's musleabihf target)
+mkdir -p /tmp/cheip-bin
+cat > /tmp/cheip-bin/g++ <<'EOS'
+#!/bin/sh
+[ "$1" = -dumpversion ] && { echo none-use-sysroot; exit 0; }
+exec /usr/bin/g++ "$@"
+EOS
+chmod +x /tmp/cheip-bin/g++
+export PATH=/tmp/cheip-bin:$PATH
 export CARGO_PROFILE_RELEASE_STRIP=false
 cd "$(dirname "$0")/../../../shell"
 V=$(tr -d ' \nv' < ../RELEASE)

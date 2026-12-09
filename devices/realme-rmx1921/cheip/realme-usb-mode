@@ -8,6 +8,10 @@
 #   neither        = charging only: the gadget is left unbound
 # Run by "cheip-helper usb ..." and at boot by realme-usb-mode.service.
 exec >>/var/log/cheip-usb.txt 2>&1
+# one at a time: two switches flipped quickly ran this twice at once
+# ("umount: target is busy", "ln: File exists")
+exec 9>/run/cheip-usb.lock
+command -v flock >/dev/null 2>&1 && flock 9
 echo "== $(date) mtp=$([ -e /var/lib/cheip/mtp ] && echo on || echo off) debug=$([ -e /var/lib/cheip/usb-nodebug ] && echo off || echo on)"
 G=/sys/kernel/config/usb_gadget/g1
 [ -d "$G" ] || { echo "no gadget g1"; exit 1; }
@@ -18,6 +22,7 @@ H=$(getent passwd $U | cut -d: -f6); H=${H:-/home/user}
 
 mtp_stop() {
 	rm -f "$C/ffs.mtp"
+	systemctl stop cheip-umtprd.service 2>/dev/null
 	pkill -x umtprd 2>/dev/null
 	mountpoint -q /dev/ffs-mtp && umount /dev/ffs-mtp
 	rmdir "$G/functions/ffs.mtp" 2>/dev/null
@@ -64,12 +69,31 @@ usb_epout_path "/dev/ffs-mtp/ep2"
 usb_epint_path "/dev/ffs-mtp/ep3"
 usb_max_packet_size 0x200
 CONF
+	systemctl stop cheip-umtprd.service 2>/dev/null
 	pkill -x umtprd 2>/dev/null
-	nice -n 10 umtprd >/var/log/cheip-mtp.txt 2>&1 &
+	# its own service, not a child of whoever asked (the shell): it lives
+	# on when the shell restarts
+	if command -v systemd-run >/dev/null 2>&1; then
+		systemd-run --quiet --collect --unit=cheip-umtprd -p Nice=10 -p StandardOutput=append:/var/log/cheip-mtp.txt -p StandardError=append:/var/log/cheip-mtp.txt umtprd
+	else
+		nice -n 10 umtprd >/var/log/cheip-mtp.txt 2>&1 &
+	fi
 	i=0; while [ ! -e /dev/ffs-mtp/ep1 ] && [ $i -lt 10 ]; do sleep 0.5; i=$((i + 1)); done
 	[ -e /dev/ffs-mtp/ep1 ] || { echo "mtp: umtprd not ready, left out"; pkill -x umtprd; return 1; }
 	ln -s "$G/functions/ffs.mtp" "$C/" && echo "mtp: on ($H)"
 }
+
+# already as asked: leave the link alone (a rebind drops SSH for a moment)
+want_ncm=1; [ -e /var/lib/cheip/usb-nodebug ] && want_ncm=0
+want_mtp=0; [ -e /var/lib/cheip/mtp ] && want_mtp=1
+have_ncm=0; [ -e "$C/ncm.usb0" ] && have_ncm=1
+have_mtp=0; [ -e "$C/ffs.mtp" ] && systemctl -q is-active cheip-umtprd.service 2>/dev/null && have_mtp=1
+bound=0; [ -n "$(cat "$G/UDC" 2>/dev/null)" ] && bound=1
+want_bound=0; [ $want_ncm = 1 ] || [ $want_mtp = 1 ] && want_bound=1
+if [ $want_ncm = $have_ncm ] && [ $want_mtp = $have_mtp ] && [ $want_bound = $bound ]; then
+	echo "already so: nothing to change"
+	exit 0
+fi
 
 echo "" > "$G/UDC" 2>/dev/null
 if [ -e /var/lib/cheip/usb-nodebug ]; then

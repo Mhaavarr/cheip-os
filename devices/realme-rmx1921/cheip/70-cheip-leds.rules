@@ -1,2 +1,5 @@
 # realme XT: the Cheip OS shell (group video) switches the flashlight
 ACTION=="add", SUBSYSTEM=="leds", KERNEL=="*flash*", RUN+="/bin/chgrp video /sys%p/brightness", RUN+="/bin/chmod g+w /sys%p/brightness"
+# and the screen: brightness and on/off (bl_power) for the shell (group video);
+# without it the screen only went black with the backlight still on
+ACTION=="add", SUBSYSTEM=="backlight", RUN+="/bin/chgrp video /sys%p/brightness /sys%p/bl_power", RUN+="/bin/chmod g+w /sys%p/brightness /sys%p/bl_power"

@@ -29,7 +29,38 @@ usb)
 	"debug off") touch /var/lib/cheip/usb-nodebug ;;
 	*) exit 2 ;;
 	esac
+	# run outside the shell's service: a shell restart killed the MTP
+	# server with it and took the whole USB link (SSH too) down
+	if command -v systemd-run >/dev/null 2>&1; then
+		exec systemd-run --wait --quiet --collect --service-type=exec /usr/libexec/cheip/realme-usb-mode
+	fi
 	exec /usr/libexec/cheip/realme-usb-mode ;;
+ui)
+	# screen on: the small cores never below 1.2 GHz and the GPU at its
+	# fastest step, so an app opens without waiting for the clocks to ramp
+	# up (measured: dropped frames while opening an app 10-12 -> 1-5).
+	# Screen off: everything back to the lowest. The shell asks for this on
+	# every screen change; Battery Saver keeps the lowest floors.
+	case "${2:-}" in
+	on) rm -f /run/cheip-screen-off ;;
+	off) touch /run/cheip-screen-off ;;
+	*) exit 2 ;;
+	esac
+	cpu=300000; gpu=""
+	if [ "$2" = on ] && [ ! -e /var/lib/cheip/saver ]; then cpu=1209600; gpu=max; fi
+	for p in /sys/devices/system/cpu/cpufreq/policy0; do
+		[ -w "$p/scaling_min_freq" ] || continue
+		# the nearest step the cores have at or above the floor
+		f=$(tr ' ' '\n' < "$p/scaling_available_frequencies" | awk -v w=$cpu '$1 >= w {print $1; exit}')
+		echo "${f:-$cpu}" > "$p/scaling_min_freq" 2>/dev/null
+	done
+	for d in /sys/class/devfreq/*.gpu; do
+		[ -w "$d/min_freq" ] || continue
+		fl=$(tr ' ' '\n' < "$d/available_frequencies" | grep . | sort -n)
+		if [ "$gpu" = max ]; then v=$(echo "$fl" | tail -n 1); else v=$(echo "$fl" | head -n 1); fi
+		[ -n "$v" ] && echo "$v" > "$d/min_freq" 2>/dev/null
+	done
+	true ;;
 nmkey)
 	# a Wi-Fi keyfile from stdin, root-owned as NetworkManager wants it;
 	# only the shell's own cheip-<uuid>.nmconnection names

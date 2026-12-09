@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,777 @@
+@@ -0,0 +1,800 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -595,6 +595,29 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +&pon_resin {
 +	linux,code = <KEY_VOLUMEDOWN>;
 +	status = "disabled";
++};
++
++/* QUP0: serial engine 6 is the Bluetooth UART (stock serial@898000) */
++&qupv3_id_0 {
++	status = "okay";
++};
++
++/*
++ * Bluetooth: the WCN3990 on UART 6 like the Pixel 3a (stock bt_wcn3990 on
++ * the msm-geni-serial-hs port at 0x898000); same supplies as its Wi-Fi half
++ */
++&uart6 {
++	pinctrl-0 = <&qup_uart6_4pin>;
++	status = "okay";
++
++	bluetooth {
++		compatible = "qcom,wcn3990-bt";
++		vddio-supply = <&vph_pwr>;
++		vddxo-supply = <&vreg_l9a_1p8>;
++		vddrf-supply = <&vreg_l6a_1p3>;
++		vddch0-supply = <&vreg_l19a_3p3>;
++		max-speed = <3200000>;
++	};
 +};
 +
 +&qupv3_id_1 {

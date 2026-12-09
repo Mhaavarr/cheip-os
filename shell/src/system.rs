@@ -721,6 +721,24 @@ pub fn run(cmd: &str, args: &[&str]) -> bool {
     Command::new(cmd).args(args).status().map(|s| s.success()).unwrap_or(false)
 }
 
+/// Like helper, with data for the helper on its standard input (never on a
+/// command line, where every process could read it)
+pub fn helper_stdin(args: &[&str], data: &[u8]) -> bool {
+    use std::io::Write;
+    use std::process::Stdio;
+    let mut full = vec!["-n", "/usr/libexec/cheip/cheip-helper"];
+    full.extend_from_slice(args);
+    let Ok(mut child) = Command::new("doas").args(&full).stdin(Stdio::piped()).spawn() else {
+        return false;
+    };
+    if let Some(mut stdin) = child.stdin.take() {
+        if stdin.write_all(data).is_err() {
+            let _ = child.kill();
+        }
+    }
+    child.wait().map(|s| s.success()).unwrap_or(false)
+}
+
 /// Azioni che richiedono root: passano dall'helper con regola doas
 pub fn helper(args: &[&str]) -> bool {
     let mut full = vec!["/usr/libexec/cheip/cheip-helper"];
@@ -1215,8 +1233,13 @@ pub fn wifi_connect(ssid: &str, password: &str) -> Result<(), String> {
             use std::os::unix::fs::OpenOptionsExt;
             o.mode(0o600);
         }
-        let mut f = o.open(&file).map_err(|_| "Connection failed".to_string())?;
-        f.write_all(body.as_bytes()).map_err(|_| "Connection failed".to_string())?;
+        // Shells that do not run as root (the realme XT runs it as the phone
+        // user from systemd) may not write there: the root helper stores the
+        // same keyfile from stdin instead
+        let written = o.open(&file).and_then(|mut f| f.write_all(body.as_bytes())).is_ok();
+        if !written && !helper_stdin(&["nmkey", &file], body.as_bytes()) {
+            return Err("Connection failed".into());
+        }
     }
     let _ = Command::new("nmcli").args(["connection", "load", &file]).output();
     let out = Command::new("nmcli").args(["--wait", "40", "connection", "up", "uuid", &uuid]).output().map_err(|_| "NetworkManager not available".to_string())?;

@@ -1,0 +1,39 @@
+#!/bin/sh
+# realme XT: the few root actions the Cheip OS shell asks for through doas.
+# Only these: the Lumia cheip-helper (updates, overclock, Lumia display) is
+# not installed on this phone.
+case "$1" in
+bt)
+	case "$2" in
+	on) rfkill unblock bluetooth; sleep 0.5; timeout 8 bluetoothctl power on >/dev/null 2>&1 ;;
+	off) timeout 8 bluetoothctl power off >/dev/null 2>&1; rfkill block bluetooth ;;
+	*) exit 2 ;;
+	esac ;;
+btctl)
+	shift
+	exec bluetoothctl "$@" ;;
+airplane)
+	case "$2" in
+	on) rfkill block all ;;
+	off) rfkill unblock all ;;
+	*) exit 2 ;;
+	esac ;;
+nmkey)
+	# a Wi-Fi keyfile from stdin, root-owned as NetworkManager wants it;
+	# only the shell's own cheip-<uuid>.nmconnection names
+	d=/etc/NetworkManager/system-connections
+	n=${2#"$d"/}
+	case "$n" in
+	cheip-*.nmconnection) ;;
+	*) exit 2 ;;
+	esac
+	case "$n" in
+	*/* | *..*) exit 2 ;;
+	esac
+	umask 077
+	mkdir -p "$d"
+	cat > "$d/$n" && chmod 600 "$d/$n" ;;
+*)
+	echo "cheip-helper (realme XT): $1 is not available on this phone" >&2
+	exit 1 ;;
+esac

@@ -1,2 +1,3 @@
-# realme XT: Cheip OS shell at boot
+# realme XT: Cheip OS shell at boot, and Bluetooth for it
 enable cheip-shell.service
+enable bluetooth.service

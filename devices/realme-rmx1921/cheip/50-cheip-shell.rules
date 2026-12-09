@@ -1,0 +1,11 @@
+// realme XT: the Cheip OS shell runs as "user" from a systemd service, not
+// in a login session, so polkit would refuse it. Let it switch Wi-Fi,
+// mobile data and Bluetooth like a logged-in phone user.
+polkit.addRule(function (action, subject) {
+	if (subject.user == "user" &&
+	    (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 ||
+	     action.id.indexOf("org.freedesktop.ModemManager1.") == 0 ||
+	     action.id.indexOf("org.bluez.") == 0)) {
+		return polkit.Result.YES;
+	}
+});

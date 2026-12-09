@@ -8,45 +8,79 @@ and disable paths already handle direct mode (no play IRQ, no buffer).
 
 Accept HAP_TYPE_ERM together with HAP_PLAY_DIRECT, and read qcom,vmax as
 the ceiling for the voltage an effect asks for, so a full-strength
-rumble cannot push the motor above its rating.
+rumble cannot push the motor above its rating. Keep an ERM on for at
+least 40 ms: the 10 ms taps of a phone UI are too short for it to spin up
+and were not felt.
 
 ---
 --- a/drivers/input/misc/qcom-spmi-haptics.c
 +++ b/drivers/input/misc/qcom-spmi-haptics.c
-@@ -163,2 +163,3 @@
+@@ -11,2 +11,3 @@
+ #include <linux/bitfield.h>
++#include <linux/delay.h>
+ #include <linux/errno.h>
+@@ -15,2 +16,3 @@
+ #include <linux/kernel.h>
++#include <linux/ktime.h>
+ #include <linux/log2.h>
+@@ -122,2 +124,4 @@
+ #define HAP_VMAX_MAX_MV_STRONG		3596
++/* An ERM motor needs this long to spin up: shorter effects are not felt */
++#define HAP_ERM_MIN_ON_MS		40
+ 
+@@ -163,2 +167,3 @@
   * @vmax: Max voltage to use when playing.
 + * @vmax_limit: Highest voltage the actuator may get (qcom,vmax).
   * @current_limit: The current limit for this hardware (400mA or 800mA).
-@@ -188,2 +189,3 @@
+@@ -188,2 +193,4 @@
  	u32 vmax;
 +	u32 vmax_limit;
++	ktime_t erm_on_since;
  	u32 current_limit;
-@@ -304,3 +306,3 @@
+@@ -304,3 +311,3 @@
  
 -	vmax_mv = clamp_t(u32, vmax_mv, HAP_VMAX_MIN_MV, HAP_VMAX_MAX_MV);
 +	vmax_mv = clamp_t(u32, vmax_mv, HAP_VMAX_MIN_MV, haptics->vmax_limit);
  
-@@ -815,3 +817,3 @@
+@@ -713,2 +720,17 @@
+ 
++	/*
++	 * A tap asks for 10 ms, too short for an ERM to start turning: keep it
++	 * on for HAP_ERM_MIN_ON_MS, then look again (a new effect may have come)
++	 */
++	if (!enable && haptics->actuator_type == HAP_TYPE_ERM) {
++		s64 on = ktime_ms_delta(ktime_get(), haptics->erm_on_since);
++
++		if (on >= 0 && on < HAP_ERM_MIN_ON_MS)
++			msleep(HAP_ERM_MIN_ON_MS - on);
++		enable = atomic_read(&haptics->active);
++	}
++
++	if (enable && haptics->actuator_type == HAP_TYPE_ERM)
++		haptics->erm_on_since = ktime_get();
++
+ 	if (enable)
+@@ -819,3 +841,3 @@
  
 -	// We only support LRAs for now
 +	// LRAs, and ERMs driven in direct mode
  	haptics->actuator_type = HAP_TYPE_LRA;
-@@ -819,3 +821,3 @@
+@@ -823,3 +845,3 @@
  	if (!ret) {
 -		if (val != HAP_TYPE_LRA) {
 +		if (val != HAP_TYPE_LRA && val != HAP_TYPE_ERM) {
  			dev_err(&pdev->dev, "qcom,actuator-type (%d) isn't supported\n", val);
-@@ -827,3 +829,3 @@
+@@ -831,3 +853,3 @@
  
 -	// Only buffer mode is currently supported
 +	// Buffer mode, or direct mode (the output follows vmax while playing)
  	haptics->play_mode = HAP_PLAY_BUFFER;
-@@ -831,3 +833,3 @@
+@@ -835,3 +857,3 @@
  	if (!ret) {
 -		if (val != HAP_PLAY_BUFFER) {
 +		if (val != HAP_PLAY_BUFFER && val != HAP_PLAY_DIRECT) {
  			dev_err(&pdev->dev, "qcom,play-mode (%d) isn't supported\n", val);
-@@ -839,2 +841,14 @@
+@@ -843,2 +865,14 @@
  
 +	if (haptics->actuator_type == HAP_TYPE_ERM &&
 +	    haptics->play_mode != HAP_PLAY_DIRECT) {

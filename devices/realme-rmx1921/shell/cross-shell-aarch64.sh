@@ -1,7 +1,7 @@
 #!/bin/sh
-# Cross-compile the Cheip OS shell for the realme XT (aarch64 musl, SDM712:
-# Cortex-A75 + A55) with the FemtoVG GLES renderer, which runs on the
-# Adreno through Mesa freedreno. Usage: cross-shell-aarch64.sh SYSROOT OUT
+# Cross-compile the Cheip OS shell for the realme XT (aarch64 musl, SDM712)
+# with Skia (Ganesh GLES on the Adreno through Mesa freedreno), FemtoVG and
+# the software renderer, like the Lumia build. Usage: cross-shell-aarch64.sh SYSROOT OUT
 set -e
 SYSROOT=$(readlink -f "$1"); OUT=$(realpath -m "$2")
 T=aarch64-alpine-linux-musl
@@ -28,10 +28,13 @@ export RUSTFLAGS="-C target-cpu=generic -C target-feature=-crt-static,+v8.2a,+ls
 export PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_SYSROOT_DIR=$SYSROOT
 export PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/share/pkgconfig
 export BINDGEN_EXTRA_CLANG_ARGS="--target=$T --sysroot=$SYSROOT"
+# skia-bindings: the wrappers already carry target and sysroot
+export SDKTARGETSYSROOT=$SYSROOT
+export CARGO_PROFILE_RELEASE_STRIP=false
 cd "$(dirname "$0")/../../../shell"
 V=$(tr -d ' \nv' < ../RELEASE)
 sed -i "0,/^version = .*/s//version = \"$V\"/" Cargo.toml
-cargo build --release --target aarch64-unknown-linux-musl --no-default-features --features device --bin cheip-shell
+cargo build --release --target aarch64-unknown-linux-musl --no-default-features --features device-skia --bin cheip-shell
 B=target/aarch64-unknown-linux-musl/release/cheip-shell
 cp $B "$OUT"
 llvm-strip "$OUT"

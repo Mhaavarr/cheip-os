@@ -17,7 +17,7 @@ jobs:
   # the Adreno). A failure here leaves a console image, it never stops it
   shell:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - name: Alpine edge aarch64 sysroot
@@ -28,7 +28,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: shell
-          shared-key: aarch64-femtovg-rmx1921
+          shared-key: aarch64-skia-rmx1921
       - name: Build
         run: sh devices/realme-rmx1921/shell/cross-shell-aarch64.sh sysroot cheip-shell-aarch64
       - uses: actions/upload-artifact@v4

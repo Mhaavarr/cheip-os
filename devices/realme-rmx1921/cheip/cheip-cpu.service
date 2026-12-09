@@ -1,0 +1,12 @@
+# realme XT: at boot, Battery Saver's caps (if it was on) and the CPU/GPU
+# floors for the screen, as cheip-helper cpu-apply sets them
+[Unit]
+Description=Cheip OS CPU and GPU limits
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/cheip/cheip-helper cpu-apply
+
+[Install]
+WantedBy=multi-user.target

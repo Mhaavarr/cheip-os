@@ -2,3 +2,4 @@
 enable cheip-shell.service
 enable bluetooth.service
 enable realme-usb-mode.service
+enable cheip-cpu.service

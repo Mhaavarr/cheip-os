@@ -27,6 +27,7 @@ source="
 	70-cheip-leds.rules
 	realme-usb-mode
 	realme-usb-mode.service
+	cheip-cpu.service
 	"
 
 package() {
@@ -45,6 +46,7 @@ package() {
 	# USB modes: File transfer (MTP), USB debugging, charging only
 	install -Dm755 "$srcdir"/realme-usb-mode "$pkgdir"/usr/libexec/cheip/realme-usb-mode
 	install -Dm644 "$srcdir"/realme-usb-mode.service "$pkgdir"/usr/lib/systemd/system/realme-usb-mode.service
+	install -Dm644 "$srcdir"/cheip-cpu.service "$pkgdir"/usr/lib/systemd/system/cheip-cpu.service
 	# tells the shell that this helper switches USB debugging too
 	install -Dm644 /dev/null "$pkgdir"/usr/share/cheip/usb-modes
 }

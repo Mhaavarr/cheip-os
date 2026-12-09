@@ -107,11 +107,28 @@ saver)
 	*) exit 2 ;;
 	esac
 	exec "$0" cpu-apply ;;
+perf)
+	# Settings > Performance > CPU top speed (kHz of the small cores, from
+	# their own list); the big cores get the same share of their range
+	case "${2:-}" in '' | *[!0-9]*) exit 2 ;; esac
+	[ "$2" -ge 300000 ] && [ "$2" -le 3000000 ] || exit 2
+	mkdir -p /var/lib/cheip
+	echo "$2" > /var/lib/cheip/perf
+	exec "$0" cpu-apply ;;
 cpu-apply)
-	# the caps of Battery Saver (or none), then the screen-on floor again
+	# the caps of Battery Saver and of the CPU top speed slider (or none),
+	# then the screen-on floor again
+	want=$(cat /var/lib/cheip/perf 2>/dev/null | tr -cd 0-9)
+	lmax=$(cat /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq 2>/dev/null)
 	for p in /sys/devices/system/cpu/cpufreq/policy*; do
 		[ -w "$p/scaling_max_freq" ] || continue
 		top=$(cat "$p/cpuinfo_max_freq")
+		if [ -n "$want" ] && [ -n "$lmax" ] && [ "$want" -lt "$lmax" ]; then
+			# same share of this cluster's top, at the nearest step at or above
+			w=$(( top / 1000 * (want / 1000) / (lmax / 1000) * 1000 ))
+			w=$(tr ' ' '\n' < "$p/scaling_available_frequencies" | awk -v w=$w '$1 >= w {print $1; exit}')
+			[ -n "$w" ] && [ "$w" -lt "$top" ] && top=$w
+		fi
 		if [ -e /var/lib/cheip/saver ]; then
 			case "${p##*/}" in policy0) w=1209600 ;; *) w=1363200 ;; esac
 			[ "$w" -lt "$top" ] && top=$w

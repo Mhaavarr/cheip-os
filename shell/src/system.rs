@@ -1430,6 +1430,11 @@ pub fn bt_forget(mac: &str) {
 
 /// The connected Bluetooth device that plays audio (A2DP sink), if any
 pub fn bt_audio_sink() -> Option<String> {
+    // nothing connected (the kernel lists each link as hci0:N): no need to
+    // ask bluetoothctl through doas every 15 s
+    if !bt_connected() {
+        return None;
+    }
     parse_bt_devices(&btctl(&["devices", "Connected"]))
         .into_iter()
         .map(|d| d.0)

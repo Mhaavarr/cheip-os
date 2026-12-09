@@ -18,6 +18,11 @@ static VOLDOWN_DOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBo
 /// The power press under way: its id, bit 31 once it is used (long press or
 /// screenshot) so its release is not a short press too
 static POWER_HELD: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+/// The volume-down press waiting to count: a power press within
+/// VOLDOWN_WAIT_MS makes it a screenshot instead (as Android does), so the
+/// screenshot no longer turns the volume down a step and shows its panel
+static VOLDOWN_GEN: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+const VOLDOWN_WAIT_MS: u64 = 150;
 
 /// Seconds since the epoch of the last touch or key (screen timeout)
 pub static LAST_ACTIVITY: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -72,6 +77,8 @@ pub fn listen<F: Fn(Key) + Send + Sync + Clone + 'static>(on_key: F) {
                         held.store(id, SeqCst);
                         if VOLDOWN_DOWN.load(SeqCst) {
                             held.store(id | 0x8000_0000, SeqCst);
+                            // the waiting volume-down press is part of it
+                            VOLDOWN_GEN.fetch_add(1, SeqCst);
                             on_key(Key::Screenshot);
                             continue;
                         }
@@ -106,6 +113,18 @@ pub fn listen<F: Fn(Key) + Send + Sync + Clone + 'static>(on_key: F) {
                         continue;
                     }
                     if ev.value == 2 && POWER_DOWN.load(SeqCst) {
+                        continue;
+                    }
+                    if ev.value == 1 {
+                        // counted a moment later, unless power joins it
+                        let gen = VOLDOWN_GEN.fetch_add(1, SeqCst) + 1;
+                        let on_key = on_key.clone();
+                        std::thread::spawn(move || {
+                            std::thread::sleep(std::time::Duration::from_millis(VOLDOWN_WAIT_MS));
+                            if VOLDOWN_GEN.load(SeqCst) == gen {
+                                on_key(Key::VolumeDown);
+                            }
+                        });
                         continue;
                     }
                 }

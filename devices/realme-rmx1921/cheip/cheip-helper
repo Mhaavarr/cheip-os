@@ -36,7 +36,7 @@ usb)
 	fi
 	exec /usr/libexec/cheip/realme-usb-mode ;;
 ui)
-	# screen on: the small cores never below 1.2 GHz and the GPU at its
+	# screen on: the cores never below about 1.2 GHz and the GPU at its
 	# fastest step, so an app opens without waiting for the clocks to ramp
 	# up (measured: dropped frames while opening an app 10-12 -> 1-5).
 	# Screen off: everything back to the lowest. The shell asks for this on
@@ -46,14 +46,20 @@ ui)
 	off) touch /run/cheip-screen-off ;;
 	*) exit 2 ;;
 	esac
-	cpu=300000; gpu=""
-	if [ "$2" = on ] && [ ! -e /var/lib/cheip/saver ]; then cpu=1209600; gpu=max; fi
-	for p in /sys/devices/system/cpu/cpufreq/policy0; do
+	# small cores (policy0) 1.2 GHz, big cores (policy6) 1.13 GHz: with the
+	# small ones alone 4-8 frames were still skipped, with both 1-5
+	on=0; [ "$2" = on ] && [ ! -e /var/lib/cheip/saver ] && on=1
+	for p in /sys/devices/system/cpu/cpufreq/policy*; do
 		[ -w "$p/scaling_min_freq" ] || continue
+		w=300000
+		if [ $on = 1 ]; then
+			case "${p##*/}" in policy0) w=1209600 ;; *) w=1132800 ;; esac
+		fi
 		# the nearest step the cores have at or above the floor
-		f=$(tr ' ' '\n' < "$p/scaling_available_frequencies" | awk -v w=$cpu '$1 >= w {print $1; exit}')
-		echo "${f:-$cpu}" > "$p/scaling_min_freq" 2>/dev/null
+		f=$(tr ' ' '\n' < "$p/scaling_available_frequencies" | awk -v w=$w '$1 >= w {print $1; exit}')
+		echo "${f:-$w}" > "$p/scaling_min_freq" 2>/dev/null
 	done
+	gpu=""; [ $on = 1 ] && gpu=max
 	for d in /sys/class/devfreq/*.gpu; do
 		[ -w "$d/min_freq" ] || continue
 		fl=$(tr ' ' '\n' < "$d/available_frequencies" | grep . | sort -n)

@@ -34,6 +34,7 @@ source="
 	cheip-rtc-save.service
 	cheip-rtc-save.timer
 	cheip-modem.service
+	77-cheip-mm-qcom-soc.rules
 	ucm-realme-xt.conf
 	ucm-realme-xt-HiFi.conf
 	"
@@ -61,6 +62,7 @@ package() {
 	install -Dm644 "$srcdir"/cheip-rtc-save.service "$pkgdir"/usr/lib/systemd/system/cheip-rtc-save.service
 	install -Dm644 "$srcdir"/cheip-rtc-save.timer "$pkgdir"/usr/lib/systemd/system/cheip-rtc-save.timer
 	install -Dm644 "$srcdir"/cheip-modem.service "$pkgdir"/usr/lib/systemd/system/cheip-modem.service
+	install -Dm644 "$srcdir"/77-cheip-mm-qcom-soc.rules "$pkgdir"/usr/lib/udev/rules.d/77-cheip-mm-qcom-soc.rules
 	# sound: the realme XT card for PipeWire (ALSA use case manager)
 	install -Dm644 "$srcdir"/ucm-realme-xt.conf "$pkgdir"/usr/share/alsa/ucm2/conf.d/sdm660/"realme XT.conf"
 	install -Dm644 "$srcdir"/ucm-realme-xt-HiFi.conf "$pkgdir"/usr/share/alsa/ucm2/realme/rmx1921/HiFi.conf

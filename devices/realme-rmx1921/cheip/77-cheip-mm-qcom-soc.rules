@@ -1,0 +1,11 @@
+# realme XT: ModemManager's own rules for a Qualcomm SoC modem, which
+# Alpine's modemmanager does not install. The modem's control channel is on
+# QRTR; its data port is rmnet_ipa0 from the IPA driver. MM puts them
+# together only when the net port carries the same physical device id.
+ACTION!="add|change|move|bind", GOTO="cheip_mm_qcom_soc_end"
+SUBSYSTEM!="net", GOTO="cheip_mm_qcom_soc_end"
+
+DRIVERS=="ipa", ENV{ID_MM_CANDIDATE}="1", ENV{ID_MM_PHYSDEV_UID}="qcom-soc"
+DRIVERS=="bam-dmux", ENV{ID_MM_CANDIDATE}="1", ENV{ID_MM_PHYSDEV_UID}="qcom-soc"
+
+LABEL="cheip_mm_qcom_soc_end"

@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,983 @@
+@@ -0,0 +1,992 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -885,6 +885,15 @@ patch only creates new files and applies to any sdm670 kernel tree.
 + * Speaker amplifier bus: stock has an NXP TFA98xx at 0x35 on QUP0 SE4
 + * (qupv3_se4_i2c, 0x890000). Only the bus for now, to read which TFA it is.
 + */
++&ipa {
++	/* the modem's data path (rmnet): ModemManager needs its network port.
++	 * The AP loads the GSI firmware, ipa_fws from the stock modem image */
++	qcom,gsi-loader = "self";
++	memory-region = <&ipa_fw_mem>;
++	firmware-name = "ipa_fws.mdt";
++	status = "okay";
++};
++
 +&i2c4 {
 +	clock-frequency = <400000>;
 +	status = "okay";

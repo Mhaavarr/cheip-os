@@ -1,0 +1,19 @@
+# realme XT: ModemManager for calls, SMS and mobile data (the modem talks
+# QMI over QRTR). Alpine's modemmanager has no systemd unit; postmarketOS's
+# own one wins when it is there.
+[Unit]
+Description=Modem Manager (Cheip OS)
+ConditionPathExists=!/usr/lib/systemd/system/ModemManager.service
+After=dbus.service polkit.service rmtfs.service
+Wants=rmtfs.service
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.ModemManager1
+ExecStart=/usr/sbin/ModemManager
+Restart=on-failure
+RestartSec=5
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

@@ -9,7 +9,7 @@ pkgdesc="Cheip OS shell for the realme XT (aarch64, msm DRM with the Adreno GPU)
 url="https://cheipstudio.org"
 arch="aarch64"
 license="GPL-3.0-or-later"
-depends="bluez bootmac dbus doas umtprd mesa-dri-gallium mesa-egl mesa-gbm polkit xkeyboard-config gst-plugins-base gst-plugins-good alsa-utils"
+depends="bluez bootmac dbus doas umtprd mesa-dri-gallium mesa-egl mesa-gbm polkit xkeyboard-config gst-plugins-base gst-plugins-good alsa-utils qmi-utils"
 # The libraries the binary links (so:...), filled in by build.sh from its
 # ELF header so abuild can trace them into depends
 makedepends=""
@@ -35,6 +35,7 @@ source="
 	cheip-rtc-save.service
 	cheip-rtc-save.timer
 	cheip-modem.service
+	cheip-sim-session
 	77-cheip-mm-qcom-soc.rules
 	72-cheip-audio.rules
 	"
@@ -61,6 +62,7 @@ package() {
 	install -Dm644 "$srcdir"/cheip-rtc.service "$pkgdir"/usr/lib/systemd/system/cheip-rtc.service
 	install -Dm644 "$srcdir"/cheip-rtc-save.service "$pkgdir"/usr/lib/systemd/system/cheip-rtc-save.service
 	install -Dm644 "$srcdir"/cheip-rtc-save.timer "$pkgdir"/usr/lib/systemd/system/cheip-rtc-save.timer
+	install -Dm755 "$srcdir"/cheip-sim-session "$pkgdir"/usr/libexec/cheip/cheip-sim-session
 	install -Dm644 "$srcdir"/cheip-modem.service "$pkgdir"/usr/lib/systemd/system/cheip-modem.service
 	install -Dm644 "$srcdir"/77-cheip-mm-qcom-soc.rules "$pkgdir"/usr/lib/udev/rules.d/77-cheip-mm-qcom-soc.rules
 	# sound: the loudspeaker route on when the card appears

@@ -1,0 +1,21 @@
+#!/bin/sh
+# realme XT: open the SIM's provisioning session before ModemManager starts.
+# The modem comes up with no primary GW session ("GW primary session index
+# unknown"), so ModemManager reports the SIM as missing although the card in
+# slot 1 is read fine. This activates the USIM application of the first
+# slot that has one, as Android's RIL does at boot.
+Q="qmicli -d qrtr://0"
+st=$($Q --uim-get-card-status 2>/dev/null) || exit 0
+echo "$st" | grep -q "Primary GW:   session doesn't exist" || exit 0
+for slot in 1 2; do
+	aid=$(echo "$st" | awk -v s="Slot \\\\[$slot\\\\]" '
+		$0 ~ s { on = 1; next }
+		/^Slot \[/ { on = 0 }
+		on && /usim/ { u = 1 }
+		on && u && /Application ID:/ { getline; gsub(/[ \t]/, ""); print; exit }')
+	[ -n "$aid" ] || continue
+	$Q --uim-change-provisioning-session="slot=$slot,activate=yes,session-type=primary-gw-provisioning,aid=$aid" >/dev/null 2>&1 &&
+		logger -t cheip-sim "SIM session opened on slot $slot" 2>/dev/null
+	exit 0
+done
+exit 0

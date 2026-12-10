@@ -10,6 +10,9 @@ Wants=rmtfs.service
 [Service]
 Type=dbus
 BusName=org.freedesktop.ModemManager1
+# the modem is made only with its data port there: wait for it (IPA
+# comes up a few seconds after the modem), at most 30 s
+ExecStartPre=/bin/sh -c 'i=0; while [ ! -e /sys/class/net/rmnet_ipa0 ] && [ $$i -lt 60 ]; do sleep 0.5; i=$$((i+1)); done'
 ExecStart=/usr/sbin/ModemManager
 Restart=on-failure
 RestartSec=5

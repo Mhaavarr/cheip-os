@@ -42,6 +42,7 @@ pub fn mono_ms() -> u64 {
 
 pub fn touch_activity() {
     LAST_ACTIVITY.store(mono_secs(), std::sync::atomic::Ordering::Relaxed);
+    crate::boost::kick();
 }
 
 #[cfg(feature = "native")]

@@ -53,6 +53,8 @@ fn main() -> Result<(), slint::PlatformError> {
     let store = Store::open(Store::data_dir());
     let _state = controller::wire(&ui, store, chrono::Local::now().naive_local(), true);
     let _timers = controller::start_timers(&ui, &_state);
+    // the CPU at its top while the user touches the screen (where allowed)
+    cheip_shell::boost::start();
     // Tasti volume e accensione dal kernel
     cheip_shell::keys::listen(|k| {
         let _ = slint::invoke_from_event_loop(move || controller::on_key(k));

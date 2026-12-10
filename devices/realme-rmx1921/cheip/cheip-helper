@@ -58,6 +58,8 @@ ui)
 		# the nearest step the cores have at or above the floor
 		f=$(tr ' ' '\n' < "$p/scaling_available_frequencies" | awk -v w=$w '$1 >= w {print $1; exit}')
 		echo "${f:-$w}" > "$p/scaling_min_freq" 2>/dev/null
+		# the floor the shell's input boost goes back to
+		echo "${f:-$w}" > "/run/cheip-floor-${p##*/}"
 	done
 	gpu=""; [ $on = 1 ] && gpu=max
 	for d in /sys/class/devfreq/*.gpu; do
@@ -121,6 +123,11 @@ perf)
 cpu-apply)
 	# the caps of Battery Saver and of the CPU top speed slider (or none),
 	# then the screen-on floor again
+	# the shell's input boost writes the cores' minimum speed (group video),
+	# also when the cpufreq driver came up after systemd-tmpfiles
+	for f in /sys/devices/system/cpu/cpufreq/policy*/scaling_min_freq; do
+		chgrp video "$f" 2>/dev/null && chmod g+w "$f" 2>/dev/null
+	done
 	want=$(cat /var/lib/cheip/perf 2>/dev/null | tr -cd 0-9)
 	lmax=$(cat /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq 2>/dev/null)
 	for p in /sys/devices/system/cpu/cpufreq/policy*; do

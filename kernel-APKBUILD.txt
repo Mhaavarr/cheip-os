@@ -1,0 +1,115 @@
+# Stable Linux kernel with patches for SDM670 devices
+# Kernel config based on: arch/arm64/configs/{defconfig,sdm{670,845}.config}
+maintainer="Richard Acayan <mailingradian@gmail.com>"
+_flavor="postmarketos-qcom-sdm670"
+pkgname=linux-$_flavor
+pkgver=7.3.7
+pkgrel=102
+pkgdesc="Mainline Kernel fork for SDM670/SDM710 devices"
+arch="aarch64"
+_carch="arm64"
+url="https://gitlab.com/sdm670-mainline/linux"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps
+	pmb:cross-native
+	pmb:kconfigcheck-community
+	pmb:kconfigcheck-uefi
+"
+makedepends="
+	bison
+	clang
+	elfutils-dev
+	findutils
+	flex
+	installkernel
+	linux-headers
+	lld
+	llvm
+	openssl-dev
+	pahole
+	perl
+	python3
+	rust
+	rust-bindgen
+	rust-src
+	rustfmt
+	zstd
+"
+
+_config="config-$_flavor.$arch"
+_tag="sdm670-v$pkgver"
+
+# Source
+source="
+	0001-arm64-dts-qcom-add-realme-rmx1921.patch
+	0002-input-rmi4-quirks-for-aftermarket-s3706b.patch
+	0003-input-rmi4-pdt-from-devicetree-for-replacement-controllers.patch
+	0004-input-qcom-spmi-haptics-erm-direct-mode.patch
+	0005-input-rmi4-f01-doze-interval-for-replacement-controllers.patch
+	panel-samsung-ams641rw01.c
+	oppo-project.c
+	rmtfs-uio.c
+	
+	https://gitlab.com/sdm670-mainline/linux/-/archive/$_tag/linux-$_tag.tar.gz
+	$_config
+	0001-arm64-dts-qcom-pyxis-Correct-the-board-compatible.patch
+"
+builddir="$srcdir/linux-$_tag"
+
+prepare() {
+	default_prepare
+	echo 'dtb-$(CONFIG_ARCH_QCOM) += sdm710-realme-rmx1921.dtb' >> arch/arm64/boot/dts/qcom/Makefile
+	test -f arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts || { echo 'realme XT device tree missing'; return 1; }
+	cp "$srcdir"/oppo-project.c drivers/soc/qcom/
+	printf '\nconfig REALME_OPPO_PROJECT\n\ttristate "oppo-project (realme XT)"\n\tdepends on QCOM_SMEM\n' >> drivers/soc/qcom/Kconfig
+	echo 'obj-$(CONFIG_REALME_OPPO_PROJECT) += oppo-project.o' >> drivers/soc/qcom/Makefile
+	cp "$srcdir"/rmtfs-uio.c drivers/soc/qcom/
+	printf '\nconfig REALME_RMTFS_UIO\n\ttristate "rmtfs-uio (realme XT)"\n\tdepends on QCOM_SMEM\n' >> drivers/soc/qcom/Kconfig
+	echo 'obj-$(CONFIG_REALME_RMTFS_UIO) += rmtfs-uio.o' >> drivers/soc/qcom/Makefile
+	cp "$srcdir"/panel-samsung-ams641rw01.c drivers/gpu/drm/panel/
+	printf '\nconfig DRM_PANEL_SAMSUNG_AMS641RW01\n\ttristate "panel-samsung-ams641rw01 (realme XT)"\n\tdepends on OF\n\tdepends on DRM_MIPI_DSI\n\tdepends on BACKLIGHT_CLASS_DEVICE\n' >> drivers/gpu/drm/panel/Kconfig
+	echo 'obj-$(CONFIG_DRM_PANEL_SAMSUNG_AMS641RW01) += panel-samsung-ams641rw01.o' >> drivers/gpu/drm/panel/Makefile
+	cp "$srcdir/config-$_flavor.$arch" .config
+}
+
+build() {
+	unset LDFLAGS
+	make ARCH="$_carch" LLVM=1 \
+		KBUILD_BUILD_VERSION="$((pkgrel + 1 ))-$_flavor"
+}
+
+package() {
+	# ZBOOT EFI decompressor for EFI booting
+	install -Dm644 "$builddir/arch/$_carch/boot/vmlinuz.efi" \
+		"$pkgdir/boot/linux.efi"
+
+	# Old GZIP'd kernel image for boot.img compatibility
+	install -Dm644 "$builddir/arch/$_carch/boot/vmlinuz" \
+		"$pkgdir/boot/vmlinuz"
+
+	make modules_install dtbs_install \
+		ARCH="$_carch" \
+		LLVM=1 \
+		INSTALL_PATH="$pkgdir"/boot/ \
+		INSTALL_MOD_PATH="$pkgdir"/usr \
+		INSTALL_MOD_STRIP=1 \
+		INSTALL_DTBS_PATH="$pkgdir"/boot/dtbs
+	rm -f "$pkgdir"/usr/lib/modules/*/build "$pkgdir"/usr/lib/modules/*/source
+
+	install -D "$builddir"/include/config/kernel.release \
+		"$pkgdir"/usr/share/kernel/$_flavor/kernel.release
+}
+
+sha512sums="
+74aee061b1b00f4a8ff79af0efa387cbfbe57ca78d5ae549c83a3e706fddb7b274c3c2becbdca44d10d60f1e9bd1551536e4845551fd8169536af81aa917eed7  0001-arm64-dts-qcom-add-realme-rmx1921.patch
+f35b373a12fcc54d2ce19b58124ae1758967f33a22d26a934bc7487f144fde6a14ad88e0429f036f61158c8f7f6d232e3cb04856394caa996167552c135e2c4d  0002-input-rmi4-quirks-for-aftermarket-s3706b.patch
+2751d7131c5a1158edabf666f170998fa69120cb6a155ccc7bab435666ae0d5b0c907e511bd53f5dc73f42de3e39d1bad95e36c08845af6fe882bbf0ab6a4cdc  0003-input-rmi4-pdt-from-devicetree-for-replacement-controllers.patch
+c55b871b460734d6912e3d9194a7312aa2ac7bfb684dd8b3e4ce881b290d6825f24491098f2fb2b5a15b70cd450353d82b39eefb3652fbf73c07f717de3e0c59  0004-input-qcom-spmi-haptics-erm-direct-mode.patch
+c66ac3b4e3a115b75c718cb3306ba1a0fc9b0216821fd04fe6017529da41dd452a36e3bdfa59a9d353fe2c81dbe32b0f827dbd04979a5d0cb4b08d6919c71b84  0005-input-rmi4-f01-doze-interval-for-replacement-controllers.patch
+e92e6103cdb050ff3be9d63f6e82d95e45818279feaf730aaafb3c6f0effb440b02e60470a1261dd08507be37ba770057db739951fdd070f3f078f926c7c5d97  panel-samsung-ams641rw01.c
+a35962e935f13fdb92d8063a384a0143b63bf1486c688f63c81fd92b7ee521a5fcba5a5ba50da1aa60c10c8ad844608be72baaa2073bdd562385667ac562c217  oppo-project.c
+931473f2d9fd5a6b81f9cbb3af7186fd04b33b88c3f4e8edee2dd160a36c00581adac7fe50e6e555fec51781cf474dbfe677ef401dbd37e1831e205de112d3de  rmtfs-uio.c
+85d9f8babe39d242b2150bd95bddc51f70c90eec5fda80bad804fc915563ed5a7ecb9428ea93a682268cacd7cffa1a0291b12c1427c43675f03ce33983667d4f  linux-sdm670-v7.3.7.tar.gz
+e51e9f306572517473381bfb0e2a7315c8f0f1a1c779eaafafc26b0852081a083687842c04994c2b60a43c2a3f5647d161c8f896b59ff0cb228a31917a3c432c  config-postmarketos-qcom-sdm670.aarch64
+32230508dfdd76c79ce73195df465ebfebfe450890658605cf221bce5ebce04bbdc07a410b6f040e129973e6aac7bed74c07c0a91fc478084904a1722d17f542  0001-arm64-dts-qcom-pyxis-Correct-the-board-compatible.patch
+"

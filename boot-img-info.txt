@@ -1,0 +1,3 @@
+magic=b'ANDROID!' header_version=1 pagesize=4096
+kernel_size=14288950 kernel_addr=0x8000 ramdisk_size=14950972 ramdisk_addr=0x1000000 tags_addr=0x100
+cmdline: console=ttyMSM0,115200 console=tty0 clk_ignore_unused pd_ignore_unused fbcon=font:TER16x32  pmos_boot_uuid=aa2a5511-288f-413f-a0e3-9ef1cb61b214 pmos_root_uuid=6a141e52-1b99-442a-9ac9-302d67f5d016 pmos_rootfsopts=defaults

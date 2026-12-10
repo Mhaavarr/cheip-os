@@ -1,0 +1,17 @@
+# built in (modules.builtin)
+kernel/drivers/phy/qualcomm/phy-qcom-qmp-combo.ko
+kernel/drivers/phy/qualcomm/phy-qcom-qmp-usbc.ko
+kernel/drivers/phy/qualcomm/phy-qcom-qmp-ufs.ko
+kernel/drivers/phy/qualcomm/phy-qcom-qmp-usb.ko
+kernel/drivers/gpu/drm/drm_panel_orientation_quirks.ko
+kernel/drivers/gpu/drm/msm/msm.ko
+kernel/drivers/gpu/drm/panel/panel-edp.ko
+kernel/drivers/gpu/drm/panel/panel-lg-sw43408.ko
+kernel/drivers/gpu/drm/panel/panel-samsung-s6e3ha8.ko
+kernel/drivers/input/rmi4/rmi_core.ko
+kernel/drivers/input/rmi4/rmi_i2c.ko
+kernel/drivers/ufs/core/ufshcd-core.ko
+kernel/drivers/ufs/host/ufs-qcom.ko
+kernel/drivers/ufs/host/ufshcd-pltfrm.ko
+# modules
+/tmp/kcheck/usr/lib/modules/7.3.7-sdm670/kernel/drivers/gpu/drm/panel/panel-samsung-ams641rw01.ko.zst

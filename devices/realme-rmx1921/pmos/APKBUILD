@@ -9,6 +9,7 @@ arch="aarch64"
 options="!check !archcheck"
 depends="
 	firmware-qcom-adreno-a630
+	alsa-ucm-conf
 	alsa-utils
 	iw
 	kmscube

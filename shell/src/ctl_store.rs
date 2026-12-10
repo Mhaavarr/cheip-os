@@ -388,6 +388,15 @@ fn set_busy(id: &str, text: Option<(String, f32)>) {
     });
 }
 
+/// A default route in the kernel's table (Wi-Fi or mobile data up). On a
+/// computer without /proc (the web demo) it counts as online
+fn has_default_route() -> bool {
+    match std::fs::read_to_string("/proc/net/route") {
+        Ok(t) => t.lines().skip(1).any(|l| l.split_whitespace().nth(1) == Some("00000000")),
+        Err(_) => true,
+    } || std::fs::read_to_string("/proc/net/ipv6_route").map(|t| t.lines().any(|l| l.starts_with("00000000000000000000000000000000 00 ") && !l.trim_end().ends_with("lo"))).unwrap_or(false)
+}
+
 fn refresh(ui: &AppWindow) {
     push(ui);
     if !ANDROID_CATALOG {
@@ -397,6 +406,14 @@ fn refresh(ui: &AppWindow) {
     if ST.with(|s| s.borrow().loaded) {
         return;
     }
+    // no way out at all (no default route): say so at once, not after a
+    // 20 s wait with the loader spinning under the same message
+    if !has_default_route() {
+        g.set_loading(false);
+        g.set_state("The Store needs the internet: connect to Wi-Fi".into());
+        return;
+    }
+    g.set_state("".into());
     g.set_loading(true);
     std::thread::spawn(|| {
         let cat: Option<Catalog> = ureq::get(CATALOG).timeout(std::time::Duration::from_secs(20)).call().ok().and_then(|r| r.into_json().ok());

@@ -45,8 +45,8 @@ cp "$DEVICE_DIR"/pmos/* "$PKG/"
 pmbootstrap checksum device-realme-rmx1921
 
 # --- 2. device tree into the kernel package
-cp "$DEVICE_DIR"/kernel/0*.patch "$DEVICE_DIR"/kernel/panel/*.c "$KDIR/"
-python3 - "$KAPK" "$DTB" "$DEVICE_DIR"/kernel/0*.patch "$DEVICE_DIR"/kernel/panel/*.c <<'PY'
+cp "$DEVICE_DIR"/kernel/0*.patch "$DEVICE_DIR"/kernel/panel/*.c "$DEVICE_DIR"/kernel/soc/*.c "$KDIR/"
+python3 - "$KAPK" "$DTB" "$DEVICE_DIR"/kernel/0*.patch "$DEVICE_DIR"/kernel/panel/*.c "$DEVICE_DIR"/kernel/soc/*.c <<'PY'
 import os, re, sys
 apkbuild, dtb, patches = sys.argv[1], sys.argv[2], sys.argv[3:]
 s = open(apkbuild).read()
@@ -56,9 +56,18 @@ s = re.sub(r'^source="', 'source="\n' + ''.join('\t' + n + '\n' for n in names) 
 # the DTB to the Makefile, whatever the Makefile around it looks like
 hook = ("\techo 'dtb-$(CONFIG_ARCH_QCOM) += %s.dtb' >> arch/arm64/boot/dts/qcom/Makefile\n"
         "\ttest -f arch/arm64/boot/dts/qcom/%s.dts || { echo 'realme XT device tree missing'; return 1; }\n") % (dtb, dtb)
+# SoC helpers (kernel/soc/*.c, such as oppo-project.c): into drivers/soc/qcom
+# as modules, CONFIG_REALME_<NAME>
+socs = [os.path.basename(p) for p in patches if '/kernel/soc/' in p]
+for c in socs:
+    base = c[:-2]
+    sym = 'REALME_' + base.upper().replace('-', '_')
+    hook += ("\tcp \"$srcdir\"/%s drivers/soc/qcom/\n"
+             "\tprintf '\\nconfig %s\\n\\ttristate \"%s (realme XT)\"\\n\\tdepends on QCOM_SMEM\\n' >> drivers/soc/qcom/Kconfig\n"
+             "\techo 'obj-$(CONFIG_%s) += %s.o' >> drivers/soc/qcom/Makefile\n") % (c, sym, base, sym, base)
 # Panel drivers (kernel/panel/panel-*.c): copy them into drivers/gpu/drm/panel
 # and add their Kconfig and Makefile entries, again whatever is around them
-for c in [n for n in names if n.endswith('.c')]:
+for c in [n for n in names if n.endswith('.c') and n not in socs]:
     base = c[:-2]                                   # panel-samsung-ams641rw01
     sym = 'DRM_PANEL_' + base[len('panel-'):].upper().replace('-', '_')
     hook += ("\tcp \"$srcdir\"/%s drivers/gpu/drm/panel/\n"
@@ -88,6 +97,8 @@ CONFIG_PHY_QCOM_QMP_UFS=y
 CONFIG_DRM_PANEL_SAMSUNG_AMS641RW01=m
 # realme XT: speaker amplifier NXP TFA9890 (i2c4 0x35, tertiary MI2S)
 CONFIG_SND_SOC_TFA989X=m
+# /proc/oppoVersion from SMEM, for the stock modem NV helper
+CONFIG_REALME_OPPO_PROJECT=m
 # realme XT: readable console on a 1080x2340 panel (fbcon=font:TER16x32)
 CONFIG_FONTS=y
 CONFIG_FONT_TER16x32=y
@@ -136,6 +147,7 @@ note "kernel package has UFS, RMI4 touch, msm DRM built in and the AMS641RW01 pa
 # the speaker amplifier's module on its own too: it loads into the kernel the
 # phone already runs (same version, no modversions), without a reinstall
 find /tmp/kcheck -name "snd-soc-tfa989x.ko*" -exec cp {} "$CHEIP_OUT/" \; 2>/dev/null || true
+find /tmp/kcheck -name "oppo-project.ko*" -exec cp {} "$CHEIP_OUT/" \; 2>/dev/null || true
 # Device tree sources of exactly this kernel, from the source archive
 # pmbootstrap downloaded, so a DTB-only change can be swapped into
 # boot.img in minutes without a build

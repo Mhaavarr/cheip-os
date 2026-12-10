@@ -1,0 +1,8 @@
+krita-5.3.3-r2 - Free digital painting application. Digital Painting, Creative Freedom!
+libqmi-1.38.0_git20261115-r0 - QMI modem protocol helper library
+libqmi-bash-completion-1.38.0_git20261115-r0 - Bash completions for libqmi
+libqmi-dev-1.38.0_git20261115-r0 - QMI modem protocol helper library (development files)
+libqmi-doc-1.38.0_git20261115-r0 - QMI modem protocol helper library (documentation)
+qmi-ping-0_git20230118-r0 - Ping-like utility for QMI/QRTR
+qmi-utils-1.38.0_git20261115-r0 - QMI modem protocol helper library (CLI utilities)
+qmic-1.0-r1 - QMI IDL compiler

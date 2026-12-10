@@ -1,0 +1,55 @@
+# realme XT: VoLTE research build. Fetches 81voltd (the QMI IMS Data service
+# that lets a Qualcomm modem bring up its IMS connection on mainline Linux)
+# and postmarketOS's packaging of it, builds it for aarch64 Alpine, and puts
+# sources, notes and the build on the volte-rmx1921 branch. Never touches a
+# phone.
+name: realme XT VoLTE build
+on:
+  push:
+    branches: [realme-rmx1921]
+    paths: ["devices/realme-rmx1921/volte/**", ".github/workflows/realme-rmx1921-volte.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  volte:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch sources
+        run: |
+          mkdir -p out/src
+          git clone --depth 50 https://gitlab.postmarketos.org/modem/81voltd.git out/src/81voltd 2>&1 | tail -2 \
+            || git clone --depth 50 https://gitlab.nura.eco/modem/81voltd.git out/src/81voltd 2>&1 | tail -2 || true
+          git clone --depth 1 --filter=blob:none --sparse https://gitlab.postmarketos.org/postmarketOS/pmaports.git pma 2>&1 | tail -2 \
+            || git clone --depth 1 --filter=blob:none --sparse https://gitlab.nura.eco/postmarketOS/pmaports.git pma 2>&1 | tail -2 || true
+          if [ -d pma ]; then
+            (cd pma && git sparse-checkout set temp/81voltd main/q6voiced temp/q6voiced extra-repos/systemd/81voltd device/community/device-google-sargo device/community/linux-postmarketos-qcom-sdm670 2>/dev/null; git log -1 --format=%H > ../out/pmaports-commit.txt)
+            cp -r pma/temp/81voltd out/pmaports-81voltd 2>/dev/null || true
+            cp -r pma/main/q6voiced pma/temp/q6voiced out/ 2>/dev/null || true
+            cp -r pma/device/community/device-google-sargo out/ 2>/dev/null || true
+            grep -rl -i "81voltd\|volte\|ims" pma 2>/dev/null | head -50 > out/pmaports-mentions.txt || true
+          fi
+          (cd out/src/81voltd 2>/dev/null && git log -5 --format='%h %ad %s' --date=short > ../../81voltd-log.txt) || true
+          find out -maxdepth 3 | head -200 > out/TREE.txt
+      - name: Build for aarch64 Alpine
+        run: |
+          docker run --rm -v "$PWD/out:/out" alpine:edge sh -euc '
+            apk add --no-cache build-base meson ninja pkgconf glib-dev libqrtr-glib-dev libqmi-dev modemmanager-dev linux-headers git cmake >/dev/null
+            cd /out/src/81voltd || exit 0
+            ls -la > /out/81voltd-files.txt
+            ( if [ -f meson.build ]; then meson setup build --prefix=/usr && ninja -C build && DESTDIR=/out/install ninja -C build install;
+              elif [ -f Makefile ]; then make && make DESTDIR=/out/install PREFIX=/usr install;
+              fi ) > /out/build.log 2>&1 || echo "BUILD FAILED" >> /out/build.log
+            uname -m >> /out/build.log
+            find /out/install -type f >> /out/build.log 2>/dev/null || true
+            chmod -R a+rX /out' 
+      - name: Publish
+        run: |
+          cd out
+          rm -rf src/81voltd/.git
+          git init -q -b volte-rmx1921
+          git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "81voltd for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" volte-rmx1921

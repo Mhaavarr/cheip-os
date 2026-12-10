@@ -19,7 +19,7 @@ mountpoint -q /mnt/asys || mount -o ro,noload "$by/system" /mnt/asys
 	unzip -o -q /mnt/asys/system/apex/com.android.runtime.release.apex apex_payload.img -d /tmp/cheip-rt
 	mv /tmp/cheip-rt/apex_payload.img "$L/runtime.img"
 }
-for d in system vendor apex/com.android.runtime dev proc sys data; do mkdir -p "$A/$d"; done
+for d in system vendor apex/com.android.runtime dev proc sys data cheip; do mkdir -p "$A/$d"; done
 mountpoint -q "$A/system" || mount --bind -o ro /mnt/asys/system "$A/system"
 mountpoint -q "$A/vendor" || mount -o ro,noload "$by/vendor" "$A/vendor"
 mountpoint -q "$A/apex/com.android.runtime" || mount -o ro,loop,noload "$L/runtime.img" "$A/apex/com.android.runtime"
@@ -27,6 +27,8 @@ mountpoint -q "$A/dev" || mount --bind /dev "$A/dev"
 mountpoint -q "$A/proc" || mount -t proc proc "$A/proc"
 mountpoint -q "$A/sys" || mount --bind /sys "$A/sys"
 mountpoint -q "$A/data" || mount -t tmpfs -o size=8m tmpfs "$A/data"
+# the property shim and the stock property values (no property service here)
+mountpoint -q "$A/cheip" || mount --bind -o ro /usr/lib/cheip-android "$A/cheip"
 
 # the partitions realme's program opens, as loop devices on copies
 mkdir -p /dev/block/bootdevice/by-name

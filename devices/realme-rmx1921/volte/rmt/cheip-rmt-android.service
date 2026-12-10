@@ -8,6 +8,7 @@ After=local-fs.target
 
 [Service]
 ExecStartPre=/usr/libexec/cheip/cheip-android-env
+Environment=LD_PRELOAD=/cheip/libcheipprop.so
 ExecStart=/usr/sbin/chroot /run/andr /vendor/bin/rmt_storage
 Restart=on-failure
 RestartSec=3

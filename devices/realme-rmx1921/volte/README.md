@@ -20,3 +20,12 @@ The workflow realme-rmx1921-volte.yml builds it for the phone.
   for '/oppo/oem_partion' (vendor/bin/rmt_storage) and where the IMEI lives.
 - 81voltd 1.2.0 runs and answers the modem's IMS Data service (messages 35,
   46, 52); no start-connection request yet, the modem never registers.
+- 10/12 evening: realme's rmt_storage RUNS on mainline. Read-only stock
+  Android (system partition + runtime APEX + vendor) in a chroot,
+  libcheipprop for properties, rmtfs-uio + oppo-project modules
+  (/proc/oppoVersion: project 19651, modem 11, operator 31, pcb 4). It
+  registers its service and serves the modem exactly like stock (open fs1,
+  fs2, fsg, fsc; reads), on loop copies of the partitions. The modem then
+  hits 'fatal error without message' and crash-loops (it had crashed many
+  times before this attempt; a clean boot test is still to do). Reverted to
+  rmtfs; the phone did not come back on USB after that restart.

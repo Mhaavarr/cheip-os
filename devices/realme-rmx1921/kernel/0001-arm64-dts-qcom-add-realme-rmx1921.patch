@@ -4,7 +4,7 @@ Subject: [PATCH] arm64: dts: qcom: add realme XT (RMX1921)
 Device tree for the realme XT (SDM712, project 19651): stock memory map,
 serial, USB peripheral, keys, UFS internal storage (one lane, sm7150 PHY),
 display (Samsung AMS641RW01 on DSI0, command mode), touchscreen (Synaptics
-S3706 on i2c9), GPU steps up to 610 MHz (speed bin 128), big cores up to 2.3 GHz, the audio DSP, oppo,prjversion so the
+S3706 on i2c9), GPU steps up to 610 MHz (speed bin 128), big cores up to 2.3 GHz, the audio DSP, the speaker amplifier bus, oppo,prjversion so the
 realme bootloader picks this DTB, and stub targets for the stock dtbo
 overlay it always applies. The Makefile line is added by build.sh, so this
 patch only creates new files and applies to any sdm670 kernel tree.
@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,857 @@
+@@ -0,0 +1,874 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -333,6 +333,14 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +		};
 +
 +		/* Wi-Fi (stock icnss vdd-3.3-ch0, pm660_l19) */
++		/* the speaker amplifier's supply (stock tfa98xx: tfa9890_vdd-supply) */
++		vreg_l13a_1p8: ldo13 {
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
++			regulator-enable-ramp-delay = <250>;
++			regulator-always-on;
++		};
++
 +		vreg_l19a_3p3: ldo19 {
 +			regulator-min-microvolt = <3000000>;
 +			regulator-max-microvolt = <3312000>;
@@ -868,6 +876,15 @@ patch only creates new files and applies to any sdm670 kernel tree.
 + */
 +&adsp_pas {
 +	firmware-name = "adsp_v3.mdt";
++	status = "okay";
++};
++
++/*
++ * Speaker amplifier bus: stock has an NXP TFA98xx at 0x35 on QUP0 SE4
++ * (qupv3_se4_i2c, 0x890000). Only the bus for now, to read which TFA it is.
++ */
++&i2c4 {
++	clock-frequency = <400000>;
 +	status = "okay";
 +};
 --- /dev/null

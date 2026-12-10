@@ -1,0 +1,7 @@
+cc -Wall -g -O2   -c -o qmi_rmtfs.o qmi_rmtfs.c
+cc -Wall -g -O2   -c -o rmtfs.o rmtfs.c
+cc -Wall -g -O2   -c -o rproc.o rproc.c
+cc -Wall -g -O2   -c -o sharedmem.o sharedmem.c
+cc -Wall -g -O2   -c -o storage.o storage.c
+cc -Wall -g -O2   -c -o util.o util.c
+cc -o rmtfs qmi_rmtfs.o rmtfs.o rproc.o sharedmem.o storage.o util.o -lqrtr -ludev -lpthread

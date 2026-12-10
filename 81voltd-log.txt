@@ -1,0 +1,5 @@
+a7794dd 2026-04-26 README.md: describe how to enable debug logs
+8c49a04 2026-04-21 qvd-server: handle qrtr decoding errors
+7c0cd94 2026-04-29 meson.build: bump to version 1.2.0
+c855d60 2026-04-21 qvd-server: add logging to QRTR receive_message
+9b95d17 2026-04-20 qvd-server: add more logging

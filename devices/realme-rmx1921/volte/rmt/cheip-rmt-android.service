@@ -1,17 +1,20 @@
 # realme XT: realme's own modem storage program instead of rmtfs, on copies
-# of the modem partitions (see /usr/libexec/cheip/cheip-android-env)
+# of the modem partitions (see /usr/libexec/cheip/cheip-android-env). Early
+# in boot: the modem starts about 15 s after power-on and asks for its
+# storage straight away.
 [Unit]
 Description=Modem storage (realme rmt_storage, sandboxed)
-Conflicts=rmtfs.service
-Before=cheip-modem.service
-After=local-fs.target
+DefaultDependencies=no
+Conflicts=rmtfs.service shutdown.target
+After=systemd-udevd.service systemd-modules-load.service local-fs.target
+Before=cheip-modem.service sysinit.target shutdown.target
 
 [Service]
 ExecStartPre=/usr/libexec/cheip/cheip-android-env
 Environment=LD_PRELOAD=/cheip/libcheipprop.so
 ExecStart=/usr/sbin/chroot /run/andr /vendor/bin/rmt_storage
 Restart=on-failure
-RestartSec=3
+RestartSec=2
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=sysinit.target

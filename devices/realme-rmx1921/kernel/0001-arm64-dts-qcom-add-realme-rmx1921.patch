@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,992 @@
+@@ -0,0 +1,1017 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -174,6 +174,31 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +
 +		rmtfs_upper_guard: rmtfs-upper-guard@fc401000 {
 +			reg = <0 0xfc401000 0 0x1000>;
++			no-map;
++		};
++
++		/*
++		 * oembackup: realme's (Oppo's) second modem buffer, 1 MB, for the
++		 * NV backup that holds the IMEI (stock: qcom,oembackup_sharedmem,
++		 * sharedmem-uio client 4, guard pages, assigned to HLOS + MSS like
++		 * rmtfs). Without it the modem never loads its realme NV.
++		 */
++		oembackup_lower_guard: oembackup-lower-guard@fc402000 {
++			reg = <0 0xfc402000 0 0x1000>;
++			no-map;
++		};
++
++		oembackup_mem: oembackup-mem@fc403000 {
++			compatible = "qcom,rmtfs-mem";
++			reg = <0 0xfc403000 0 0x100000>;
++			no-map;
++
++			qcom,client-id = <4>;
++			qcom,vmid = <QCOM_SCM_VMID_MSS_MSA>;
++		};
++
++		oembackup_upper_guard: oembackup-upper-guard@fc503000 {
++			reg = <0 0xfc503000 0 0x1000>;
 +			no-map;
 +		};
 +

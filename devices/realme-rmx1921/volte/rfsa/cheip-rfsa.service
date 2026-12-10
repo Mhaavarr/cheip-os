@@ -1,0 +1,16 @@
+# realme XT: tells the modem where its shared buffers are (see cheip-rfsa.c).
+# Up before the modem starts asking.
+[Unit]
+Description=Modem buffer addresses (RFSA service)
+DefaultDependencies=no
+After=systemd-modules-load.service
+Before=sysinit.target rmtfs.service cheip-rmt-android.service shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+ExecStart=/usr/libexec/cheip/cheip-rfsa
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=sysinit.target

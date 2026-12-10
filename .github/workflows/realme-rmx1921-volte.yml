@@ -55,6 +55,13 @@ jobs:
             mkdir -p /out/install/usr/bin && cp rmtfs /out/install/usr/bin/rmtfs-realme 2>/dev/null || true
             chmod -R a+rX /out'
           rm -rf out/src/rmtfs/.git
+      - name: RFSA service (modem buffer addresses)
+        run: |
+          docker run --rm -v "$PWD:/w" alpine:edge sh -euc '
+            apk add --no-cache build-base qrtr-dev >/dev/null
+            mkdir -p /w/out/install/usr/libexec/cheip
+            cc -O2 -Wall -o /w/out/install/usr/libexec/cheip/cheip-rfsa /w/devices/realme-rmx1921/volte/rfsa/cheip-rfsa.c -lqrtr 2>&1 | tee /w/out/rfsa-build.log
+            chmod -R a+rX /w/out'
       - name: Property shim for realme's rmt_storage (Android NDK)
         run: |
           curl -sSLo ndk.zip https://dl.google.com/android/repository/android-ndk-r27c-linux.zip

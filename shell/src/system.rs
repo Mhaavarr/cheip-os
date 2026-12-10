@@ -1274,6 +1274,11 @@ pub fn wifi_connect(ssid: &str, password: &str) -> Result<(), String> {
 
 /// Volume ALSA 0..1 (la shell gira fuori dalla sessione utente, niente PipeWire)
 pub fn volume() -> Option<f32> {
+    // a phone whose card has no volume of its own (realme XT: the DSP and
+    // the amplifier in bypass): PipeWire's sink is the volume
+    if let Some(v) = pw_volume() {
+        return Some(v);
+    }
     let ctl = mixer_control()?;
     if ctl.starts_with("RX4 Digital") || ctl.starts_with("RX3 Digital") {
         // Codec digital gain (WCD9306/9302): read in dB from RX1, the slider
@@ -1300,12 +1305,16 @@ fn mixer_control() -> Option<String> {
 pub fn pick_control(names: &[String]) -> Option<String> {
     // The Lumia codec card has no Master: its speaker path ends in RX4
     // (WCD9306) or RX3 (WCD9302, the Lumia 735)
+    // never a selector ("Speaker Amp Input" on the realme XT is the amp's
+    // channel, not a volume)
     for want in ["Master", "A2DP", "RX4 Digital", "RX3 Digital", "Speaker", "PCM"] {
-        if let Some(n) = names.iter().find(|n| n.contains(want)) {
+        if let Some(n) = names.iter().find(|n| n.contains(want) && !n.contains("Input") && !n.contains("Mux")) {
             return Some(n.clone());
         }
     }
-    names.first().cloned()
+    // otherwise only something that is a playback level: on the realme XT the
+    // first control is a DSP routing switch, and the slider flipped it
+    names.iter().find(|n| n.contains("Playback") || n.contains("Volume")).cloned()
 }
 
 pub fn parse_volume(s: &str) -> Option<f32> {
@@ -1338,7 +1347,25 @@ pub fn db_to_level(db: f32) -> f32 {
 const HP_TOP_DB: i32 = -4;
 const SPK_TOP_DB: i32 = -12;
 
+/// The default PipeWire sink's volume, 0..1 ("Volume: 0.40 [MUTED]"),
+/// when PipeWire runs and has a sink
+fn pw_volume() -> Option<f32> {
+    let out = Command::new("wpctl").args(["get-volume", "@DEFAULT_AUDIO_SINK@"]).output().ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let s = String::from_utf8_lossy(&out.stdout);
+    let v: f32 = s.trim().strip_prefix("Volume:")?.split_whitespace().next()?.parse().ok()?;
+    Some(if s.contains("MUTED") { 0.0 } else { v.clamp(0.0, 1.0) })
+}
+
 pub fn set_volume(v: f32) {
+    if pw_volume().is_some() {
+        let v = v.clamp(0.0, 1.0);
+        run("wpctl", &["set-volume", "@DEFAULT_AUDIO_SINK@", &format!("{v:.2}")]);
+        run("wpctl", &["set-mute", "@DEFAULT_AUDIO_SINK@", if v <= 0.001 { "1" } else { "0" }]);
+        return;
+    }
     let Some(ctl) = mixer_control() else { return };
     if ctl.starts_with("RX4 Digital") || ctl.starts_with("RX3 Digital") {
         // Speaker (RX4 on the WCD9306, RX3 on the WCD9302) and headphones or

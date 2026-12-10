@@ -45,6 +45,16 @@ jobs:
             uname -m >> /out/build.log
             find /out/install -type f >> /out/build.log 2>/dev/null || true
             chmod -R a+rX /out' 
+      - name: rmtfs with the realme NV partitions
+        run: |
+          git clone --depth 1 https://github.com/linux-msm/rmtfs out/src/rmtfs
+          (cd out/src/rmtfs && git log -1 --format=%H > ../../rmtfs-commit.txt && patch -p1 < "$GITHUB_WORKSPACE/devices/realme-rmx1921/volte/rmtfs-realme-nv.patch")
+          docker run --rm -v "$PWD/out:/out" alpine:edge sh -euc '
+            apk add --no-cache build-base qrtr-dev eudev-dev qmic linux-headers >/dev/null 2>&1 || apk add --no-cache build-base qrtr-dev eudev-dev linux-headers
+            cd /out/src/rmtfs && make > /out/rmtfs-build.log 2>&1 || echo "BUILD FAILED" >> /out/rmtfs-build.log
+            mkdir -p /out/install/usr/bin && cp rmtfs /out/install/usr/bin/rmtfs-realme 2>/dev/null || true
+            chmod -R a+rX /out'
+          rm -rf out/src/rmtfs/.git
       - name: Publish
         run: |
           cd out

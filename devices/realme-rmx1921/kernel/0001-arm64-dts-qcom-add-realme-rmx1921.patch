@@ -4,7 +4,7 @@ Subject: [PATCH] arm64: dts: qcom: add realme XT (RMX1921)
 Device tree for the realme XT (SDM712, project 19651): stock memory map,
 serial, USB peripheral, keys, UFS internal storage (one lane, sm7150 PHY),
 display (Samsung AMS641RW01 on DSI0, command mode), touchscreen (Synaptics
-S3706 on i2c9), GPU steps up to 610 MHz (speed bin 128), oppo,prjversion so the
+S3706 on i2c9), GPU steps up to 610 MHz (speed bin 128), big cores up to 2.3 GHz, oppo,prjversion so the
 realme bootloader picks this DTB, and stub targets for the stock dtbo
 overlay it always applies. The Makefile line is added by build.sh, so this
 patch only creates new files and applies to any sdm670 kernel tree.
@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,819 @@
+@@ -0,0 +1,846 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -508,6 +508,33 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +
 +&gpu_zap_shader {
 +	firmware-name = "a615_zap.mbn";
++};
++
++/*
++ * SDM712's big cores reach 2.3 GHz: the CPU's own frequency table lists
++ * 2054-2304 MHz, but the SDM670 table here stops at 1996.8 MHz, so those
++ * steps were refused at boot ("cpu6: Voltage update failed").
++ */
++&cpu6_opp_table {
++	cpu6_opp11: opp-2054400000 {
++		opp-hz = /bits/ 64 <2054400000>;
++		opp-peak-kBps = <6220000 19046400>;
++	};
++
++	cpu6_opp12: opp-2169600000 {
++		opp-hz = /bits/ 64 <2169600000>;
++		opp-peak-kBps = <6220000 19046400>;
++	};
++
++	cpu6_opp13: opp-2208000000 {
++		opp-hz = /bits/ 64 <2208000000>;
++		opp-peak-kBps = <6220000 19046400>;
++	};
++
++	cpu6_opp14: opp-2304000000 {
++		opp-hz = /bits/ 64 <2304000000>;
++		opp-peak-kBps = <6220000 19046400>;
++	};
 +};
 +
 +/*

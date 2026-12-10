@@ -36,7 +36,7 @@ jobs:
       - name: Build for aarch64 Alpine
         run: |
           docker run --rm -v "$PWD/out:/out" alpine:edge sh -euc '
-            apk add --no-cache build-base meson ninja pkgconf glib-dev libqrtr-glib-dev libqmi-dev modemmanager-dev linux-headers git cmake >/dev/null
+            apk add --no-cache build-base meson ninja pkgconf glib-dev libqrtr-glib-dev qrtr-dev libqmi-dev modemmanager-dev linux-headers git cmake >/dev/null
             cd /out/src/81voltd || exit 0
             ls -la > /out/81voltd-files.txt
             ( if [ -f meson.build ]; then meson setup build --prefix=/usr && ninja -C build && DESTDIR=/out/install ninja -C build install;

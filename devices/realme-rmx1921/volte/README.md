@@ -29,3 +29,17 @@ The workflow realme-rmx1921-volte.yml builds it for the phone.
   hits 'fatal error without message' and crash-loops (it had crashed many
   times before this attempt; a clean boot test is still to do). Reverted to
   rmtfs; the phone did not come back on USB after that restart.
+
+## Test 47 + RFSA results (2026-12-10)
+
+- Test 47 DT adds realme's 1 MB `oembackup` buffer (client 4) at 0xfc403000 with guard pages.
+  Boots fine; `/sys/class/rmtfs/qcom_rmtfs_mem4` present; modem behaves as before under Linux rmtfs.
+- rmtfs-uio now exposes both buffers: uio0 "rmtfs" (client 1), uio1 "oembackup" (client 4).
+- cheip-rfsa (QMI 0x1c, get_buff_addr): the modem DOES query it, but only for client 1
+  (2 MB, answered 0xfc201000), never client 4. With the answer the modem gets further,
+  rmtfs logs "failed to read sector 1", and the modem crash-loops (28 fatal errors in 2 min).
+  Service disabled again; modem recovered. Note: libqrtr sockets are non-blocking, so the
+  server needs poll() (fixed).
+- realme rmt_storage in the chroot now opens /dev/uio0 and /dev/uio1 plus the loop copies,
+  but still exits with status 1 repeatedly and the modem crashes (16 in 45 s). Reverted to rmtfs.
+- Still no IMEI from DMS. Jio registration stays "searching".

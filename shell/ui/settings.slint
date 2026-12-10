@@ -571,7 +571,7 @@ export component SettingsApp inherits Rectangle {
             Text { x: 26px; y: 92px; width: parent.width - 52px; text: Sys.bat-time; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; font-weight: 500; overflow: elide; }
             Text {
                 x: 26px; y: 118px; width: parent.width - 52px;
-                text: (Sys.charging ? "Charging" : Sys.eco-on ? "Battery Saver on" : "On battery") + (Sys.bat-current != "" ? "  ·  " + Sys.bat-current : "");
+                text: (Sys.charging ? (Sys.battery >= 100 ? "Plugged in" : "Charging") : Sys.eco-on ? "Battery Saver on" : "On battery") + (Sys.bat-current != "" ? "  ·  " + Sys.bat-current : "");
                 color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; overflow: elide;
             }
             Rectangle {
@@ -612,7 +612,7 @@ export component SettingsApp inherits Rectangle {
         Header { text: "   Battery Saver"; }
         SwitchItem {
             first: true; label: "Battery Saver";
-            detail: "2 cores, a lower top speed, slower graphics";
+            detail: "A lower top speed and slower graphics";
             on: Sys.eco-on; toggled => { Sys.toggle("eco"); }
         }
         GroupItem {

@@ -1,0 +1,5 @@
+# realme XT: the loudspeaker path on as soon as the sound card appears, before
+# PipeWire looks at it. The DSP's MultiMedia1 stream goes to the tertiary
+# MI2S, where the TFA9890 amplifier listens. Without this route the card's
+# playback device refuses to open, and PipeWire made no output at all.
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="controlC*", ATTRS{id}=="XT", RUN+="/usr/bin/amixer -q -c %n cset 'name=TERT_MI2S_RX Audio Mixer MultiMedia1' 1"

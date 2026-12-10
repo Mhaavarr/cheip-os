@@ -9,11 +9,12 @@ pkgdesc="Cheip OS shell for the realme XT (aarch64, msm DRM with the Adreno GPU)
 url="https://cheipstudio.org"
 arch="aarch64"
 license="GPL-3.0-or-later"
-depends="bluez bootmac dbus doas umtprd mesa-dri-gallium mesa-egl mesa-gbm polkit xkeyboard-config gst-plugins-base gst-plugins-good"
+depends="bluez bootmac dbus doas umtprd mesa-dri-gallium mesa-egl mesa-gbm polkit xkeyboard-config gst-plugins-base gst-plugins-good alsa-utils"
 # The libraries the binary links (so:...), filled in by build.sh from its
 # ELF header so abuild can trace them into depends
 makedepends=""
 options="!check !strip"
+install="$pkgname.post-install $pkgname.post-upgrade"
 source="
 	cheip-shell
 	cheip-session
@@ -35,8 +36,7 @@ source="
 	cheip-rtc-save.timer
 	cheip-modem.service
 	77-cheip-mm-qcom-soc.rules
-	ucm-realme-xt.conf
-	ucm-realme-xt-HiFi.conf
+	72-cheip-audio.rules
 	"
 
 package() {
@@ -63,9 +63,8 @@ package() {
 	install -Dm644 "$srcdir"/cheip-rtc-save.timer "$pkgdir"/usr/lib/systemd/system/cheip-rtc-save.timer
 	install -Dm644 "$srcdir"/cheip-modem.service "$pkgdir"/usr/lib/systemd/system/cheip-modem.service
 	install -Dm644 "$srcdir"/77-cheip-mm-qcom-soc.rules "$pkgdir"/usr/lib/udev/rules.d/77-cheip-mm-qcom-soc.rules
-	# sound: the realme XT card for PipeWire (ALSA use case manager)
-	install -Dm644 "$srcdir"/ucm-realme-xt.conf "$pkgdir"/usr/share/alsa/ucm2/conf.d/sdm660/"realme XT.conf"
-	install -Dm644 "$srcdir"/ucm-realme-xt-HiFi.conf "$pkgdir"/usr/share/alsa/ucm2/realme/rmx1921/HiFi.conf
+	# sound: the loudspeaker route on when the card appears
+	install -Dm644 "$srcdir"/72-cheip-audio.rules "$pkgdir"/usr/lib/udev/rules.d/72-cheip-audio.rules
 	# tells the shell that this helper switches USB debugging too
 	install -Dm644 /dev/null "$pkgdir"/usr/share/cheip/usb-modes
 }

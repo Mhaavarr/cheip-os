@@ -1,0 +1,17 @@
+# realme XT: the real time from the clock chip at boot, and its difference
+# saved at shutdown (see cheip-rtc)
+[Unit]
+Description=Cheip OS clock from the clock chip
+DefaultDependencies=no
+After=systemd-udevd.service
+Before=time-set.target sysinit.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/cheip/cheip-rtc restore
+ExecStop=/usr/libexec/cheip/cheip-rtc save
+
+[Install]
+WantedBy=sysinit.target

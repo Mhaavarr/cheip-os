@@ -1,0 +1,6 @@
+[Unit]
+Description=Cheip OS: remember the clock against the clock chip
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/cheip/cheip-rtc save

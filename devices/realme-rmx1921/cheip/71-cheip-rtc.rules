@@ -1,0 +1,3 @@
+# realme XT: the clock chip has just appeared and the kernel copied its 1970
+# time into the system clock: put the real time back (see cheip-rtc)
+ACTION=="add", SUBSYSTEM=="rtc", KERNEL=="rtc0", RUN+="/usr/libexec/cheip/cheip-rtc restore"

@@ -63,7 +63,10 @@ ui)
 	for d in /sys/class/devfreq/*.gpu; do
 		[ -w "$d/min_freq" ] || continue
 		fl=$(tr ' ' '\n' < "$d/available_frequencies" | grep . | sort -n)
-		if [ "$gpu" = max ]; then v=$(echo "$fl" | tail -n 1); else v=$(echo "$fl" | head -n 1); fi
+		# screen on: the fastest step up to 430 MHz (the top steps, 504 and
+		# 610, only when the load asks: held there all the time they draw
+		# more for no visible gain)
+		if [ "$gpu" = max ]; then v=$(echo "$fl" | awk '$1 <= 430000000' | tail -n 1); else v=$(echo "$fl" | head -n 1); fi
 		[ -n "$v" ] && echo "$v" > "$d/min_freq" 2>/dev/null
 	done
 	true ;;
@@ -80,7 +83,7 @@ time)
 	echo "${2:-}" | grep -Eqx '[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}' || exit 2
 	timedatectl set-ntp false 2>/dev/null
 	mkdir -p /var/lib/cheip; : > /var/lib/cheip/manual-time
-	date -s "$2" >/dev/null && { hwclock -w 2>/dev/null; true; } ;;
+	date -s "$2" >/dev/null && { /usr/libexec/cheip/cheip-rtc save force; true; } ;;
 autotime)
 	# Settings > Date & time > Set time automatically (systemd-timesyncd)
 	mkdir -p /var/lib/cheip

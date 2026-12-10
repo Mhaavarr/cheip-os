@@ -1,0 +1,33 @@
+#!/bin/sh
+# realme XT: the phone's clock chip (PM660 RTC) keeps counting while the
+# phone is off, but from its own zero (1970), and Linux may not set it. The
+# kernel copies it to the system clock when its driver loads, so every start
+# without Wi-Fi came up in January 1970.
+# Like Android, keep the difference "real time - chip time" in a file:
+#   save     when the clock is known good (network time, or set by hand)
+#   restore  when the chip appears (udev) and at boot: real time = chip + difference
+R=/sys/class/rtc/rtc0/since_epoch
+F=/var/lib/cheip/rtc-offset
+[ -r "$R" ] || exit 0
+chip=$(cat "$R")
+case "${1:-}" in
+save)
+	# only a clock that is known good: synchronized from the network, set by
+	# hand in Settings, or at least later than this system was built
+	good=0
+	[ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" = yes ] && good=1
+	[ -e /var/lib/cheip/manual-time ] && good=1
+	[ "$good" = 1 ] || [ "${2:-}" = force ] || exit 0
+	now=$(date +%s)
+	[ "$now" -gt 1735689600 ] || exit 0   # not before 2025
+	mkdir -p /var/lib/cheip
+	echo $((now - chip)) > "$F.tmp" && mv "$F.tmp" "$F" ;;
+restore)
+	off=$(cat "$F" 2>/dev/null | tr -cd 0-9-)
+	[ -n "$off" ] || exit 0
+	want=$((chip + off)); now=$(date +%s)
+	# never backwards by more than a minute (a good clock stays as it is)
+	[ "$want" -gt $((now - 60)) ] || [ "$now" -lt 1735689600 ] || exit 0
+	date -s "@$want" >/dev/null && logger -t cheip-rtc "clock set from the clock chip: $(date)" ;;
+*) exit 2 ;;
+esac

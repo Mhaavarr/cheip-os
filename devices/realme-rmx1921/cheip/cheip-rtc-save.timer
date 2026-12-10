@@ -1,0 +1,10 @@
+# every 15 minutes, so a sudden power loss keeps a recent difference
+[Unit]
+Description=Cheip OS: remember the clock against the clock chip
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target

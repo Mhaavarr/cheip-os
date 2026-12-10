@@ -3,3 +3,5 @@ enable cheip-shell.service
 enable bluetooth.service
 enable realme-usb-mode.service
 enable cheip-cpu.service
+enable cheip-rtc.service
+enable cheip-rtc-save.timer

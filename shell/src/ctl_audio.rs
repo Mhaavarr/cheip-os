@@ -60,7 +60,7 @@ fn cache() -> PathBuf {
 }
 
 fn letter(s: &str) -> slint::SharedString {
-    s.chars().find(|c| c.is_alphanumeric()).map(|c| c.to_uppercase().to_string()).unwrap_or_else(|| "♪".into()).into()
+    s.chars().find(|c| c.is_alphanumeric()).map(|c| c.to_uppercase().to_string()).unwrap_or_else(|| "•".into()).into()
 }
 
 fn mmss(s: u64) -> String {

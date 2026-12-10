@@ -120,6 +120,19 @@ export component AppWindow inherits Window {
     default-font-family: "Google Sans Flex";
 
     property <bool> unlocked: Shell.screen != ScreenId.lock;
+    // The camera opened from the lock screen with a PIN set: anything other
+    // than the camera itself (home, back, recent apps, the quick settings,
+    // another app such as the gallery) goes back to the lock screen. Before
+    // this the shortcut unlocked the whole phone without the PIN (10/12)
+    property <bool> cam-escape: Shell.cam-locked && (Shell.screen != ScreenId.home || !Shell.app-open || Shell.app-id != "camera" || Shell.controls-open);
+    changed cam-escape => {
+        if (root.cam-escape) {
+            Shell.cam-locked = false;
+            Shell.controls-open = false;
+            if (Shell.app-open) { Shell.close-app(); }
+            Shell.screen = ScreenId.lock;
+        }
+    }
     // Screen off: nothing under the black layer is drawn or animated, so the
     // clock and battery updates cost almost nothing (0.6.0 kept redrawing
     // the whole interface behind it: battery drain while locked)
@@ -474,6 +487,8 @@ export component AppWindow inherits Window {
                         // an app's info page over the home goes too
                         // home: every sheet and popup over the home or an app goes too
                         AppOpts.open = false; Shell.widget-picker = false; Sys.hero-sheet = false; Sys.w-style-sheet = false; Shell.folder-open = false; DetoxG.picking = false; WebG.home-sheet = false; if (Pick.open) { Pick.cancel(); } WebG.menu-open = false; WebG.tabs-open = false; WebG.editing = false; Shell.volume-hud = false;
+                        // home while already on the home: back to its main page, as on Android
+                        if (!Shell.app-open && Shell.screen == ScreenId.home && !Shell.searching && !Shell.edit-mode) { Shell.home-tap += 1; }
                         Shell.close-app();
                         Shell.searching = false;
                         Shell.edit-mode = false;
@@ -510,6 +525,8 @@ export component AppWindow inherits Window {
                     Shell.controls-open = false;
                     // home: every sheet and popup over the home or an app goes too
                     AppOpts.open = false; Shell.widget-picker = false; Sys.hero-sheet = false; Sys.w-style-sheet = false; Shell.folder-open = false; DetoxG.picking = false; WebG.home-sheet = false; if (Pick.open) { Pick.cancel(); } WebG.menu-open = false; WebG.tabs-open = false; WebG.editing = false; Shell.volume-hud = false;
+                    // home while already on the home: back to its main page, as on Android
+                    if (!Shell.app-open && Shell.screen == ScreenId.home && !Shell.searching && !Shell.edit-mode) { Shell.home-tap += 1; }
                     Shell.close-app();
                     Shell.searching = false;
                     Shell.edit-mode = false;
@@ -545,6 +562,8 @@ export component AppWindow inherits Window {
                     Shell.controls-open = false;
                     // home: every sheet and popup over the home or an app goes too
                     AppOpts.open = false; Shell.widget-picker = false; Sys.hero-sheet = false; Sys.w-style-sheet = false; Shell.folder-open = false; DetoxG.picking = false; WebG.home-sheet = false; if (Pick.open) { Pick.cancel(); } WebG.menu-open = false; WebG.tabs-open = false; WebG.editing = false; Shell.volume-hud = false;
+                    // home while already on the home: back to its main page, as on Android
+                    if (!Shell.app-open && Shell.screen == ScreenId.home && !Shell.searching && !Shell.edit-mode) { Shell.home-tap += 1; }
                     Shell.close-app();
                     Shell.searching = false;
                     Shell.edit-mode = false;

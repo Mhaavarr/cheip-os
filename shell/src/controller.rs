@@ -786,6 +786,10 @@ pub fn on_key(k: crate::keys::Key) {
                 }
                 let w = ui.window().size().to_logical(ui.window().scale_factor());
                 g.invoke_open_app(target.into(), w.width / 2.0 - 28.0, w.height / 2.0 - 28.0, 56.0);
+                // behind a PIN: only the camera, leaving it locks again
+                if secured {
+                    g.set_cam_locked(true);
+                }
                 return;
             }
             s.screen_off = !s.screen_off;

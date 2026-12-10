@@ -253,6 +253,11 @@ export global Shell {
     // Boot animation (off in the web demo screenshots)
     in-out property <bool> show-splash: true;
     in-out property <ScreenId> screen: ScreenId.lock;
+    // The camera was opened from the lock screen with a PIN or pattern set:
+    // only the camera is reachable until the phone is unlocked for real
+    in-out property <bool> cam-locked: false;
+    // counts presses of home while on the home: it goes back to the main page
+    in-out property <int> home-tap: 0;
     // Power key: screen black (AMOLED pixels off) and touches ignored
     in property <bool> screen-off: false;
     // Charger plugged in: short full-screen animation

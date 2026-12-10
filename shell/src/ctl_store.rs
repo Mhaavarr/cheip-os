@@ -335,7 +335,7 @@ fn sys_item(ui: &AppWindow, id: &str, name: &str, os_busy: bool, os_p: f32) -> S
         summary: summary.into(),
         category: if controller::OPTIONAL_APPS.contains(&id) { "System app" } else { "System app  ·  built in" }.into(),
         version: info.version.clone().into(),
-        size: format!("v{}", up.as_ref().map(|u| format!("{} → {}", info.version, u.version)).unwrap_or(info.version)).into(),
+        size: format!("v{}", up.as_ref().map(|u| format!("{} » {}", info.version, u.version)).unwrap_or(info.version)).into(),
         icon: Image::default(),
         has_icon: false,
         action: action.into(),

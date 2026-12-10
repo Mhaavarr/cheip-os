@@ -289,7 +289,9 @@ export component LockScreen inherits Rectangle {
     function shortcut(id: string, x: length, y: length) {
         if (id == "torcia") { Sys.toggle("torcia"); return; }
         // the camera opens at once, like on Android; other apps need the PIN
-        if (Sys.lock-type == 0 || id == "camera") { Shell.unlock(); Shell.open-app(id, x, y, 56px); return; }
+        if (Sys.lock-type == 0) { Shell.unlock(); Shell.open-app(id, x, y, 56px); return; }
+        // with a PIN the camera opens too, but leaving it goes back here
+        if (id == "camera") { Shell.unlock(); Shell.open-app(id, x, y, 56px); Shell.cam-locked = true; return; }
         root.pending = id; root.asking = true;
     }
     changed asking => { if (!root.asking) { root.peek = -1; } }
@@ -412,7 +414,14 @@ export component LockScreen inherits Rectangle {
             x: root.rx + (root.rw - 56px) / 2; y: root.height - 120px; width: 56px; height: 56px; border-radius: 28px;
             background: lk.pressed ? #ffffff26 : transparent;
             Icon { d: Sys.lock-type == 0 ? Icons.lockopen : Icons.lock; size: 28px; tint: #ffffff; }
-            lk := TouchArea { clicked => { root.unlock(); } }
+            // a swipe up that starts on the lock unlocks too (the hint
+            // "Swipe up to unlock" sits right under it: it did nothing)
+            lk := TouchArea {
+                clicked => { root.unlock(); }
+                pointer-event(ev) => {
+                    if (ev.kind == PointerEventKind.up && self.pressed-y - self.mouse-y > 60px) { root.unlock(); }
+                }
+            }
         }
         Text {
             x: root.rx; y: parent.height - 44px; width: root.rw;
@@ -777,6 +786,8 @@ export component HomeScreen inherits Rectangle {
     property <int> pages: root.n <= root.before ? root.wp + 1
         : root.wp + 1 + (root.n - root.before - root.first > 0 ? ceil((root.n - root.before - root.first) / root.per-page) : 0);
     property <int> page: 0;
+    property <int> home-tap: Shell.home-tap;
+    changed home-tap => { root.page = root.wp; }
     // dragging an app to the side of the screen: -1 left, 1 right
     property <int> edge: 0;
     pure function page-of(s: int) -> int {

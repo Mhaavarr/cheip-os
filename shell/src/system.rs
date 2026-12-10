@@ -639,6 +639,19 @@ pub fn page_out_android() -> i64 {
 }
 
 pub fn model() -> String {
+    // the device tree's name can be the SoC board's ("Qualcomm Technologies,
+    // Inc. SDM710 ...": the bootloader's overlay renames it on the realme XT),
+    // so the phone's name from postmarketOS's deviceinfo comes first
+    for p in ["/usr/share/deviceinfo/deviceinfo", "/etc/deviceinfo"] {
+        if let Ok(t) = fs::read_to_string(p) {
+            if let Some(n) = t.lines().find_map(|l| l.strip_prefix("deviceinfo_name=")) {
+                let n = n.trim().trim_matches('"').trim();
+                if !n.is_empty() {
+                    return n.to_string();
+                }
+            }
+        }
+    }
     read_trim("/proc/device-tree/model").unwrap_or_else(|| "Development PC".into())
 }
 

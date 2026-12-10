@@ -485,7 +485,7 @@ export component DetoxHome inherits Rectangle {
         }
         Text {
             width: 420px; height: 30px; x: bed.cx - self.width / 2 - 72px; y: bed.cy - self.height / 2;
-            text: Sys.date + (Clock.next-alarm != "" ? "    ⏰ " + Clock.next-alarm : ""); color: #5a5a5a;
+            text: Sys.date + (Clock.next-alarm != "" ? "    Alarm " + Clock.next-alarm : ""); color: #5a5a5a;
             font-family: Theme.body; font-size: 18px; horizontal-alignment: center; vertical-alignment: center;
             transform-rotation: 90deg;
         }

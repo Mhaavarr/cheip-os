@@ -4,7 +4,7 @@ Subject: [PATCH] arm64: dts: qcom: add realme XT (RMX1921)
 Device tree for the realme XT (SDM712, project 19651): stock memory map,
 serial, USB peripheral, keys, UFS internal storage (one lane, sm7150 PHY),
 display (Samsung AMS641RW01 on DSI0, command mode), touchscreen (Synaptics
-S3706 on i2c9), GPU steps up to 610 MHz (speed bin 128), big cores up to 2.3 GHz, oppo,prjversion so the
+S3706 on i2c9), GPU steps up to 610 MHz (speed bin 128), big cores up to 2.3 GHz, the audio DSP, oppo,prjversion so the
 realme bootloader picks this DTB, and stub targets for the stock dtbo
 overlay it always applies. The Makefile line is added by build.sh, so this
 patch only creates new files and applies to any sdm670 kernel tree.
@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,846 @@
+@@ -0,0 +1,857 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -859,6 +859,17 @@ patch only creates new files and applies to any sdm670 kernel tree.
 + * fastboot if that fails: give every label it references a harmless target.
 + */
 +#include "sdm710-realme-rmx1921-dtbo-sink.dtsi"
++
++/*
++ * Audio DSP (ADSP): the base for sound and the sensors. Its firmware comes
++ * from the phone's own modem partition (msm-firmware-loader), where realme
++ * ships three builds of it (adsp_v1/v2/v3) and no plain adsp.mdt; v3 first,
++ * the others can be tried at run time through remoteproc's sysfs.
++ */
++&adsp_pas {
++	firmware-name = "adsp_v3.mdt";
++	status = "okay";
++};
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921-dtbo-sink.dtsi
 @@ -0,0 +1,1252 @@

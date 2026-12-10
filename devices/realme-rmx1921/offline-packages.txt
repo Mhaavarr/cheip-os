@@ -2,3 +2,5 @@
 modemmanager
 alsa-utils
 alsa-ucm-conf
+libqmi-utils
+qmi-utils

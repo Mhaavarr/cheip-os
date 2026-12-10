@@ -23,7 +23,11 @@ jobs:
           mkdir -p out
           docker run --rm -v "$PWD/out:/out" -e PKGS="$PKGS" alpine:edge sh -euc '
             R="-X https://dl-cdn.alpinelinux.org/alpine/edge/main -X https://dl-cdn.alpinelinux.org/alpine/edge/community"
-            apk --arch aarch64 --allow-untrusted --repositories-file /dev/null $R --update-cache fetch -R -o /out $PKGS
+            A="apk --arch aarch64 --allow-untrusted --repositories-file /dev/null $R"
+            $A --update-cache update >/dev/null
+            # one by one: a name that does not exist only skips itself
+            for p in $PKGS; do $A fetch -R -o /out "$p" || echo "no package $p"; done
+            $A search -v "qmi*" "*qmi*" > /out/SEARCH.txt 2>&1 || true
             chmod a+r /out/*'
           cd out && ls -la && sha256sum *.apk > SHA256SUMS && echo "$PKGS" > PACKAGES.txt
       - name: Publish to the apks-rmx1921 branch

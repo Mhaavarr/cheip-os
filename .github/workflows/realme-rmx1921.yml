@@ -129,6 +129,7 @@ jobs:
           # the interface package too (20 MB): it goes onto the phone over the
           # cable without the Actions artifact download
           cp out/cheip-shell-rmx1921-*.apk /tmp/logs/ 2>/dev/null || true
+          cp out/*.ko* /tmp/logs/ 2>/dev/null || true
           WORK="$(pmbootstrap config work 2>/dev/null || true)"
           [ -n "$WORK" ] && sudo tail -n 2000 "$WORK/log.txt" > /tmp/logs/pmbootstrap-log.txt 2>/dev/null || true
           echo "${{ github.sha }} ${{ job.status }} run ${{ github.run_id }}" > /tmp/logs/RESULT.txt

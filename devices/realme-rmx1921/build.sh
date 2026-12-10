@@ -86,6 +86,8 @@ CONFIG_PHY_QCOM_QMP=y
 CONFIG_PHY_QCOM_QMP_UFS=y
 # realme XT (RMX1921): display panel, kernel/panel/panel-samsung-ams641rw01.c
 CONFIG_DRM_PANEL_SAMSUNG_AMS641RW01=m
+# realme XT: speaker amplifier NXP TFA9890 (i2c4 0x35, tertiary MI2S)
+CONFIG_SND_SOC_TFA989X=m
 # realme XT: readable console on a 1080x2340 panel (fbcon=font:TER16x32)
 CONFIG_FONTS=y
 CONFIG_FONT_TER16x32=y
@@ -131,6 +133,9 @@ for need in "ufs/core" "ufs-qcom" "phy-qcom-qmp-ufs" "rmi4/rmi_core" "rmi4/rmi_i
 done
 find /tmp/kcheck -name "panel-samsung-ams641rw01.ko*" | grep -q . || { echo "::error::panel-samsung-ams641rw01 module missing"; exit 2; }
 note "kernel package has UFS, RMI4 touch, msm DRM built in and the AMS641RW01 panel module"
+# the speaker amplifier's module on its own too: it loads into the kernel the
+# phone already runs (same version, no modversions), without a reinstall
+find /tmp/kcheck -name "snd-soc-tfa989x.ko*" -exec cp {} "$CHEIP_OUT/" \; 2>/dev/null || true
 # Device tree sources of exactly this kernel, from the source archive
 # pmbootstrap downloaded, so a DTB-only change can be swapped into
 # boot.img in minutes without a build

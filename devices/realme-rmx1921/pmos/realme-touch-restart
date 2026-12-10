@@ -6,11 +6,17 @@
 # and sends no more touch interrupts until it is started again.
 # Run by udev (90-realme-rmx1921-touch.rules) when the display device appears.
 drv=/sys/bus/i2c/drivers/rmi4_i2c
-dev=0-0020
 
 # give the display driver time to switch the panel on
 sleep 2
-[ -e "$drv/$dev" ] || exit 0
+# the controller sits at 0x20 on the touch I2C bus; the bus number is not
+# fixed (it was 0, and became 1 when the speaker amplifier's bus, i2c4, was
+# switched on: the restart then found nothing and touch stayed dead, 10/12)
+dev=
+for d in "$drv"/*-0020; do
+	[ -e "$d" ] && dev=${d##*/} && break
+done
+[ -n "$dev" ] || exit 0
 echo "$dev" > "$drv/unbind"
 echo "$dev" > "$drv/bind"
 logger -t realme-touch "touchscreen restarted after the display came up" 2>/dev/null

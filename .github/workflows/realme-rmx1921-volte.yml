@@ -63,6 +63,7 @@ jobs:
           # own clang builds against the NDK's Android sysroot
           sudo apt-get install -y -q clang lld >/dev/null
           SYSROOT=$(ls -d ndk/*/toolchains/llvm/prebuilt/linux-*/sysroot | head -1)
+          sudo chown -R "$(id -u)" out
           mkdir -p out/install/usr/lib/cheip-android
           clang --target=aarch64-linux-android29 --sysroot="$SYSROOT" -fuse-ld=lld -shared -fPIC -O2 -Wall \
             -o out/install/usr/lib/cheip-android/libcheipprop.so devices/realme-rmx1921/volte/rmt/cheipprop.c 2>&1 | tee out/cheipprop-build.log

@@ -140,7 +140,11 @@ if [ -n "$KTAR" ]; then
 	tar -C /tmp/kdts --strip-components=1 -xzf "$KTAR" \
 		--wildcards '*/arch/arm64/boot/dts/qcom' '*/include/dt-bindings' \
 		'*/scripts/dtc/include-prefixes' '*/include/uapi/linux/input-event-codes.h' \
-		'*/drivers/input/misc/qcom-spmi-haptics.c' 2>/dev/null || true
+		'*/drivers/input/misc/qcom-spmi-haptics.c' \
+		'*/sound/soc/qcom' '*/sound/soc/codecs/tfa989x.c' \
+		'*/sound/soc/codecs/msm8916-wcd-*.c' 2>/dev/null || true
+	# and the kernel config, to see which sound drivers are built
+	cp "$KCONF" /tmp/kdts/kernel-config 2>/dev/null || true
 	tar -C /tmp/kdts -cJf "$CHEIP_OUT/dts-tree.tar.xz" . && note "dts-tree.tar.xz saved ($(du -h "$CHEIP_OUT/dts-tree.tar.xz" | cut -f1))"
 else
 	echo "::warning::kernel source archive not found in cache_distfiles, no dts-tree.tar.xz"

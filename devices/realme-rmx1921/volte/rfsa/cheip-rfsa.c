@@ -11,6 +11,7 @@
  * (u64) when the client is known.
  */
 #include <errno.h>
+#include <poll.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -83,9 +84,15 @@ int main(void)
 		uint64_t addr = 0;
 		int n, found, o;
 
+		/* libqrtr opens the socket non-blocking: wait for a packet. */
+		struct pollfd pfd = { .fd = sock, .events = POLLIN };
+		if (poll(&pfd, 1, -1) < 0 && errno != EINTR) {
+			perror("rfsa: poll");
+			return 1;
+		}
 		n = qrtr_recvfrom(sock, buf, sizeof(buf), &node, &port);
 		if (n < 0) {
-			if (errno == EINTR)
+			if (errno == EINTR || errno == EAGAIN)
 				continue;
 			perror("rfsa: recv");
 			return 1;

@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,874 @@
+@@ -0,0 +1,983 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -34,6 +34,8 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +#include <dt-bindings/gpio/gpio.h>
 +#include <dt-bindings/interrupt-controller/irq.h>
 +#include <dt-bindings/leds/common.h>
++#include <dt-bindings/sound/qcom,q6afe.h>
++#include <dt-bindings/sound/qcom,q6asm.h>
 +#include "sdm670.dtsi"
 +#include "pm660.dtsi"
 +#include "pm660l.dtsi"
@@ -886,6 +888,113 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +&i2c4 {
 +	clock-frequency = <400000>;
 +	status = "okay";
++
++	/* NXP TFA9890 (revision 0x80), run in DSP bypass by tfa989x */
++	speaker_amp: audio-codec@35 {
++		compatible = "nxp,tfa9890";
++		reg = <0x35>;
++		vddd-supply = <&vreg_l13a_1p8>;
++		sound-name-prefix = "Speaker";
++		#sound-dai-cells = <0>;
++	};
++};
++
++/*
++ * Sound: the loudspeaker. Stock routes it through tertiary MI2S
++ * (TERT_MI2S_RX, gpio75 clock, 76 word select, 77 data out, 78 the
++ * amplifier's feedback) to the TFA9890. The earpiece, microphones and
++ * headset (internal codec, like the Pixel 3a's) come in a later step.
++ */
++&q6afedai {
++	dai@20 {
++		reg = <TERTIARY_MI2S_RX>;
++		qcom,sd-lines = <0>;
++	};
++};
++
++&q6asmdai {
++	dai@0 {
++		reg = <MSM_FRONTEND_DAI_MULTIMEDIA1>;
++	};
++
++	dai@1 {
++		reg = <MSM_FRONTEND_DAI_MULTIMEDIA2>;
++	};
++
++	dai@2 {
++		reg = <MSM_FRONTEND_DAI_MULTIMEDIA3>;
++	};
++
++	dai@3 {
++		reg = <MSM_FRONTEND_DAI_MULTIMEDIA4>;
++	};
++};
++
++&tlmm {
++	ter_mi2s_default: ter-mi2s-default-state {
++		pins = "gpio75", "gpio76", "gpio77", "gpio78";
++		function = "ter_mi2s";
++		drive-strength = <8>;
++		bias-disable;
++	};
++};
++
++/ {
++	sound {
++		compatible = "qcom,sdm660-sndcard";
++		model = "realme XT";
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&ter_mi2s_default>;
++
++		mm1-dai-link {
++			link-name = "MultiMedia1";
++
++			cpu {
++				sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA1>;
++			};
++		};
++
++		mm2-dai-link {
++			link-name = "MultiMedia2";
++
++			cpu {
++				sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA2>;
++			};
++		};
++
++		mm3-dai-link {
++			link-name = "MultiMedia3";
++
++			cpu {
++				sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA3>;
++			};
++		};
++
++		mm4-dai-link {
++			link-name = "MultiMedia4";
++
++			cpu {
++				sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA4>;
++			};
++		};
++
++		speaker-dai-link {
++			link-name = "Speaker Playback";
++
++			codec {
++				sound-dai = <&speaker_amp>;
++			};
++
++			cpu {
++				sound-dai = <&q6afedai TERTIARY_MI2S_RX>;
++			};
++
++			platform {
++				sound-dai = <&q6routing>;
++			};
++		};
++	};
 +};
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921-dtbo-sink.dtsi

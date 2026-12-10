@@ -1,0 +1,4 @@
+# packages fetched for the phone when it has no internet
+modemmanager
+alsa-utils
+alsa-ucm-conf

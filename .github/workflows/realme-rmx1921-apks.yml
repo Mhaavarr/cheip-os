@@ -1,37 +1,35 @@
 # realme XT: Alpine edge aarch64 packages for a phone that has no internet.
-# Fetches the packages named (with every dependency) and puts them on the
-# apks-rmx1921 branch, so they can be copied to the phone over the cable
-# and installed offline. Runs only by hand; never touches a phone.
+# Fetches the packages listed in devices/realme-rmx1921/offline-packages.txt
+# (with every dependency) and puts them on the apks-rmx1921 branch, so they
+# can be copied to the phone over the cable and installed offline. A push
+# that changes the list runs this. Never touches a phone.
 name: realme XT offline packages
 on:
+  push:
+    branches: [realme-rmx1921]
+    paths: ["devices/realme-rmx1921/offline-packages.txt", ".github/workflows/realme-rmx1921-apks.yml"]
   workflow_dispatch:
-    inputs:
-      packages:
-        description: "Package names, space separated"
-        required: true
-        default: "modemmanager alsa-utils alsa-ucm-conf"
 permissions:
   contents: write
 jobs:
   fetch:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    container: alpine:edge
     steps:
+      - uses: actions/checkout@v4
       - name: Fetch
-        env:
-          PKGS: ${{ inputs.packages }}
         run: |
-          apk add --no-cache git
-          mkdir -p /out
-          R="-X https://dl-cdn.alpinelinux.org/alpine/edge/main -X https://dl-cdn.alpinelinux.org/alpine/edge/community"
-          apk --arch aarch64 --allow-untrusted --repositories-file /dev/null $R --update-cache fetch -R -o /out $PKGS
-          cd /out && ls -la && sha256sum *.apk > SHA256SUMS
-          echo "$PKGS" > PACKAGES.txt
+          PKGS=$(grep -v '^#' devices/realme-rmx1921/offline-packages.txt | tr '\n' ' ')
+          mkdir -p out
+          docker run --rm -v "$PWD/out:/out" -e PKGS="$PKGS" alpine:edge sh -euc '
+            R="-X https://dl-cdn.alpinelinux.org/alpine/edge/main -X https://dl-cdn.alpinelinux.org/alpine/edge/community"
+            apk --arch aarch64 --allow-untrusted --repositories-file /dev/null $R --update-cache fetch -R -o /out $PKGS
+            chmod a+r /out/*'
+          cd out && ls -la && sha256sum *.apk > SHA256SUMS && echo "$PKGS" > PACKAGES.txt
       - name: Publish to the apks-rmx1921 branch
         run: |
-          cd /out
+          cd out
           git init -q -b apks-rmx1921
           git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "aarch64 packages: ${{ inputs.packages }}"
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "aarch64 packages for ${{ github.sha }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apks-rmx1921

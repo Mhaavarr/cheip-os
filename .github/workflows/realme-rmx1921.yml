@@ -5,7 +5,7 @@ name: realme XT build
 on:
   push:
     branches: [realme-rmx1921]
-    paths: ["devices/realme-rmx1921/**", ".github/workflows/realme-rmx1921.yml"]
+    paths: ["devices/realme-rmx1921/**", "!devices/realme-rmx1921/offline-packages.txt", ".github/workflows/realme-rmx1921.yml"]
   workflow_dispatch:
 concurrency:
   group: realme-rmx1921

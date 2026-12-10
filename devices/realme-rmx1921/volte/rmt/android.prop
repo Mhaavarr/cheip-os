@@ -1,0 +1,8 @@
+# realme XT stock values (RMX1921_11_C.14) that realme's rmt_storage reads
+ro.baseband=msm
+ro.board.platform=sdm710
+ro.boot.baseband=msm
+ro.build.version.ota=RMX1921EX_11.C.14_1140_202107241751
+sys.build.display.full_id=RMX1921_11_C.14_210724_00000000
+ro.oppo.regionmark=IN
+ro.sys.reserve.integrate=true

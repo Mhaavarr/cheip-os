@@ -35,7 +35,13 @@ for p in modemst1 modemst2 fsg fsc oppodycnvbk oppostanvbk opporeserve1; do
 	[ -f "$L/nv/$p.img" ] || dd if="$by/$p" of="$L/nv/$p.img" bs=1M 2>/dev/null
 	dev=$(losetup -j "$L/nv/$p.img" | cut -d: -f1 | head -1)
 	[ -n "$dev" ] || dev=$(losetup -f --show "$L/nv/$p.img")
+	# realme's program drops to user 'nobody' before it opens them
+	chmod 666 "$dev"
 	ln -sf "$dev" /dev/block/bootdevice/by-name/$p
 done
 modprobe oppo-project 2>/dev/null || true
+modprobe rmtfs-uio 2>/dev/null || true
+for u in /sys/class/uio/uio*; do
+	[ "$(cat "$u/name" 2>/dev/null)" = rmtfs ] && chmod 666 "/dev/${u##*/}"
+done
 exit 0

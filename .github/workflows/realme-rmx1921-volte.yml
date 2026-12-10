@@ -55,6 +55,19 @@ jobs:
             mkdir -p /out/install/usr/bin && cp rmtfs /out/install/usr/bin/rmtfs-realme 2>/dev/null || true
             chmod -R a+rX /out'
           rm -rf out/src/rmtfs/.git
+      - name: Property shim for realme's rmt_storage (Android NDK)
+        run: |
+          curl -sSLo ndk.zip https://dl.google.com/android/repository/android-ndk-r27c-linux.zip
+          unzip -q ndk.zip -d ndk
+          # the NDK's compilers are x86_64 only; this runner is arm64, so its
+          # own clang builds against the NDK's Android sysroot
+          sudo apt-get install -y -q clang lld >/dev/null
+          SYSROOT=$(ls -d ndk/*/toolchains/llvm/prebuilt/linux-*/sysroot | head -1)
+          mkdir -p out/install/usr/lib/cheip-android
+          clang --target=aarch64-linux-android29 --sysroot="$SYSROOT" -fuse-ld=lld -shared -fPIC -O2 -Wall \
+            -o out/install/usr/lib/cheip-android/libcheipprop.so devices/realme-rmx1921/volte/rmt/cheipprop.c 2>&1 | tee out/cheipprop-build.log
+          file out/install/usr/lib/cheip-android/libcheipprop.so | tee -a out/cheipprop-build.log
+          ls -la out/install/usr/lib/cheip-android/
       - name: Publish
         run: |
           cd out

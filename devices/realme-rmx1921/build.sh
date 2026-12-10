@@ -99,6 +99,9 @@ CONFIG_DRM_PANEL_SAMSUNG_AMS641RW01=m
 CONFIG_SND_SOC_TFA989X=m
 # /proc/oppoVersion from SMEM, for the stock modem NV helper
 CONFIG_REALME_OPPO_PROJECT=m
+# the rmtfs memory as UIO for the stock rmt_storage
+CONFIG_UIO=m
+CONFIG_REALME_RMTFS_UIO=m
 # realme XT: readable console on a 1080x2340 panel (fbcon=font:TER16x32)
 CONFIG_FONTS=y
 CONFIG_FONT_TER16x32=y
@@ -147,7 +150,7 @@ note "kernel package has UFS, RMI4 touch, msm DRM built in and the AMS641RW01 pa
 # the speaker amplifier's module on its own too: it loads into the kernel the
 # phone already runs (same version, no modversions), without a reinstall
 find /tmp/kcheck -name "snd-soc-tfa989x.ko*" -exec cp {} "$CHEIP_OUT/" \; 2>/dev/null || true
-find /tmp/kcheck -name "oppo-project.ko*" -exec cp {} "$CHEIP_OUT/" \; 2>/dev/null || true
+find /tmp/kcheck \( -name "oppo-project.ko*" -o -name "rmtfs-uio.ko*" -o -name "uio.ko*" \) -exec cp {} "$CHEIP_OUT/" \; 2>/dev/null || true
 # Device tree sources of exactly this kernel, from the source archive
 # pmbootstrap downloaded, so a DTB-only change can be swapped into
 # boot.img in minutes without a build

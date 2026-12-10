@@ -1,0 +1,41 @@
+#!/bin/sh
+# realme XT: a read-only Android environment for realme's own modem storage
+# program (vendor/bin/rmt_storage). It is the only program that knows how to
+# build the modem's board NV ('/oppo/oem_partion') from the realme backup
+# partitions; without it the modem has no IMEI and the network refuses it.
+#
+# Everything from the phone's stock Android is mounted read-only. The modem's
+# storage partitions are served from COPIES in /var/lib/cheip-android/nv
+# (loop devices), so nothing realme's program or the modem writes can reach
+# the real partitions (IMEI and calibration backups).
+set -e
+A=/run/andr
+L=/var/lib/cheip-android
+by=/dev/disk/by-partlabel
+
+mkdir -p /mnt/asys "$A" "$L/nv"
+mountpoint -q /mnt/asys || mount -o ro,noload "$by/system" /mnt/asys
+[ -f "$L/runtime.img" ] || {
+	unzip -o -q /mnt/asys/system/apex/com.android.runtime.release.apex apex_payload.img -d /tmp/cheip-rt
+	mv /tmp/cheip-rt/apex_payload.img "$L/runtime.img"
+}
+for d in system vendor apex/com.android.runtime dev proc sys data; do mkdir -p "$A/$d"; done
+mountpoint -q "$A/system" || mount --bind -o ro /mnt/asys/system "$A/system"
+mountpoint -q "$A/vendor" || mount -o ro,noload "$by/vendor" "$A/vendor"
+mountpoint -q "$A/apex/com.android.runtime" || mount -o ro,loop,noload "$L/runtime.img" "$A/apex/com.android.runtime"
+mountpoint -q "$A/dev" || mount --bind /dev "$A/dev"
+mountpoint -q "$A/proc" || mount -t proc proc "$A/proc"
+mountpoint -q "$A/sys" || mount --bind /sys "$A/sys"
+mountpoint -q "$A/data" || mount -t tmpfs -o size=8m tmpfs "$A/data"
+
+# the partitions realme's program opens, as loop devices on copies
+mkdir -p /dev/block/bootdevice/by-name
+for p in modemst1 modemst2 fsg fsc oppodycnvbk oppostanvbk opporeserve1; do
+	[ -e "$by/$p" ] || continue
+	[ -f "$L/nv/$p.img" ] || dd if="$by/$p" of="$L/nv/$p.img" bs=1M 2>/dev/null
+	dev=$(losetup -j "$L/nv/$p.img" | cut -d: -f1 | head -1)
+	[ -n "$dev" ] || dev=$(losetup -f --show "$L/nv/$p.img")
+	ln -sf "$dev" /dev/block/bootdevice/by-name/$p
+done
+modprobe oppo-project 2>/dev/null || true
+exit 0

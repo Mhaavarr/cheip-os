@@ -303,7 +303,7 @@ index 0000000..7ddcc37
 +	return 0;
 +}
 diff --git a/rmtfs.c b/rmtfs.c
-index ec33a19..2e824d5 100644
+index ec33a19..43a1a20 100644
 --- a/rmtfs.c
 +++ b/rmtfs.c
 @@ -26,6 +26,8 @@
@@ -335,7 +335,34 @@ index ec33a19..2e824d5 100644
  	for (i = 0; i < num_entries; i++) {
  		phys_base = entries[i].phys_offset;
  		sector_base = entries[i].sector_addr * SECTOR_SIZE;
-@@ -505,8 +520,17 @@ int main(int argc, char **argv)
+@@ -270,6 +285,26 @@ static void rmtfs_alloc_buf(int sock, struct qrtr_packet *pkt)
+ 	caller_id = req.caller_id;
+ 	alloc_size = req.buff_size;
+ 
++	/*
++	 * realme: the NV backup client gets the oembackup memory, like the
++	 * stock rmt_storage does. Handing it the main rmtfs buffer (which
++	 * holds the EFS copy) makes the modem crash.
++	 */
++	if (oem_mem) {
++		struct rmtfd *rmtfd = storage_get(pkt->node, caller_id);
++
++		if (rmtfd && storage_is_realme_nv(rmtfd)) {
++			address = rmtfs_mem_alloc(oem_mem, alloc_size);
++			if (address < 0) {
++				qmi_result_error(&resp.result, QMI_RMTFS_ERR_INTERNAL);
++				goto respond;
++			}
++			resp.buff_address = address;
++			resp.buff_address_valid = true;
++			goto respond;
++		}
++	}
++
+ 	address = rmtfs_mem_alloc(rmem, alloc_size);
+ 	if (address < 0) {
+ 		qmi_result_error(&resp.result, QMI_RMTFS_ERR_INTERNAL);
+@@ -505,8 +540,17 @@ int main(int argc, char **argv)
  	int option;
  	const char *storage_root = NULL;
  
@@ -354,7 +381,17 @@ index ec33a19..2e824d5 100644
  		/*
  		 * -o sets the directory where EFS images are stored,
  		 * or sets the directory from where raw EFS partitions
-@@ -572,6 +596,15 @@ int main(int argc, char **argv)
+@@ -561,6 +605,9 @@ int main(int argc, char **argv)
+ 		}
+ 	}
+ 
++	/* one log line at a time, so the journal shows the real order */
++	setvbuf(stdout, NULL, _IOLBF, 0);
++
+ 	sigemptyset(&action.sa_mask);
+ 	action.sa_handler = sig_int_handler;
+ 	action.sa_flags = 0;
+@@ -572,6 +619,15 @@ int main(int argc, char **argv)
  	if (!rmem)
  		return 1;
  

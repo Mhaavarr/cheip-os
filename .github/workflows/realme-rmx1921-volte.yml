@@ -61,6 +61,7 @@ jobs:
             apk add --no-cache build-base qrtr-dev >/dev/null
             mkdir -p /w/out/install/usr/libexec/cheip
             cc -O2 -Wall -o /w/out/install/usr/libexec/cheip/cheip-rfsa /w/devices/realme-rmx1921/volte/rfsa/cheip-rfsa.c -lqrtr 2>&1 | tee /w/out/rfsa-build.log
+            cc -O2 -Wall -o /w/out/install/usr/libexec/cheip/qmi-dms-ids /w/devices/realme-rmx1921/volte/tools/qmi-dms-ids.c -lqrtr 2>&1 | tee -a /w/out/rfsa-build.log
             chmod -R a+rX /w/out'
       - name: Property shim for realme's rmt_storage (Android NDK)
         run: |

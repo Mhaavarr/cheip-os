@@ -4,9 +4,29 @@
 # unknown"), so ModemManager reports the SIM as missing although the card in
 # slot 1 is read fine. This activates the USIM application of the first
 # slot that has one, as Android's RIL does at boot.
+#
+# The data port (rmnet_ipa0) appears ~2 s before the modem answers QMI and
+# reads the card, so asking at once fails and nothing happens (seen
+# 2026-12-11). Wait until the card status lists an application, at most 45 s.
 Q="qmicli -d qrtr://0"
-st=$($Q --uim-get-card-status 2>/dev/null) || exit 0
-echo "$st" | grep -q "Primary GW:   session doesn't exist" || exit 0
+log() { logger -t cheip-sim "$*" 2>/dev/null; echo "cheip-sim: $*" >&2; }
+
+i=0
+while :; do
+	st=$($Q --uim-get-card-status 2>/dev/null) && echo "$st" | grep -q "Application ID" && break
+	i=$((i + 1))
+	if [ $i -ge 90 ]; then
+		log "no SIM application after 45 s, giving up"
+		exit 0
+	fi
+	sleep 0.5
+done
+
+if ! echo "$st" | grep -q "Primary GW:   session doesn't exist"; then
+	log "SIM session already open"
+	exit 0
+fi
+
 for slot in 1 2; do
 	aid=$(echo "$st" | awk -v s="Slot \\\\[$slot\\\\]" '
 		$0 ~ s { on = 1; next }
@@ -14,8 +34,15 @@ for slot in 1 2; do
 		on && /usim/ { u = 1 }
 		on && u && /Application ID:/ { getline; gsub(/[ \t]/, ""); print; exit }')
 	[ -n "$aid" ] || continue
-	$Q --uim-change-provisioning-session="slot=$slot,activate=yes,session-type=primary-gw-provisioning,aid=$aid" >/dev/null 2>&1 &&
-		logger -t cheip-sim "SIM session opened on slot $slot" 2>/dev/null
+	for try in 1 2 3; do
+		if out=$($Q --uim-change-provisioning-session="slot=$slot,activate=yes,session-type=primary-gw-provisioning,aid=$aid" 2>&1); then
+			log "SIM session opened on slot $slot"
+			exit 0
+		fi
+		log "opening the SIM session on slot $slot failed (try $try): $out"
+		sleep 1
+	done
 	exit 0
 done
+log "no USIM application found"
 exit 0

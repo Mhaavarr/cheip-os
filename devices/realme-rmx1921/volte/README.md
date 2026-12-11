@@ -43,3 +43,29 @@ The workflow realme-rmx1921-volte.yml builds it for the phone.
 - realme rmt_storage in the chroot now opens /dev/uio0 and /dev/uio1 plus the loop copies,
   but still exits with status 1 repeatedly and the modem crashes (16 in 45 s). Reverted to rmtfs.
 - Still no IMEI from DMS. Jio registration stays "searching".
+
+## 2026-12-11: what '/oppo/oem_partion' really is (IMEI) + SIM session race
+
+- SIM: the card in slot 1 is read fine (USIM + ISIM), but cheip-sim-session ran at
+  16.1 s while the modem answers QMI at ~17.9 s, so the session was never opened and
+  ModemManager said "sim-missing". Opening it by hand: SIM seen (Jio, IMSI, number),
+  radio on, network found, then reject cause 15. The script now waits for the card
+  (up to 45 s), retries and logs (journalctl -t cheip-sim).
+- The IMEI stays empty because the modem's NV backup is not served. Decoded from the
+  realme rmt_storage (Infinity-X vendor, oppo_nv_client_thread): oppostanvbk and
+  oppodycnvbk are "CNV" containers (super block of 7 u32: 0, version 1, 0, 0,
+  sector size 512, sector count, entry count; then entries {start sector, board
+  index, size, 0}). The board comes from ro.rf_version (stock: W_G_L_19651), board
+  index 27 in the export table. For a read of '/oppo/oem_partion' the stock service
+  builds ONE image at the start of the oembackup memory (client 4) and ignores the
+  iovec addresses: 16 B header (0x5a, u32 dynamic size, u32 static size, u16 0x190),
+  the board's dynamic entry, its static entry, then a 0x190 B info block (length,
+  optional PCB data, build id + network serial, chip id, IMEISV software version).
+- Serving the raw partition (rmtfs, or the earlier oppostanvbk mapping) copies it into
+  the rmtfs memory (client 1) at the modem's iovec addresses: the modem crash-loops.
+  Without it a warm modem restart is clean (tested 2026-12-11).
+- rmtfs-realme-nv-image.patch: `rmtfs -R 27` builds that image read-only from both
+  partitions and writes it into /dev/qcom_rmtfs_mem4; modem writes are ignored.
+  Optional info values come from the environment (RMTFS_REALME_FULL_ID,
+  RMTFS_REALME_SERIAL, RMTFS_REALME_SVN), so no device data is in the sources.
+  Not done yet: PCB data (from opporeserve1) and the storage chip id.

@@ -1,0 +1,490 @@
+diff --git a/Makefile b/Makefile
+index 7877017..c80c971 100644
+--- a/Makefile
++++ b/Makefile
+@@ -9,7 +9,7 @@ rulesdir := $(prefix)/lib/udev/rules.d
+ 
+ RMTFS_EFS_PATH ?= /var/lib/rmtfs
+ 
+-SRCS := qmi_rmtfs.c rmtfs.c rproc.c sharedmem.c storage.c util.c
++SRCS := qmi_rmtfs.c realme_nv.c rmtfs.c rproc.c sharedmem.c storage.c util.c
+ OBJS := $(SRCS:.c=.o)
+ 
+ $(OUT): $(OBJS)
+diff --git a/realme_nv.c b/realme_nv.c
+new file mode 100644
+index 0000000..7ddcc37
+--- /dev/null
++++ b/realme_nv.c
+@@ -0,0 +1,285 @@
++/*
++ * realme / Oppo NV backup ("CNV") image for '/oppo/oem_partion'.
++ *
++ * realme phones (seen on the realme XT, RMX1921, sdm710) keep a backup of
++ * the modem's critical NV items, the IMEI among them, in two partitions:
++ * oppodycnvbk (dynamic) and oppostanvbk (static). Each holds one entry per
++ * board variant:
++ *
++ *   offset 0x00  super block, 7 x u32: 0, version (1), 0, 0, sector size
++ *                (512), sector count, entry count
++ *   offset 0x1c  entry count x { u32 start sector, u32 board index,
++ *                                u32 data size, u32 0 }
++ *
++ * The stock rmt_storage does not hand the raw partition to the modem. When
++ * the modem reads '/oppo/oem_partion' it picks the entry of this board from
++ * both partitions and builds one image at the start of the "oembackup"
++ * shared memory (rmtfs client 4), ignoring the iovec addresses:
++ *
++ *   +0x00  header: u8 0x5a, 3 x u8 0, u32 dynamic size, u32 static size,
++ *          u16 info size (0x190), u16 0
++ *   +0x10  the board's entry from oppodycnvbk
++ *   ...    the board's entry from oppostanvbk
++ *   ...    0x190 bytes of info:
++ *          +0x000 u32 length of everything before the info block
++ *          +0x004 u16 0x100 when 256 bytes of PCB data follow at +0x006
++ *          +0x106 u8 0x80 when the two strings below are present
++ *          +0x107 build id (sys.build.display.full_id), NUL-terminated
++ *          +0x147 network serial (ro.oppo.network.serialno), NUL-terminated
++ *          +0x188 u32 storage chip id
++ *          +0x18c u8 1 when +0x18d holds the IMEISV software version
++ *
++ * Only reads are served: the partitions are never written.
++ *
++ * Optional values come from the environment, so device data never has to
++ * be part of the sources:
++ *   RMTFS_REALME_FULL_ID  build id, e.g. RMX1921_11_C.14_210724_00000000
++ *   RMTFS_REALME_SERIAL   network serial
++ *   RMTFS_REALME_SVN      IMEISV software version number (0-98)
++ */
++#include <sys/types.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++
++#include "rmtfs.h"
++
++#define CNV_SECTOR_SIZE		512
++#define CNV_MAX_ENTRIES		256
++#define CNV_INFO_SIZE		0x190
++#define CNV_HEADER_SIZE		0x10
++#define CNV_MAX_IMAGE		(1024 * 1024)
++
++static int realme_board = -1;
++static uint8_t *realme_image;
++static size_t realme_image_len;
++
++void realme_nv_init(int board_index)
++{
++	realme_board = board_index;
++}
++
++bool realme_nv_enabled(void)
++{
++	return realme_board >= 0;
++}
++
++static void put_le32(uint8_t *p, uint32_t v)
++{
++	p[0] = v;
++	p[1] = v >> 8;
++	p[2] = v >> 16;
++	p[3] = v >> 24;
++}
++
++static void put_le16(uint8_t *p, uint16_t v)
++{
++	p[0] = v;
++	p[1] = v >> 8;
++}
++
++static uint32_t get_le32(const uint8_t *p)
++{
++	return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
++}
++
++/* Read this board's entry of one CNV partition into a new buffer. */
++static int cnv_read_entry(const char *dir, const char *label, uint8_t **data, uint32_t *size)
++{
++	uint8_t sb[0x1c];
++	uint8_t *table = NULL;
++	uint32_t entries;
++	uint32_t sector_size;
++	char path[256];
++	uint32_t i;
++	int ret = -ENOENT;
++	int fd;
++
++	snprintf(path, sizeof(path), "%s/%s", dir, label);
++	fd = open(path, O_RDONLY);
++	if (fd < 0) {
++		fprintf(stderr, "[realme-nv] failed to open %s: %s\n", path, strerror(errno));
++		return -errno;
++	}
++
++	if (pread(fd, sb, sizeof(sb), 0) != sizeof(sb)) {
++		fprintf(stderr, "[realme-nv] %s: short read of super block\n", label);
++		ret = -EIO;
++		goto out;
++	}
++
++	sector_size = get_le32(sb + 0x10);
++	entries = get_le32(sb + 0x18);
++	if (get_le32(sb + 0x04) != 1 || sector_size != CNV_SECTOR_SIZE ||
++	    entries == 0 || entries > CNV_MAX_ENTRIES) {
++		fprintf(stderr, "[realme-nv] %s: not a CNV partition (version %u, sector size %u, %u entries)\n",
++			label, get_le32(sb + 0x04), sector_size, entries);
++		ret = -EINVAL;
++		goto out;
++	}
++
++	table = malloc(entries * 16);
++	if (!table) {
++		ret = -ENOMEM;
++		goto out;
++	}
++
++	if (pread(fd, table, entries * 16, sizeof(sb)) != (ssize_t)(entries * 16)) {
++		fprintf(stderr, "[realme-nv] %s: short read of entry table\n", label);
++		ret = -EIO;
++		goto out;
++	}
++
++	for (i = 0; i < entries; i++) {
++		const uint8_t *e = table + i * 16;
++		uint32_t start = get_le32(e);
++		uint32_t board = get_le32(e + 4);
++		uint32_t len = get_le32(e + 8);
++
++		if (board != (uint32_t)realme_board)
++			continue;
++
++		if (len == 0 || len > CNV_MAX_IMAGE) {
++			fprintf(stderr, "[realme-nv] %s: entry %u has bad size %u\n", label, i, len);
++			ret = -EINVAL;
++			goto out;
++		}
++
++		*data = malloc(len);
++		if (!*data) {
++			ret = -ENOMEM;
++			goto out;
++		}
++
++		if (pread(fd, *data, len, (off_t)start * sector_size) != (ssize_t)len) {
++			fprintf(stderr, "[realme-nv] %s: short read of entry %u\n", label, i);
++			free(*data);
++			*data = NULL;
++			ret = -EIO;
++			goto out;
++		}
++
++		*size = len;
++		fprintf(stderr, "[realme-nv] %s: board %d = entry %u, sector %u, %u bytes\n",
++			label, realme_board, i, start, len);
++		ret = 0;
++		goto out;
++	}
++
++	fprintf(stderr, "[realme-nv] %s: no entry for board %d\n", label, realme_board);
++
++out:
++	free(table);
++	close(fd);
++	return ret;
++}
++
++static int realme_nv_build(const char *dir)
++{
++	uint8_t *dyn = NULL;
++	uint8_t *sta = NULL;
++	uint32_t dyn_len = 0;
++	uint32_t sta_len = 0;
++	const char *full_id;
++	const char *serial;
++	const char *svn;
++	uint8_t *info;
++	size_t len;
++	int ret;
++
++	ret = cnv_read_entry(dir, "oppodycnvbk", &dyn, &dyn_len);
++	if (ret < 0)
++		return ret;
++
++	ret = cnv_read_entry(dir, "oppostanvbk", &sta, &sta_len);
++	if (ret < 0) {
++		free(dyn);
++		return ret;
++	}
++
++	len = CNV_HEADER_SIZE + dyn_len + sta_len + CNV_INFO_SIZE;
++	if (len > CNV_MAX_IMAGE) {
++		fprintf(stderr, "[realme-nv] image too large (%zu bytes)\n", len);
++		free(dyn);
++		free(sta);
++		return -E2BIG;
++	}
++
++	realme_image = calloc(1, len);
++	if (!realme_image) {
++		free(dyn);
++		free(sta);
++		return -ENOMEM;
++	}
++
++	realme_image[0] = 0x5a;
++	put_le32(realme_image + 4, dyn_len);
++	put_le32(realme_image + 8, sta_len);
++	put_le16(realme_image + 12, CNV_INFO_SIZE);
++	memcpy(realme_image + CNV_HEADER_SIZE, dyn, dyn_len);
++	memcpy(realme_image + CNV_HEADER_SIZE + dyn_len, sta, sta_len);
++	free(dyn);
++	free(sta);
++
++	info = realme_image + CNV_HEADER_SIZE + dyn_len + sta_len;
++	put_le32(info, CNV_HEADER_SIZE + dyn_len + sta_len);
++
++	full_id = getenv("RMTFS_REALME_FULL_ID");
++	serial = getenv("RMTFS_REALME_SERIAL");
++	if (full_id && serial && strlen(full_id) >= 1 && strlen(full_id) <= 0x3f &&
++	    strlen(serial) >= 1 && strlen(serial) <= 0x3f) {
++		info[0x106] = 0x80;
++		memcpy(info + 0x107, full_id, strlen(full_id) + 1);
++		memcpy(info + 0x147, serial, strlen(serial) + 1);
++	}
++
++	svn = getenv("RMTFS_REALME_SVN");
++	if (svn && *svn) {
++		long v = strtol(svn, NULL, 10);
++
++		if (v >= 0 && v < 0x63) {
++			info[0x18c] = 1;
++			info[0x18d] = v;
++		}
++	}
++
++	realme_image_len = len;
++	fprintf(stderr, "[realme-nv] image ready: %zu bytes (dynamic %u, static %u, info %s%s)\n",
++		len, dyn_len, sta_len, info[0x106] ? "ids " : "", info[0x18c] ? "svn" : "");
++	return 0;
++}
++
++/*
++ * Answer a modem read of '/oppo/oem_partion': copy the image to the start
++ * of the oembackup memory. Writes are ignored (the partitions stay as they
++ * are). Returns 0 on success.
++ */
++int realme_nv_iovec(struct rmtfs_mem *oem_mem, bool is_write, const char *storage_dir)
++{
++	ssize_t n;
++	int ret;
++
++	if (is_write) {
++		fprintf(stderr, "[realme-nv] modem write to the NV backup ignored (read-only)\n");
++		return 0;
++	}
++
++	if (!realme_image) {
++		ret = realme_nv_build(storage_dir);
++		if (ret < 0)
++			return ret;
++	}
++
++	n = rmtfs_mem_write(oem_mem, rmtfs_mem_base_address(oem_mem), realme_image, realme_image_len);
++	if (n != (ssize_t)realme_image_len) {
++		fprintf(stderr, "[realme-nv] failed to write the image to the oembackup memory\n");
++		return -EIO;
++	}
++
++	fprintf(stderr, "[realme-nv] served %zu bytes to the modem\n", realme_image_len);
++	return 0;
++}
+diff --git a/rmtfs.c b/rmtfs.c
+index ec33a19..2e824d5 100644
+--- a/rmtfs.c
++++ b/rmtfs.c
+@@ -26,6 +26,8 @@
+ #define RMTFS_QMI_INSTANCE	0
+ 
+ static struct rmtfs_mem *rmem;
++/* realme: "oembackup" memory (client 4) for the NV backup image, with -R */
++static struct rmtfs_mem *oem_mem;
+ static sig_atomic_t sig_int_count;
+ static char slot_suffix[SLOT_SUFFIX_LEN];
+ 
+@@ -188,6 +190,19 @@ static void rmtfs_iovec(int sock, struct qrtr_packet *pkt)
+ 		goto respond;
+ 	}
+ 
++	if (oem_mem && storage_is_realme_nv(rmtfd)) {
++		for (i = 0; i < num_entries; i++)
++			fprintf(stderr, "[realme-nv] modem %s request: sector %u, %u sectors, phys 0x%x\n",
++				is_write ? "write" : "read", entries[i].sector_addr,
++				entries[i].num_sector, entries[i].phys_offset);
++
++		if (realme_nv_iovec(oem_mem, is_write, storage_get_dir()) < 0)
++			qmi_result_error(&resp.result, QMI_RMTFS_ERR_INTERNAL);
++		/* nothing was written to storage, so there is nothing to sync */
++		is_write = 0;
++		goto respond;
++	}
++
+ 	for (i = 0; i < num_entries; i++) {
+ 		phys_base = entries[i].phys_offset;
+ 		sector_base = entries[i].sector_addr * SECTOR_SIZE;
+@@ -505,8 +520,17 @@ int main(int argc, char **argv)
+ 	int option;
+ 	const char *storage_root = NULL;
+ 
+-	while ((option = getopt(argc, argv, "o:S:Prsv")) != -1) {
++	while ((option = getopt(argc, argv, "o:R:S:Prsv")) != -1) {
+ 		switch (option) {
++		/*
++		 * -R <board index> serves realme's NV backup ('/oppo/oem_partion')
++		 * built from oppodycnvbk and oppostanvbk for this board, through
++		 * the oembackup memory (client 4). realme XT (W_G_L_19651): 27.
++		 */
++		case 'R':
++			realme_nv_init(atoi(optarg));
++			break;
++
+ 		/*
+ 		 * -o sets the directory where EFS images are stored,
+ 		 * or sets the directory from where raw EFS partitions
+@@ -572,6 +596,15 @@ int main(int argc, char **argv)
+ 	if (!rmem)
+ 		return 1;
+ 
++	if (realme_nv_enabled()) {
++		oem_mem = rmtfs_mem_open_client(4);
++		if (!oem_mem) {
++			fprintf(stderr, "[realme-nv] no oembackup memory (client 4)\n");
++			rmtfs_mem_close(rmem);
++			return 1;
++		}
++	}
++
+ 	ret = storage_init(storage_root, read_only, use_partitions);
+ 	if (ret) {
+ 		fprintf(stderr, "failed to initialize storage system\n");
+diff --git a/rmtfs.h b/rmtfs.h
+index 649b240..dc8289d 100644
+--- a/rmtfs.h
++++ b/rmtfs.h
+@@ -17,6 +17,8 @@ struct qmi_packet {
+ struct rmtfs_mem;
+ 
+ struct rmtfs_mem *rmtfs_mem_open(void);
++struct rmtfs_mem *rmtfs_mem_open_client(int client_id);
++uint64_t rmtfs_mem_base_address(struct rmtfs_mem *rmem);
+ void rmtfs_mem_close(struct rmtfs_mem *rmem);
+ int64_t rmtfs_mem_alloc(struct rmtfs_mem *rmem, size_t size);
+ void rmtfs_mem_free(struct rmtfs_mem *rmem);
+@@ -36,6 +38,13 @@ void storage_exit(void);
+ ssize_t storage_pread(const struct rmtfd *rmtfd, void *buf, size_t nbyte, off_t offset);
+ ssize_t storage_pwrite(struct rmtfd *rmtfd, const void *buf, size_t nbyte, off_t offset);
+ int storage_sync(struct rmtfd *rmtfd);
++bool storage_is_realme_nv(const struct rmtfd *rmtfd);
++const char *storage_get_dir(void);
++
++/* realme / Oppo NV backup image for '/oppo/oem_partion' (realme_nv.c) */
++void realme_nv_init(int board_index);
++bool realme_nv_enabled(void);
++int realme_nv_iovec(struct rmtfs_mem *oem_mem, bool is_write, const char *storage_dir);
+ 
+ int rproc_init(void);
+ int rproc_start(void);
+diff --git a/sharedmem.c b/sharedmem.c
+index c37a58d..559d0e1 100644
+--- a/sharedmem.c
++++ b/sharedmem.c
+@@ -266,6 +266,16 @@ static int rmtfs_mem_open_uio(struct rmtfs_mem *rmem, int client_id)
+ #endif
+ 
+ struct rmtfs_mem *rmtfs_mem_open(void)
++{
++	return rmtfs_mem_open_client(1);
++}
++
++uint64_t rmtfs_mem_base_address(struct rmtfs_mem *rmem)
++{
++	return rmem->address;
++}
++
++struct rmtfs_mem *rmtfs_mem_open_client(int client_id)
+ {
+ 	struct rmtfs_mem *rmem;
+ 	void *base;
+@@ -278,14 +288,17 @@ struct rmtfs_mem *rmtfs_mem_open(void)
+ 
+ 	memset(rmem, 0, sizeof(*rmem));
+ 
+-	ret = rmtfs_mem_open_rfsa(rmem, 1);
++	ret = rmtfs_mem_open_rfsa(rmem, client_id);
+ 	if (ret < 0 && ret != -ENOENT) {
+ 		goto err;
+ 	} else if (ret < 0) {
+ 		fprintf(stderr, "falling back to uio access\n");
+-		ret = rmtfs_mem_open_uio(rmem, 1);
++		ret = rmtfs_mem_open_uio(rmem, client_id);
+ 		if (ret < 0 && ret != -ENOENT) {
+ 			goto err;
++		} else if (ret < 0 && client_id != 1) {
++			/* the /dev/mem fallback only knows the main rmtfs region */
++			goto err;
+ 		} else if (ret < 0) {
+ 			fprintf(stderr, "falling back to /dev/mem access\n");
+ 
+diff --git a/storage.c b/storage.c
+index ee9d526..1385e7c 100644
+--- a/storage.c
++++ b/storage.c
+@@ -52,6 +52,16 @@ static const struct partition partition_table[] = {
+ 	{}
+ };
+ 
++/*
++ * realme: '/oppo/oem_partion' is not a plain partition, rmtfs builds an
++ * image from oppodycnvbk and oppostanvbk (realme_nv.c). Opening
++ * oppostanvbk only gives the modem a valid handle; its reads are answered
++ * by realme_nv_iovec().
++ */
++static const struct partition realme_nv_partition = {
++	"/oppo/oem_partion", "oppostanvbk", "oppostanvbk"
++};
++
+ static struct rmtfd rmtfds[MAX_CALLERS];
+ 
+ static int storage_populate_shadow_buf(struct rmtfd *rmtfd, const char *file);
+@@ -119,6 +129,11 @@ struct rmtfd *storage_open(unsigned node, const char *path, const char *slot_suf
+ 	int ret;
+ 	int i;
+ 
++	if (realme_nv_enabled() && strcmp(path, realme_nv_partition.path) == 0) {
++		part = &realme_nv_partition;
++		goto found;
++	}
++
+ 	for (part = partition_table; part->path; part++) {
+ 		if (strcmp(part->path, path) == 0)
+ 			goto found;
+@@ -173,6 +188,16 @@ found:
+ 	return rmtfd;
+ }
+ 
++bool storage_is_realme_nv(const struct rmtfd *rmtfd)
++{
++	return rmtfd->partition == &realme_nv_partition;
++}
++
++const char *storage_get_dir(void)
++{
++	return storage_dir;
++}
++
+ void storage_close(struct rmtfd *rmtfd)
+ {
+ 	if (rmtfd->fd >= 0) {

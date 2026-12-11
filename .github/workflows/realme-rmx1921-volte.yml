@@ -6,7 +6,7 @@
 name: realme XT VoLTE build
 on:
   push:
-    branches: [realme-rmx1921]
+    branches: [realme-rmx1921, claude/realme-imei-sim]
     paths: ["devices/realme-rmx1921/volte/**", ".github/workflows/realme-rmx1921-volte.yml"]
   workflow_dispatch:
 permissions:
@@ -48,7 +48,7 @@ jobs:
       - name: rmtfs with the realme NV partitions
         run: |
           git clone --depth 1 https://github.com/linux-msm/rmtfs out/src/rmtfs
-          (cd out/src/rmtfs && git log -1 --format=%H > ../../rmtfs-commit.txt && patch -p1 < "$GITHUB_WORKSPACE/devices/realme-rmx1921/volte/rmtfs-realme-nv.patch")
+          (cd out/src/rmtfs && git log -1 --format=%H > ../../rmtfs-commit.txt && patch -p1 < "$GITHUB_WORKSPACE/devices/realme-rmx1921/volte/rmtfs-realme-nv.patch" && patch -p1 < "$GITHUB_WORKSPACE/devices/realme-rmx1921/volte/rmtfs-realme-nv-image.patch") 2>&1 | tee out/rmtfs-patch.log
           docker run --rm -v "$PWD/out:/out" alpine:edge sh -euc '
             apk add --no-cache build-base qrtr-dev eudev-dev qmic linux-headers >/dev/null 2>&1 || apk add --no-cache build-base qrtr-dev eudev-dev linux-headers
             cd /out/src/rmtfs && make > /out/rmtfs-build.log 2>&1 || echo "BUILD FAILED" >> /out/rmtfs-build.log
@@ -80,7 +80,10 @@ jobs:
         run: |
           cd out
           rm -rf src/81voltd/.git
-          git init -q -b volte-rmx1921
+          # test branches publish next to the main output, never over it
+          OUT=volte-rmx1921
+          [ "${{ github.ref_name }}" = realme-rmx1921 ] || OUT=volte-rmx1921-test
+          git init -q -b "$OUT"
           git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "81voltd for ${{ github.sha }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" volte-rmx1921
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "81voltd for ${{ github.sha }} (${{ github.ref_name }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$OUT"

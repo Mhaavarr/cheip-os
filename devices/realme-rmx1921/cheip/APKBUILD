@@ -4,7 +4,7 @@
 # build.sh, together with system/cheip-session; nothing is compiled here.
 pkgname=cheip-shell-rmx1921
 pkgver=0.6.34
-pkgrel=0
+pkgrel=1
 pkgdesc="Cheip OS shell for the realme XT (aarch64, msm DRM with the Adreno GPU)"
 url="https://cheipstudio.org"
 arch="aarch64"

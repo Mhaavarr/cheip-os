@@ -13,10 +13,10 @@ index 7877017..c80c971 100644
  $(OUT): $(OBJS)
 diff --git a/realme_nv.c b/realme_nv.c
 new file mode 100644
-index 0000000..7ddcc37
+index 0000000..47d38fd
 --- /dev/null
 +++ b/realme_nv.c
-@@ -0,0 +1,285 @@
+@@ -0,0 +1,345 @@
 +/*
 + * realme / Oppo NV backup ("CNV") image for '/oppo/oem_partion'.
 + *
@@ -197,6 +197,59 @@ index 0000000..7ddcc37
 +	return ret;
 +}
 +
++/*
++ * PCB record, as the stock rmt_storage reads it: 0xb7 bytes at 0x428000 in
++ * opporeserve1 (UFS phones): u8 length, length + 6 bytes of data, a 128 byte
++ * RSA signature at +0x37. It is passed on as 256 bytes: u8 length, the
++ * length + 6 data bytes, then bytes 0x27..0xb6 of the record. Stock checks
++ * the signature first; here only the shape is checked, the record is this
++ * phone's own.
++ */
++#define PCB_OFFSET_UFS		0x428000
++#define PCB_RECORD_SIZE		0xb7
++
++static void realme_read_pcb(const char *dir, uint8_t *out)
++{
++	uint8_t rec[PCB_RECORD_SIZE];
++	char path[256];
++	unsigned int n;
++	int fd;
++
++	snprintf(path, sizeof(path), "%s/opporeserve1", dir);
++	fd = open(path, O_RDONLY);
++	if (fd < 0) {
++		fprintf(stderr, "[realme-nv] no %s, no PCB data\n", path);
++		return;
++	}
++	if (pread(fd, rec, sizeof(rec), PCB_OFFSET_UFS) != sizeof(rec)) {
++		fprintf(stderr, "[realme-nv] cannot read PCB record\n");
++		close(fd);
++		return;
++	}
++	close(fd);
++
++	n = rec[0];
++	if (n == 0 || 1 + n + 6 + (PCB_RECORD_SIZE - 0x27) > 256 || n + 7 > 0x37) {
++		fprintf(stderr, "[realme-nv] PCB record empty or odd (%u), skipped\n", n);
++		return;
++	}
++	out[0] = n;
++	memcpy(out + 1, rec + 1, n + 6);
++	memcpy(out + n + 7, rec + 0x27, PCB_RECORD_SIZE - 0x27);
++}
++
++/* Stock: the first 4 bytes of the SoC serial number text, read as a u32. */
++static void realme_read_chip_id(uint8_t *out)
++{
++	int fd = open("/sys/devices/soc0/serial_number", O_RDONLY);
++
++	if (fd < 0)
++		return;
++	if (read(fd, out, 4) != 4)
++		memset(out, 0, 4);
++	close(fd);
++}
++
 +static int realme_nv_build(const char *dir)
 +{
 +	uint8_t *dyn = NULL;
@@ -266,9 +319,16 @@ index 0000000..7ddcc37
 +		}
 +	}
 +
++	realme_read_pcb(dir, info + 6);
++	if (info[6])
++		put_le16(info + 4, 0x100);
++
++	realme_read_chip_id(info + 0x188);
++
 +	realme_image_len = len;
-+	fprintf(stderr, "[realme-nv] image ready: %zu bytes (dynamic %u, static %u, info %s%s)\n",
-+		len, dyn_len, sta_len, info[0x106] ? "ids " : "", info[0x18c] ? "svn" : "");
++	fprintf(stderr, "[realme-nv] image ready: %zu bytes (dynamic %u, static %u, info %s%s%s%s)\n",
++		len, dyn_len, sta_len, info[0x106] ? "ids " : "", info[0x18c] ? "svn " : "",
++		info[6] ? "pcb " : "", get_le32(info + 0x188) ? "chip" : "");
 +	return 0;
 +}
 +

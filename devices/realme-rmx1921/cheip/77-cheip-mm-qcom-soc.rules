@@ -8,4 +8,9 @@ SUBSYSTEM!="net", GOTO="cheip_mm_qcom_soc_end"
 DRIVERS=="ipa", ENV{ID_MM_CANDIDATE}="1", ENV{ID_MM_PHYSDEV_UID}="qcom-soc"
 DRIVERS=="bam-dmux", ENV{ID_MM_CANDIDATE}="1", ENV{ID_MM_PHYSDEV_UID}="qcom-soc"
 
+# The data links MM makes on top of rmnet_ipa0 (one per bearer: internet,
+# ims) are virtual devices with no ipa parent. Without this MM ignores them
+# ("port qmapmux0.0 not candidate") and every connect times out.
+KERNEL=="qmapmux*", ENV{ID_MM_CANDIDATE}="1", ENV{ID_MM_PHYSDEV_UID}="qcom-soc"
+
 LABEL="cheip_mm_qcom_soc_end"

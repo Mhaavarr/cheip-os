@@ -69,3 +69,20 @@ The workflow realme-rmx1921-volte.yml builds it for the phone.
   Optional info values come from the environment (RMTFS_REALME_FULL_ID,
   RMTFS_REALME_SERIAL, RMTFS_REALME_SVN), so no device data is in the sources.
   Not done yet: PCB data (from opporeserve1) and the storage chip id.
+
+## 2026-12-12: Jio registers, data and IMS bearer up
+
+- rmtfs-realme now also fills the info block's PCB record (opporeserve1,
+  0x428000, 0xb7 bytes, RSA-signed and tied to the chip id) and the chip id
+  (first 4 bytes of /sys/devices/soc0/serial_number), as stock rmt_storage
+  does. With that, Jio (405857) accepted the attach: registered home, LTE,
+  CS+PS attached. Before, it rejected with cause 15 every time.
+  `qmicli --dms-get-ids` still answers MissingArgument; that does not block.
+- Mobile data failed with "Timed out waiting for link port net/qmapmux0.0":
+  the udev rule only marked rmnet_ipa0. The qmapmux* links now get
+  ID_MM_CANDIDATE too (77-cheip-mm-qcom-soc.rules). Then the jionet bearer
+  connected and pings went out over Jio.
+- After restarting 81voltd the modem asked again for the `ims` bearer, got
+  an IPv6 address on qmapmux0.1, and LTE "Voice support" turned to yes.
+  IMSA/IMS settings QMI answer InvalidOperation; no call placed yet.
+- `rmtfs-realme.conf` here is the drop-in to make it permanent.

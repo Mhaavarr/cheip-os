@@ -57,11 +57,14 @@ const STOP: &[(&str, &str)] = &[
     ("CS-Voice Capture Mixer SLIMBUS_0_TX", "0"),
 ];
 
-// Internal codec (VoiceMMode1). Topologies as the Pixel 3a's sound profile:
-// handset RX, single mic TX (standard ADSP topology ids)
+// Internal codec (VoiceMMode1). Topologies: the ADSP's built-in ones,
+// VSS_IVOCPROC_TOPOLOGY_ID_RX_DEFAULT (0x10F77) and TX_SM_ECNS (0x10F71).
+// The Pixel 3a's ids (0x10010F87, 0x1000FFFB) are custom ones from its ACDB
+// calibration file: on the realme XT (no ACDB loaded) the ADSP refused the
+// session (CVP enable error 8), with these it starts.
 const MM1_COMMON: &[(&str, &str)] = &[
-    ("VoiceMMode1 RX Topology", "268504967"),
-    ("VoiceMMode1 TX Topology", "268500987"),
+    ("VoiceMMode1 RX Topology", "69495"),
+    ("VoiceMMode1 TX Topology", "69489"),
     ("VoiceMMode1 Capture Mixer LPI_MI2S_TX_3", "1"),
     ("Digital CIC1 MUX", "AMIC"),
     ("Analog ADC1 Volume", "8"),

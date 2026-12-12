@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,1106 @@
+@@ -0,0 +1,1126 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -36,6 +36,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +#include <dt-bindings/leds/common.h>
 +#include <dt-bindings/sound/qcom,q6afe.h>
 +#include <dt-bindings/sound/qcom,q6asm.h>
++#include <dt-bindings/sound/qcom,q6voice.h>
 +#include "sdm670.dtsi"
 +#include "pm660.dtsi"
 +#include "pm660l.dtsi"
@@ -963,6 +964,17 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +	};
 +};
 +
++/*
++ * Call audio: the modem hands the call to the ADSP (q6voice, VoiceMMode1);
++ * the routing mixers join it to the LPI MI2S ports above. Its PCM (hw:0,4,
++ * after the four MultiMedia front ends) only starts the voice session.
++ */
++&q6voicedai {
++	dai@1 {
++		reg = <VOICEMMODE1>;
++	};
++};
++
 +&lpass_codec {
 +	assigned-clocks = <&q6afecc LPASS_CLK_ID_INT_MCLK_0 LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
 +	assigned-clock-rates = <9600000>;
@@ -1065,6 +1077,14 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +
 +			cpu {
 +				sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA4>;
++			};
++		};
++
++		voicemmode1-dai-link {
++			link-name = "VoiceMMode1";
++
++			cpu {
++				sound-dai = <&q6voicedai VOICEMMODE1>;
 +			};
 +		};
 +

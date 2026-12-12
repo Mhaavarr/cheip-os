@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,1017 @@
+@@ -0,0 +1,1106 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -936,14 +936,61 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +/*
 + * Sound: the loudspeaker. Stock routes it through tertiary MI2S
 + * (TERT_MI2S_RX, gpio75 clock, 76 word select, 77 data out, 78 the
-+ * amplifier's feedback) to the TFA9890. The earpiece, microphones and
-+ * headset (internal codec, like the Pixel 3a's) come in a later step.
++ * amplifier's feedback) to the TFA9890.
++ *
++ * Earpiece and microphones: the internal codec, as on the Pixel 3a (stock
++ * "msm_int" card): the digital half in the LPASS, the analog half in the
++ * PM660L, joined by PDM on LPI gpio 18-25, 9.6 MHz MCLK. Stock supplies:
++ * PM660 L10 (1.8 V), PM660L L1, PM660L L7 (mic bias). Stock mics: handset
++ * AMIC1 and secondary AMIC3 on external bias 1, headset AMIC2 on external
++ * bias 2, both bias outputs with external capacitors. Playback on
++ * INT0_MI2S (LPI_MI2S_RX_0), capture on INT3_MI2S (LPI_MI2S_TX_3).
 + */
 +&q6afedai {
 +	dai@20 {
 +		reg = <TERTIARY_MI2S_RX>;
 +		qcom,sd-lines = <0>;
 +	};
++
++	dai@89 {
++		reg = <LPI_MI2S_RX_0>;
++		qcom,sd-lines = <0 1>;
++	};
++
++	dai@90 {
++		reg = <LPI_MI2S_TX_3>;
++		qcom,sd-lines = <0 1>;
++	};
++};
++
++&lpass_codec {
++	assigned-clocks = <&q6afecc LPASS_CLK_ID_INT_MCLK_0 LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
++	assigned-clock-rates = <9600000>;
++	status = "okay";
++};
++
++&lpi_tlmm {
++	/* sensor gpios are protected (same reserved ranges as the Pixel 3a) */
++	gpio-reserved-ranges = <0 8>, <12 6>;
++	status = "okay";
++};
++
++&pm660l_codec {
++	vdd-cdc-io-supply = <&vreg_l10a_1p8>;
++	vdd-cdc-tx-rx-cx-supply = <&vreg_l1b_0p925>;
++	vdd-micbias-supply = <&vreg_l7b_3p125>;
++
++	qcom,mbhc-vthreshold-low = <75 150 237 437 437>;
++	qcom,mbhc-vthreshold-high = <75 150 237 437 437>;
++
++	qcom,micbias-lvl = <2500>;
++	qcom,micbias1-ext-cap;
++	qcom,micbias2-ext-cap;
++
++	/* stock qcom,msm-mbhc-hphl-swh = 1, gnd-swh = 0 */
++	qcom,hphl-jack-type-normally-open;
++
++	status = "okay";
 +};
 +
 +&q6asmdai {
@@ -979,7 +1026,15 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +		model = "realme XT";
 +
 +		pinctrl-names = "default";
-+		pinctrl-0 = <&ter_mi2s_default>;
++		pinctrl-0 = <&ter_mi2s_default>, <&cdc_pdm_default>;
++
++		audio-routing = "Analog PDM_RX1", "Digital PDM_RX1",
++				"Analog PDM_RX2", "Digital PDM_RX2",
++				"Analog PDM_RX3", "Digital PDM_RX3",
++				"Digital LPASS_PDM_TX", "Analog PDM_TX",
++				"Analog AMIC1", "Analog MIC BIAS External1",
++				"Analog AMIC2", "Analog MIC BIAS External2",
++				"Analog AMIC3", "Analog MIC BIAS External1";
 +
 +		mm1-dai-link {
 +			link-name = "MultiMedia1";
@@ -1022,6 +1077,40 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +
 +			cpu {
 +				sound-dai = <&q6afedai TERTIARY_MI2S_RX>;
++			};
++
++			platform {
++				sound-dai = <&q6routing>;
++			};
++		};
++
++		lpi-mi2s-rx-dai-link {
++			link-name = "LPI MI2S Playback";
++
++			codec {
++				sound-dai = <&pm660l_codec 0>,
++					    <&lpass_codec 0>;
++			};
++
++			cpu {
++				sound-dai = <&q6afedai LPI_MI2S_RX_0>;
++			};
++
++			platform {
++				sound-dai = <&q6routing>;
++			};
++		};
++
++		lpi-mi2s-tx-dai-link {
++			link-name = "LPI MI2S Capture";
++
++			codec {
++				sound-dai = <&pm660l_codec 1>,
++					    <&lpass_codec 1>;
++			};
++
++			cpu {
++				sound-dai = <&q6afedai LPI_MI2S_TX_3>;
 +			};
 +
 +			platform {

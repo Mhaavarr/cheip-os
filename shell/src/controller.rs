@@ -497,6 +497,24 @@ pub fn stop_ring(st: &mut State) {
     st.ring_timer = None;
 }
 
+/// Something needs the owner (an incoming call): screen on, same steps as the
+/// power key. The lock screen stays; the call shows above it.
+pub fn wake_screen(ui: &AppWindow, st: &mut State) {
+    if !st.screen_off {
+        return;
+    }
+    st.screen_off = false;
+    crate::keys::touch_activity();
+    ui.global::<Shell>().set_screen_off(false);
+    crate::ctl_bright::screen_on();
+    if st.live {
+        sys::set_screen(true);
+        std::thread::spawn(|| { sys::helper(&["ui", "on"]); });
+    }
+    #[cfg(feature = "native")]
+    crate::ctl_wl::screen(ui, true);
+}
+
 fn show_hud(ui: &AppWindow, st: &mut State) {
     ui.global::<Shell>().set_volume_hud(true);
     let t = slint::Timer::default();

@@ -722,6 +722,9 @@ pub fn timers(ui: &AppWindow, st: &Shared) -> Vec<slint::Timer> {
             match (s.call.is_some(), active) {
                 (false, Some(c)) if c.incoming && c.state == "ringing-in" => {
                     s.call = Some(CallState { path: c.path, number: c.number, incoming: true, answered_at: None, started_at: now_ts() });
+                    // with the screen off the call screen was drawn on a dark
+                    // panel: nothing showed while the phone rang
+                    crate::controller::wake_screen(&ui, &mut s);
                 }
                 (true, Some(c)) => {
                     if let Some(cs) = s.call.as_mut() {

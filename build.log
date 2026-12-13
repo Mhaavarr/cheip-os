@@ -1,0 +1,132 @@
+The Meson build system
+Version: 1.12.1
+Source dir: /out/src/81voltd
+Build dir: /out/src/81voltd/build
+Build type: native build
+Project name: 81voltd
+Project version: 1.2.0
+C compiler for the host machine: cc (gcc 15.2.0 "cc (Alpine 15.2.0) 15.2.0")
+C linker for the host machine: cc ld.bfd 2.45.1
+Host machine cpu family: aarch64
+Host machine cpu: aarch64
+Found pkg-config: YES (/usr/bin/pkg-config) 3.0.11
+Run-time dependency mm-glib found: YES 1.25.95
+Run-time dependency qmi-glib found: YES 1.39.1
+Run-time dependency qrtr found: YES 1.2
+Program qmic found: NO
+Configuring 81voltd.service using configuration
+Configuring 81voltd.initd using configuration
+Build targets in project: 2
+
+81voltd 1.2.0
+
+  User defined options
+    prefix: /usr
+
+Found ninja-1.9.0 at /usr/bin/ninja
+ninja: entering directory 'build'
+[1/8] Generating qmi_imsd with a custom command
+[2/8] Compiling C object 81voltd.p/qvd-server.c.o
+[3/8] Compiling C object 81voltd.p/qvd-modem.c.o
+[4/8] Compiling C object 81voltd.p/qvd-message.c.o
+[5/8] Compiling C object 81voltd.p/qvd-connection.c.o
+[6/8] Compiling C object 81voltd.p/main.c.o
+[7/8] Compiling C object 81voltd.p/meson-generated_.._qmi_imsd.c.o
+In file included from [01m[K/usr/include/libqmi-glib/libqmi-glib.h:40[m[K,
+                 from [01m[K../qvd-message.c:8[m[K:
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3617:5:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeInput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3617 |     [01;35m[KQmiMessagePdcConfigChangeInput[m[K *self,
+      |     [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3582:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3582 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeInput[m[K QmiMessagePdcConfigChangeInput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3636:5:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeInput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3636 |     [01;35m[KQmiMessagePdcConfigChangeInput[m[K *self,
+      |     [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3582:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3582 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeInput[m[K QmiMessagePdcConfigChangeInput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3655:5:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeOutput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3655 |     [01;35m[KQmiMessagePdcConfigChangeOutput[m[K *self,
+      |     [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3597:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3597 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeOutput[m[K QmiMessagePdcConfigChangeOutput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3675:5:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeInput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3675 |     [01;35m[KQmiMessagePdcConfigChangeInput[m[K *self,
+      |     [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3582:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3582 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeInput[m[K QmiMessagePdcConfigChangeInput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3697:5:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeInput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3697 |     [01;35m[KQmiMessagePdcConfigChangeInput[m[K *self,
+      |     [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3582:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3582 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeInput[m[K QmiMessagePdcConfigChangeInput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3715:1:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeInput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3715 | [01;35m[KQmiMessagePdcConfigChangeInput[m[K *qmi_message_pdc_config_change_input_ref (QmiMessagePdcConfigChangeInput *self);
+      | [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3582:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3582 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeInput[m[K QmiMessagePdcConfigChangeInput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3728:1:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeInput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3728 | [01;35m[Kvoid[m[K qmi_message_pdc_config_change_input_unref (QmiMessagePdcConfigChangeInput *self);
+      | [01;35m[K^~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3582:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3582 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeInput[m[K QmiMessagePdcConfigChangeInput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3729:1:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeInput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3729 | [01;35m[KG_DEFINE_AUTOPTR_CLEANUP_FUNC[m[K (QmiMessagePdcConfigChangeInput, qmi_message_pdc_config_change_input_unref)
+      | [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3582:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3582 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeInput[m[K QmiMessagePdcConfigChangeInput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3760:5:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeOutput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3760 |     [01;35m[KQmiMessagePdcConfigChangeOutput[m[K *self,
+      |     [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3597:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3597 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeOutput[m[K QmiMessagePdcConfigChangeOutput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3780:5:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeOutput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3780 |     [01;35m[KQmiMessagePdcConfigChangeOutput[m[K *self,
+      |     [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3597:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3597 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeOutput[m[K QmiMessagePdcConfigChangeOutput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3796:1:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeOutput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3796 | [01;35m[KQmiMessagePdcConfigChangeOutput[m[K *qmi_message_pdc_config_change_output_ref (QmiMessagePdcConfigChangeOutput *self);
+      | [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3597:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3597 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeOutput[m[K QmiMessagePdcConfigChangeOutput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3809:1:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeOutput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3809 | [01;35m[Kvoid[m[K qmi_message_pdc_config_change_output_unref (QmiMessagePdcConfigChangeOutput *self);
+      | [01;35m[K^~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3597:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3597 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeOutput[m[K QmiMessagePdcConfigChangeOutput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3810:1:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeOutput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3810 | [01;35m[KG_DEFINE_AUTOPTR_CLEANUP_FUNC[m[K (QmiMessagePdcConfigChangeOutput, qmi_message_pdc_config_change_output_unref)
+      | [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3597:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3597 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeOutput[m[K QmiMessagePdcConfigChangeOutput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3851:5:[m[K [01;35m[Kwarning: [m[K'[01m[KQmiMessagePdcConfigChangeInput[m[K' is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+ 3851 |     [01;35m[KQmiMessagePdcConfigChangeInput[m[K *input,
+      |     [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/libqmi-glib/qmi-compat.h:3582:16:[m[K [01;36m[Knote: [m[Kdeclared here
+ 3582 | typedef struct [01;36m[K_QmiMessagePdcConfigChangeInput[m[K QmiMessagePdcConfigChangeInput;
+      |                [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[8/8] Linking target 81voltd
+ninja: entering directory 'build'
+[1/1] Installing files
+Installing 81voltd to /out/install/usr/bin
+Installing /out/src/81voltd/81voltd.1 to /out/install/usr/share/man/man1
+Installing /out/src/81voltd/build/81voltd.service to /out/install/usr/lib/systemd/system
+Installing /out/src/81voltd/build/81voltd.initd to /out/install/etc/init.d
+aarch64
+/out/install/usr/lib/systemd/system/81voltd.service
+/out/install/usr/share/man/man1/81voltd.1
+/out/install/usr/bin/81voltd
+/out/install/etc/init.d/81voltd

@@ -86,3 +86,15 @@ The workflow realme-rmx1921-volte.yml builds it for the phone.
   an IPv6 address on qmapmux0.1, and LTE "Voice support" turned to yes.
   IMSA/IMS settings QMI answer InvalidOperation; no call placed yet.
 - `rmtfs-realme.conf` here is the drop-in to make it permanent.
+
+## 2026-12-12: call audio (internal codec, VoiceMMode1)
+
+- Calls ring and can be answered. The voice path is the internal codec
+  (LPASS digital + PM660L analog, as the Pixel 3a), DAI link VoiceMMode1
+  (hw:0,4). The shell sets the mixer routes and holds hw:0,4 open.
+- With the Pixel 3a voice topologies (0x10010F87 / 0x1000FFFB, custom ids
+  from its ACDB calibration) the ADSP refused the session: q6cvp
+  VSS_IVOCPROC_CMD_ENABLE failed with error 8, silence both ways.
+- The ADSP's built-in topologies work: RX_DEFAULT 0x10F77 (69495) and
+  TX_SM_ECNS 0x10F71 (69489); both directions opened without errors
+  (set by hand). shell/src/voice.rs uses them since 1ab95e7.

@@ -284,14 +284,25 @@ pub fn start(speaker: bool) {
 
 /// Earpiece or loudspeaker during the call
 pub fn route(speaker: bool) {
-    let Some((card, _, kind)) = pcm() else { return };
+    let Some((card, dev, kind)) = pcm() else { return };
     let r = routes(kind);
+    // VoiceMMode1: q6voice hands the AFE ports to the DSP only when the voice
+    // session is created (both PCM directions open); a mixer change later only
+    // moves the kernel's copy, the DSP keeps the old port and the call goes
+    // silent both ways. So close the session, change the route, open it again.
+    let reopen = kind == Kind::VoiceMMode1 && hold::is_held();
+    if reopen {
+        hold::close();
+    }
     if speaker {
         cset(card, r.ear_off);
         cset(card, r.spk_on);
     } else {
         cset(card, r.spk_off);
         cset(card, r.ear_on);
+    }
+    if reopen {
+        hold::open(card, dev);
     }
 }
 

@@ -1,0 +1,10 @@
+patching file storage.c
+patching file Makefile
+patching file realme_nv.c
+patching file rmtfs.c
+patching file rmtfs.h
+patching file sharedmem.c
+patching file storage.c
+Hunk #1 succeeded at 58 (offset 6 lines).
+Hunk #2 succeeded at 135 with fuzz 2 (offset 6 lines).
+Hunk #3 succeeded at 205 (offset 17 lines).

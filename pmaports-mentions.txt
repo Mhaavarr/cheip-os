@@ -1,0 +1,4 @@
+pma/LICENSE
+pma/device/community/linux-postmarketos-qcom-sdm670/config-postmarketos-qcom-sdm670.aarch64
+pma/.git/info/sparse-checkout
+pma/.git/index

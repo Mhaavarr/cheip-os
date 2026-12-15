@@ -6,3 +6,4 @@ enable cheip-cpu.service
 enable cheip-rtc.service
 enable cheip-rtc-save.timer
 enable cheip-modem.service
+enable cheip-sensors.service

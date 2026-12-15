@@ -129,6 +129,8 @@ cpu-apply)
 		chgrp video "$f" 2>/dev/null && chmod g+w "$f" 2>/dev/null
 	done
 	want=$(cat /var/lib/cheip/perf 2>/dev/null | tr -cd 0-9)
+	# Boost on: no top speed cap from the slider
+	[ -e /etc/cheip/boost ] && want=""
 	lmax=$(cat /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq 2>/dev/null)
 	for p in /sys/devices/system/cpu/cpufreq/policy*; do
 		[ -w "$p/scaling_max_freq" ] || continue
@@ -186,6 +188,136 @@ nmkey)
 	umask 077
 	mkdir -p "$d"
 	cat > "$d/$n" && chmod 600 "$d/$n" ;;
+update)
+	# Settings > Update: only the realme XT's Cheip OS packages, never a
+	# blanket upgrade of the distribution (that is how phones break). Needs
+	# a Cheip OS repository (cheip-os/ota) in /etc/apk/repositories: without
+	# one there is nothing to update from, and the shell says so
+	P=/run/cheip-update-progress
+	L=/var/log/cheip-update.txt
+	echo "0/1" > "$P"
+	echo "== $(date) update" >> "$L"
+	R=$(grep -m1 'cheip-os/ota' /etc/apk/repositories)
+	if [ -z "$R" ]; then
+		echo "no Cheip OS update server set up on this phone" | tee -a "$L" >&2
+		exit 1
+	fi
+	echo "$R" > /run/cheip-ota-repos
+	PK="cheip-shell-rmx1921 device-realme-rmx1921 linux-postmarketos-qcom-sdm670"
+	PK="$PK $(apk info 2>/dev/null | grep '^cheip-app-' | tr '\n' ' ')"
+	RF="--repositories-file /run/cheip-ota-repos"
+	apk update $RF >> "$L" 2>&1 || true
+	# a new dependency only the full index has: read every repository
+	apk add -s -u $RF $PK >/dev/null 2>>"$L" || { RF=""; apk update >> "$L" 2>&1 || true; }
+	ok=0
+	for try in 1 2 3; do
+		apk add -u $RF --progress-fd 3 $PK 3>>"$P" >> "$L" 2>&1 && { ok=1; break; }
+		echo "-- attempt $try failed" >> "$L"
+		sleep 5
+	done
+	[ $ok = 1 ] || { tail -n 5 "$L" >&2; exit 1; }
+	echo "1/1" >> "$P" ;;
+channel)
+	# update channel: stable or test. The repository line follows it, when
+	# there is one
+	case "${2:-}" in stable | test) ;; *) exit 2 ;; esac
+	mkdir -p /etc/cheip
+	echo "$2" > /etc/cheip/channel
+	sed -i "s#cheip-os/ota/[a-z]*#cheip-os/ota/$2#" /etc/apk/repositories
+	rm -f /etc/cheip/update.json ;;
+stable)
+	# the Lumia's device tree test run: nothing to keep on this phone
+	true ;;
+zram)
+	# Settings > Memory: compressed swap in RAM, size in MB (0 = off). Now,
+	# and from the next start through zramstart (deviceinfo_zram_swap_pct)
+	mb=$(echo "${2:-}" | tr -cd 0-9); [ -n "$mb" ] || exit 2
+	ram=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+	[ "$mb" -le $((ram * 2)) ] || mb=$((ram * 2))
+	mkdir -p /var/lib/cheip; echo "$mb" > /var/lib/cheip/zram
+	pct=$((mb * 100 / ram))
+	touch /etc/deviceinfo
+	sed -i '/^deviceinfo_zram_swap_pct=/d' /etc/deviceinfo
+	echo "deviceinfo_zram_swap_pct=\"$pct\"" >> /etc/deviceinfo
+	{
+		if grep -q zram0 /proc/swaps; then
+			swapoff /dev/zram0 || { sleep 3; swapoff /dev/zram0; } || echo "swapoff failed (memory full?)"
+		fi
+		if ! grep -q zram0 /proc/swaps; then
+			have=$(( $(cat /sys/block/zram0/disksize) / 1048576 ))
+			if [ "$have" -ne "$mb" ]; then
+				# right after swapoff the device is still busy for a moment
+				for i in 1 2 3 4 5 6 7 8 9 10; do
+					echo 1 > /sys/block/zram0/reset 2>/dev/null && break
+					sleep 1
+				done
+				if [ "$mb" -gt 0 ]; then
+					echo zstd > /sys/block/zram0/comp_algorithm 2>/dev/null
+					echo "${mb}M" > /sys/block/zram0/disksize || echo "resize failed"
+				fi
+			fi
+			# never leave the phone without swap: whatever size the device has
+			if [ "$mb" -gt 0 ] && [ "$(cat /sys/block/zram0/disksize)" -gt 0 ]; then
+				mkswap /dev/zram0 >/dev/null && swapon -p 100 /dev/zram0
+			fi
+		fi
+	} >> /var/log/cheip-zram.txt 2>&1
+	true ;;
+boost)
+	# Settings > Performance > Boost: on = the cores' full top speed, off =
+	# the lower cap of the CPU top speed slider (if any)
+	mkdir -p /etc/cheip
+	case "${2:-}" in
+	on) touch /etc/cheip/boost ;;
+	off) rm -f /etc/cheip/boost ;;
+	*) exit 2 ;;
+	esac
+	exec "$0" cpu-apply ;;
+overclock)
+	# no overclock steps on the SDM712: the CPU top speed slider (perf) does
+	# the job, so on/off/ok just succeed
+	case "${2:-}" in on | off | ok) true ;; *) exit 2 ;; esac ;;
+linux)
+	# Linux apps from the Store: only the curated ones (shell/src/linux_apps.rs),
+	# from the system's own repositories, with progress for the shell
+	case "${3:-}" in
+	amberol | foliate | tuba | dialect | gnome-text-editor | gnome-console | gnome-chess | loupe | gnome-weather | gnome-sudoku | gnome-mines | warp | flare | dino | komikku | solanum) ;;
+	*) echo "not a Store app: ${3:-}" >&2; exit 2 ;;
+	esac
+	P=/run/cheip-linux-$3
+	case "${2:-}" in
+	add)
+		: > $P.log
+		X=""; [ "$3" = dialect ] && X="libspelling"
+		for try in 1 2 3; do
+			nice -n 10 apk add --progress-fd 3 "$3" $X 3>$P.progress >> $P.log 2>&1 && apk info -e "$3" >/dev/null && exit 0
+			apk update >> $P.log 2>&1
+			sleep 5
+		done
+		exit 1 ;;
+	del) apk del "$3" > $P.log 2>&1 ;;
+	*) exit 2 ;;
+	esac ;;
+app)
+	# Cheip apps packaged on their own (Store): from the Cheip OS repository
+	case "${3:-}" in
+	cheip-app-calculator) ;;
+	*) echo "not a Cheip app: ${3:-}" >&2; exit 2 ;;
+	esac
+	case "${2:-}" in
+	add)
+		R=$(grep -m1 'cheip-os/ota' /etc/apk/repositories)
+		[ -n "$R" ] || { echo "no Cheip OS repository on this phone" > /run/cheip-app.log; exit 1; }
+		echo "$R" > /run/cheip-app-repos
+		for try in 1 2 3; do
+			apk update --repositories-file /run/cheip-app-repos >/dev/null 2>&1 || true
+			nice -n 10 apk add --repositories-file /run/cheip-app-repos "$3" > /run/cheip-app.log 2>&1 && exit 0
+			sleep 5
+		done
+		exit 1 ;;
+	del) apk del "$3" > /run/cheip-app.log 2>&1 || true ;;
+	*) exit 2 ;;
+	esac ;;
 *)
 	echo "cheip-helper (realme XT): $1 is not available on this phone" >&2
 	exit 1 ;;

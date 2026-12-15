@@ -112,6 +112,8 @@ CONFIG_RMI4_F12=y
 # realme XT: battery fuel gauge TI BQ27541 at i2c 0x55 (module, unused until the DT node is added)
 CONFIG_BATTERY_BQ27XXX=m
 CONFIG_BATTERY_BQ27XXX_I2C=m
+# realme XT: ultra-wide camera Hynix Hi-846 (CCI 0 at 0x22, CSIPHY 2)
+CONFIG_VIDEO_HI846=m
 KC
 pmbootstrap checksum "$KPKG"
 cp "$KAPK" "$CHEIP_OUT/kernel-APKBUILD.txt"

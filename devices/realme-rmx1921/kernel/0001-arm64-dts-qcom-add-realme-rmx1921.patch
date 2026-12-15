@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,1134 @@
+@@ -0,0 +1,1227 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -29,11 +29,13 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +
 +#include <dt-bindings/input/input.h>
 +#include <dt-bindings/input/qcom,spmi-haptics.h>
++#include <dt-bindings/clock/qcom,camcc-sdm845.h>
 +#include <dt-bindings/clock/qcom,gcc-sdm845.h>
 +#include <dt-bindings/firmware/qcom,scm.h>
 +#include <dt-bindings/gpio/gpio.h>
 +#include <dt-bindings/interrupt-controller/irq.h>
 +#include <dt-bindings/leds/common.h>
++#include <dt-bindings/media/video-interfaces.h>
 +#include <dt-bindings/sound/qcom,q6afe.h>
 +#include <dt-bindings/sound/qcom,q6asm.h>
 +#include <dt-bindings/sound/qcom,q6voice.h>
@@ -336,6 +338,16 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +			regulator-min-microvolt = <1800000>;
 +			regulator-max-microvolt = <1800000>;
 +			regulator-enable-ramp-delay = <250>;
++			regulator-always-on;
++		};
++
++		/*
++		 * Camera vio (stock pm660_l11, 1.8 V). Always on: the stock display
++		 * vddio is on this rail too.
++		 */
++		vreg_l11a_1p8: ldo11 {
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
 +			regulator-always-on;
 +		};
 +
@@ -1143,6 +1155,87 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +
 +			platform {
 +				sound-dai = <&q6routing>;
++			};
++		};
++	};
++};
++
++/*
++ * Ultra-wide rear camera: Hynix Hi-846 (8 MP), stock slot 2 (sensor id 0x4608).
++ * Stock wiring: CCI master 0 at 0x22 (0x44 8-bit), CSIPHY 2, MCLK3 (GPIO 16)
++ * at 24 MHz, reset GPIO 30, vdda 2.8 V switched by GPIO 42 (shared with the
++ * front camera), vddd 1.2 V by GPIO 43, vddio pm660 L11.
++ * The lane count is a guess: the stock value is in the vendor sensor module.
++ */
++/ {
++	cam_uw_vdda: regulator-cam-uw-vdda {
++		compatible = "regulator-fixed";
++		regulator-name = "cam_uw_vdda";
++		regulator-min-microvolt = <2800000>;
++		regulator-max-microvolt = <2800000>;
++		gpio = <&tlmm 42 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++	};
++
++	cam_uw_vddd: regulator-cam-uw-vddd {
++		compatible = "regulator-fixed";
++		regulator-name = "cam_uw_vddd";
++		regulator-min-microvolt = <1200000>;
++		regulator-max-microvolt = <1200000>;
++		gpio = <&tlmm 43 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++	};
++};
++
++&camss {
++	/* both always on: the camera can not switch off storage or display */
++	vdda-phy-supply = <&vreg_l1a_1p225>;
++	vdda-pll-supply = <&vreg_l8a_1p8>;
++
++	status = "okay";
++};
++
++&camss_port2 {
++	camss_endpoint2: endpoint {
++		data-lanes = <0 1 2 3>;
++		remote-endpoint = <&cam_uw_endpoint>;
++	};
++};
++
++&cci {
++	pinctrl-0 = <&cci0_default>;
++	pinctrl-1 = <&cci0_sleep>;
++	pinctrl-names = "default", "sleep";
++
++	status = "okay";
++};
++
++&cci_i2c0 {
++	camera@22 {
++		compatible = "hynix,hi846";
++		reg = <0x22>;
++
++		clocks = <&camcc CAM_CC_MCLK3_CLK>;
++		assigned-clocks = <&camcc CAM_CC_MCLK3_CLK>;
++		assigned-clock-rates = <24000000>;
++
++		reset-gpios = <&tlmm 30 GPIO_ACTIVE_LOW>;
++
++		vddio-supply = <&vreg_l11a_1p8>;
++		vdda-supply = <&cam_uw_vdda>;
++		vddd-supply = <&cam_uw_vddd>;
++
++		pinctrl-0 = <&cam_mclk3_default>;
++		pinctrl-names = "default";
++
++		rotation = <90>;
++		orientation = <MEDIA_ORIENTATION_BACK>;
++
++		port {
++			cam_uw_endpoint: endpoint {
++				data-lanes = <1 2 3 4>;
++				link-frequencies = /bits/ 64 <80000000 200000000>;
++				remote-endpoint = <&camss_endpoint2>;
 +			};
 +		};
 +	};

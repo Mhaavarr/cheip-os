@@ -3,3 +3,9 @@
 # MI2S, where the TFA9890 amplifier listens. Without this route the card's
 # playback device refuses to open, and PipeWire made no output at all.
 ACTION=="add", SUBSYSTEM=="sound", KERNEL=="controlC*", ATTRS{id}=="XT", RUN+="/usr/bin/amixer -q -c %n cset 'name=TERT_MI2S_RX Audio Mixer MultiMedia1' 1"
+# and the microphones' capture PCM (MultiMedia2 from LPI_MI2S_TX_3), for the same reason
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="controlC*", ATTRS{id}=="XT", RUN+="/usr/bin/amixer -q -c %n cset 'name=MultiMedia2 Mixer LPI_MI2S_TX_3' 1"
+# the main microphone (ADC1) on that PCM: PipeWire's "Pro 1" source
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="controlC*", ATTRS{id}=="XT", RUN+="/usr/bin/amixer -q -c %n cset 'name=Digital CIC1 MUX' AMIC"
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="controlC*", ATTRS{id}=="XT", RUN+="/usr/bin/amixer -q -c %n cset 'name=Digital DEC1 MUX' ADC1"
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="controlC*", ATTRS{id}=="XT", RUN+="/usr/bin/amixer -q -c %n cset 'name=Analog ADC1 Volume' 8"

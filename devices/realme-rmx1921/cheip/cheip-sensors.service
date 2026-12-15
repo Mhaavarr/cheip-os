@@ -1,0 +1,18 @@
+# realme XT: the sensors (accelerometer, gyroscope, compass, light,
+# proximity) live in the ADSP's Sensor Core. hexagonrpcd serves it the
+# phone's own sensor config and registry (from the vendor and persist
+# partitions, under the -R folder); libssc and iio-sensor-proxy then read
+# the sensors over QRTR.
+[Unit]
+Description=Cheip OS: sensor files for the ADSP (hexagonrpcd)
+ConditionPathExists=/dev/fastrpc-adsp-secure
+ConditionPathIsDirectory=/usr/share/qcom/sdm670/realme/rmx1921/sensors
+Before=iio-sensor-proxy.service
+
+[Service]
+ExecStart=/usr/bin/hexagonrpcd -f /dev/fastrpc-adsp-secure -d adsp -s -R /usr/share/qcom/sdm670/realme/rmx1921
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -75,6 +75,13 @@ fn start_sensor() {
                 break d;
             }
             tries += 1;
+            // no IIO accelerometer: phones whose sensors live in a DSP (the
+            // realme XT's ADSP Sensor Core) go through iio-sensor-proxy
+            if tries == 5 && std::path::Path::new(MONITOR).exists() {
+                proxy_loop();
+                RUNNING.store(false, Ordering::SeqCst);
+                return;
+            }
             if tries > 30 || !RUNNING.load(Ordering::SeqCst) {
                 eprintln!("rotate: no accelerometer");
                 RUNNING.store(false, Ordering::SeqCst);
@@ -115,8 +122,65 @@ fn start_sensor() {
     });
 }
 
+/// iio-sensor-proxy's command line client: one line per orientation change
+const MONITOR: &str = "/usr/bin/monitor-sensor";
+/// its process while auto-rotate is on, so stop_sensor can end it
+static PROXY: std::sync::Mutex<Option<std::process::Child>> = std::sync::Mutex::new(None);
+
+/// Orientation from iio-sensor-proxy ("Accelerometer orientation changed:
+/// left-up"). Its answers are already steady, so each one counts. Upside
+/// down stays upright, like the IIO path
+fn proxy_orientation(line: &str) -> Option<u32> {
+    let o = line.rsplit(':').next()?.trim();
+    match o {
+        "normal" | "bottom-up" => Some(0),
+        // left edge up: the top of the phone points right
+        "left-up" => Some(90),
+        "right-up" => Some(270),
+        _ => None,
+    }
+}
+
+fn proxy_loop() {
+    use std::io::BufRead;
+    let child = std::process::Command::new(MONITOR)
+        .arg("--accel")
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null())
+        .spawn();
+    let Ok(mut child) = child else {
+        eprintln!("rotate: no accelerometer (monitor-sensor did not start)");
+        return;
+    };
+    let Some(out) = child.stdout.take() else { return };
+    *PROXY.lock().unwrap() = Some(child);
+    eprintln!("rotate: accelerometer through iio-sensor-proxy");
+    for line in std::io::BufReader::new(out).lines() {
+        let Ok(line) = line else { break };
+        if !RUNNING.load(Ordering::SeqCst) {
+            break;
+        }
+        // "=== Has accelerometer (orientation: normal, ...)" at the start
+        let line = line.split(", tilt").next().unwrap_or(&line).trim_end_matches(')').to_string();
+        if !line.contains("orientation") {
+            continue;
+        }
+        if let Some(o) = proxy_orientation(&line) {
+            WANTED.store(o, Ordering::Relaxed);
+        }
+    }
+    if let Some(mut c) = PROXY.lock().unwrap().take() {
+        let _ = c.kill();
+        let _ = c.wait();
+    }
+}
+
 fn stop_sensor() {
     RUNNING.store(false, Ordering::SeqCst);
+    if let Some(mut c) = PROXY.lock().unwrap().take() {
+        let _ = c.kill();
+        let _ = c.wait();
+    }
     WANTED.store(0, Ordering::Relaxed);
 }
 

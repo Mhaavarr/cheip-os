@@ -5,7 +5,9 @@ polkit.addRule(function (action, subject) {
 	if (subject.user == "user" &&
 	    (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 ||
 	     action.id.indexOf("org.freedesktop.ModemManager1.") == 0 ||
-	     action.id.indexOf("org.bluez.") == 0)) {
+	     action.id.indexOf("org.bluez.") == 0 ||
+	     // the sensors (auto-rotate, proximity, light) through iio-sensor-proxy
+	     action.id.indexOf("net.hadess.SensorProxy.") == 0)) {
 		return polkit.Result.YES;
 	}
 });

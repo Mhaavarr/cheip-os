@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,1227 @@
+@@ -0,0 +1,1226 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -35,7 +35,6 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +#include <dt-bindings/gpio/gpio.h>
 +#include <dt-bindings/interrupt-controller/irq.h>
 +#include <dt-bindings/leds/common.h>
-+#include <dt-bindings/media/video-interfaces.h>
 +#include <dt-bindings/sound/qcom,q6afe.h>
 +#include <dt-bindings/sound/qcom,q6asm.h>
 +#include <dt-bindings/sound/qcom,q6voice.h>
@@ -1229,7 +1228,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +		pinctrl-names = "default";
 +
 +		rotation = <90>;
-+		orientation = <MEDIA_ORIENTATION_BACK>;
++		orientation = <1>; /* back */
 +
 +		port {
 +			cam_uw_endpoint: endpoint {

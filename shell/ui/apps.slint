@@ -507,35 +507,43 @@ export component NotesApp inherits Rectangle {
 export component CameraApp inherits Rectangle {
     background: Theme.bg;
     property <int> mode: 0;
-    property <bool> rec: false;
+    // the last shot, full screen
+    property <bool> review: false;
     // landscape (a turned phone, a tablet on its side): the picture on the
     // left, the controls in a column on the right, like a real camera
     property <bool> land: root.width > root.height;
     // portrait: controls under the picture, anchored to the bottom
     property <length> ctl-h: 150px;
 
-    RoundButton { x: 12px; y: 30px; icon: Icons.flash; outlined: false; }
+    RoundButton {
+        x: 12px; y: 30px; icon: Icons.flash; outlined: false;
+        fill: Cam.flash ? Theme.accent : transparent;
+        tint: Cam.flash ? Theme.on-primary : Theme.on-surface-variant;
+        clicked => { Cam.flash = !Cam.flash; }
+    }
     AppGear { x: root.land ? root.width - 56px - 112px : root.width - 56px; y: 30px; app: "camera"; }
-    Text { y: 30px; height: 44px; width: root.land ? parent.width - 112px : parent.width; text: "5 MP · 4:3"; color: Theme.muted; font-family: Theme.body; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
+    Text { y: 30px; height: 44px; width: root.land ? parent.width - 112px : parent.width; text: "2 MP · 4:3"; color: Theme.muted; font-family: Theme.body; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
 
     Rectangle {
         x: 8px; y: root.land ? 78px : 80px;
         width: root.land ? parent.width - 16px - 112px : parent.width - 16px;
         height: root.land ? parent.height - 78px - 16px : parent.height - 80px - root.ctl-h - 12px;
         border-radius: 12px; background: #161616; clip: true;
+        if Cam.live: Image { width: parent.width; height: parent.height; source: Cam.preview; image-fit: cover; }
+        if Cam.busy: Rectangle { background: #ffffff60; }
         Rectangle { x: parent.width / 3; width: 1px; background: #2c2c2c; }
         Rectangle { x: parent.width * 2 / 3; width: 1px; background: #2c2c2c; }
         Rectangle { y: parent.height / 3; height: 1px; background: #2c2c2c; }
         Rectangle { y: parent.height * 2 / 3; height: 1px; background: #2c2c2c; }
         Rectangle { width: 64px; height: 64px; border-width: 1.5px; border-color: Theme.accent; border-radius: 10px; }
-        if !Cam.available: Text {
+        if !Cam.available || (!Cam.live && Cam.message != ""): Text {
             y: parent.height - (root.land ? 84px : 40px); width: parent.width;
             text: Cam.message; color: Theme.muted; font-family: Theme.body; font-size: 12px;
             horizontal-alignment: center;
         }
-        if root.rec: Rectangle {
-            y: 12px; width: 70px; height: 24px; border-radius: 12px; background: Theme.on-primary;
-            Text { text: "• REC"; color: #ff3b30; font-family: Theme.body; font-size: 12px; font-weight: 600; }
+        if Cam.recording: Rectangle {
+            y: 12px; width: 108px; height: 24px; border-radius: 12px; background: Theme.on-primary;
+            Text { text: "• REC " + Cam.rec-time; color: #ff3b30; font-family: Theme.body; font-size: 12px; font-weight: 600; }
         }
     }
 
@@ -546,18 +554,18 @@ export component CameraApp inherits Rectangle {
     if !root.land: HorizontalLayout {
         y: root.height - root.ctl-h + 4px; height: 32px;
         alignment: center; spacing: 4px;
-        PillButton { label: "Photo"; solid: root.mode == 0; clicked => { root.mode = 0; root.rec = false; } }
-        PillButton { label: "Video"; solid: root.mode == 1; clicked => { root.mode = 1; root.rec = false; } }
-        PillButton { label: "Portrait"; solid: root.mode == 2; clicked => { root.mode = 2; root.rec = false; } }
+        PillButton { label: "Photo"; solid: root.mode == 0; clicked => { if (Cam.recording) { Cam.record(false); } root.mode = 0; } }
+        PillButton { label: "Video"; solid: root.mode == 1; clicked => { if (Cam.recording) { Cam.record(false); } root.mode = 1; } }
+        PillButton { label: "Portrait"; solid: root.mode == 2; clicked => { if (Cam.recording) { Cam.record(false); } root.mode = 2; } }
     }
     // landscape: the modes along the bottom of the picture, the right column
     // keeps last photo (top), shutter (middle) and flip (bottom) apart
     if root.land: HorizontalLayout {
         x: 8px; width: root.width - 16px - 112px; y: root.height - 16px - 48px; height: 36px;
         alignment: center; spacing: 6px;
-        PillButton { label: "Photo"; solid: root.mode == 0; clicked => { root.mode = 0; root.rec = false; } }
-        PillButton { label: "Video"; solid: root.mode == 1; clicked => { root.mode = 1; root.rec = false; } }
-        PillButton { label: "Portrait"; solid: root.mode == 2; clicked => { root.mode = 2; root.rec = false; } }
+        PillButton { label: "Photo"; solid: root.mode == 0; clicked => { if (Cam.recording) { Cam.record(false); } root.mode = 0; } }
+        PillButton { label: "Video"; solid: root.mode == 1; clicked => { if (Cam.recording) { Cam.record(false); } root.mode = 1; } }
+        PillButton { label: "Portrait"; solid: root.mode == 2; clicked => { if (Cam.recording) { Cam.record(false); } root.mode = 2; } }
     }
 
     // last photo
@@ -565,24 +573,34 @@ export component CameraApp inherits Rectangle {
         x: root.land ? root.cx - 22px : 32px;
         y: root.land ? 86px : root.cy - 22px;
         width: 44px; height: 44px; border-radius: 10px;
-        background: #262626; border-width: 1px; border-color: #3a3a3a;
+        background: #262626; border-width: 1px; border-color: #3a3a3a; clip: true;
+        if Cam.has-last: Image { width: parent.width; height: parent.height; source: Cam.last; image-fit: cover; }
+        TouchArea { clicked => { if (Cam.has-last && !Cam.recording) { root.review = true; } } }
     }
     shutter := Rectangle {
         x: root.cx - 36px; y: root.land ? max(140px, (root.height - 72px) / 2 + 20px) : root.cy - 36px; width: 72px; height: 72px;
         border-radius: 36px; border-width: 3px; border-color: Theme.text;
         core := Rectangle {
-            width: root.rec ? 26px : (sh.pressed ? 50px : 58px);
+            width: Cam.recording ? 26px : (sh.pressed ? 50px : 58px);
             height: self.width;
-            border-radius: root.rec ? 6px : self.width / 2;
+            border-radius: Cam.recording ? 6px : self.width / 2;
             background: root.mode == 1 ? #ff3b30 : Theme.text;
             animate width, border-radius { duration: 220ms; easing: Theme.ease; }
         }
-        sh := TouchArea { clicked => { if (root.mode == 1) { root.rec = !root.rec; } } }
+        sh := TouchArea { clicked => {
+            if (root.mode == 1) { if (Cam.live) { Cam.record(!Cam.recording); } }
+            else if (Cam.live && !Cam.busy) { Cam.shoot(); }
+        } }
     }
     RoundButton {
         x: root.land ? root.cx - 22px : root.width - 76px;
         y: root.land ? root.height - 16px - 44px : root.cy - 22px;
         icon: Icons.flip;
+    }
+    if root.review: Rectangle {
+        background: #000000;
+        Image { width: parent.width; height: parent.height; source: Cam.last; image-fit: contain; }
+        TouchArea { clicked => { root.review = false; } }
     }
 }
 

@@ -20,6 +20,8 @@ pub mod ctl_battery;
 #[cfg(feature = "native")]
 pub mod ctl_wl;
 #[cfg(feature = "native")]
+pub mod ctl_camera;
+#[cfg(feature = "native")]
 pub mod ctl_browser;
 /// Web demo (no native browser): no websites on the home
 #[cfg(not(feature = "native"))]

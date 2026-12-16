@@ -4,12 +4,12 @@
 # build.sh, together with system/cheip-session; nothing is compiled here.
 pkgname=cheip-shell-rmx1921
 pkgver=0.6.34
-pkgrel=2
+pkgrel=3
 pkgdesc="Cheip OS shell for the realme XT (aarch64, msm DRM with the Adreno GPU)"
 url="https://cheipstudio.org"
 arch="aarch64"
 license="GPL-3.0-or-later"
-depends="bluez pipewire-spa-bluez hexagonrpcd libssc iio-sensor-proxy qrtr bootmac dbus doas umtprd mesa-dri-gallium mesa-egl mesa-gbm polkit xkeyboard-config gst-plugins-base gst-plugins-good alsa-utils qmi-utils"
+depends="bluez pipewire-spa-bluez hexagonrpcd libssc iio-sensor-proxy qrtr bootmac dbus doas umtprd mesa-dri-gallium mesa-egl mesa-gbm polkit xkeyboard-config gst-plugins-base gst-plugins-good alsa-utils qmi-utils libcamera-ipa pipewire-spa-libcamera libcamera-gstreamer"
 # The libraries the binary links (so:...), filled in by build.sh from its
 # ELF header so abuild can trace them into depends
 makedepends=""
@@ -43,6 +43,8 @@ source="
 	51-realme-xt-pro.conf
 	52-realme-xt-bluez.conf
 	cheip-sensors.service
+	hi846.yaml
+	53-cheip-camera.conf
 	"
 
 package() {
@@ -59,6 +61,8 @@ package() {
 	install -Dm644 "$srcdir"/ucm-HiFi.conf "$pkgdir"/usr/share/alsa/ucm2/realme/rmx1921/HiFi.conf
 	install -Dm644 "$srcdir"/51-realme-xt-pro.conf "$pkgdir"/usr/share/wireplumber/wireplumber.conf.d/51-realme-xt-pro.conf
 	install -Dm644 "$srcdir"/52-realme-xt-bluez.conf "$pkgdir"/usr/share/wireplumber/wireplumber.conf.d/52-realme-xt-bluez.conf
+	install -Dm644 "$srcdir"/53-cheip-camera.conf "$pkgdir"/usr/share/wireplumber/wireplumber.conf.d/53-cheip-camera.conf
+	install -Dm644 "$srcdir"/hi846.yaml "$pkgdir"/etc/libcamera/ipa/softisp/hi846.yaml
 	# sensors: hexagonrpcd serves the ADSP its sensor files (the folder itself comes from the phone's own vendor and persist partitions)
 	install -Dm644 "$srcdir"/cheip-sensors.service "$pkgdir"/usr/lib/systemd/system/cheip-sensors.service
 	install -Dm600 "$srcdir"/cheip.doas.conf "$pkgdir"/etc/doas.d/cheip.conf

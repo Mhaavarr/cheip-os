@@ -423,6 +423,21 @@ export global Notes {
 export global Cam {
     in property <bool> available: false;
     in property <string> message: "Camera sensor not supported on this model yet";
+    // the live picture (libcamera), there once the first frame came
+    in property <bool> live: false;
+    in property <image> preview;
+    // the last photo taken (its square next to the shutter)
+    in property <bool> has-last: false;
+    in property <image> last;
+    // a photo is being saved
+    in property <bool> busy: false;
+    // a video is being recorded, and for how long ("01:23")
+    in property <bool> recording: false;
+    in property <string> rec-time: "";
+    // flash for photos (lit while recording, in Video mode)
+    in-out property <bool> flash: false;
+    callback shoot();
+    callback record(bool);
 }
 
 export global Phone {

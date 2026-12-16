@@ -12,7 +12,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 ---
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
-@@ -0,0 +1,1226 @@
+@@ -0,0 +1,1227 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Device tree for the realme XT (RMX1921, project 19651), Snapdragon 712.
@@ -1164,7 +1164,8 @@ patch only creates new files and applies to any sdm670 kernel tree.
 + * Stock wiring: CCI master 0 at 0x22 (0x44 8-bit), CSIPHY 2, MCLK3 (GPIO 16)
 + * at 24 MHz, reset GPIO 30, vdda 2.8 V switched by GPIO 42 (shared with the
 + * front camera), vddd 1.2 V by GPIO 43, vddio pm660 L11.
-+ * The lane count is a guess: the stock value is in the vendor sensor module.
++ * 2 lanes: works whether the board wires 2 or 4 (the stock count is in the
++ * vendor sensor module); 4 would allow faster modes.
 + */
 +/ {
 +	cam_uw_vdda: regulator-cam-uw-vdda {
@@ -1196,7 +1197,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +
 +&camss_port2 {
 +	camss_endpoint2: endpoint {
-+		data-lanes = <0 1 2 3>;
++		data-lanes = <0 1>;
 +		remote-endpoint = <&cam_uw_endpoint>;
 +	};
 +};
@@ -1232,7 +1233,7 @@ patch only creates new files and applies to any sdm670 kernel tree.
 +
 +		port {
 +			cam_uw_endpoint: endpoint {
-+				data-lanes = <1 2 3 4>;
++				data-lanes = <1 2>;
 +				link-frequencies = /bits/ 64 <80000000 200000000>;
 +				remote-endpoint = <&camss_endpoint2>;
 +			};

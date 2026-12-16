@@ -1,0 +1,73 @@
+From: Cheip OS <cheip-os@users.noreply.github.com>
+Subject: [PATCH] media: i2c: hi846: check the lanes of the requested mode
+
+hi846_set_format() checked the lane count against the current mode before
+switching to the requested one. The start mode (640x480) has no 4-lane
+register list, so on a 4-lane link every format was refused with -EINVAL
+and the sensor could never leave 640x480. Check the requested mode.
+
+Found on the realme XT (RMX1921) ultra-wide camera.
+---
+diff --git a/drivers/media/i2c/hi846.c b/drivers/media/i2c/hi846.c
+index a3f77b8..830b2ff 100644
+--- a/drivers/media/i2c/hi846.c
++++ b/drivers/media/i2c/hi846.c
+@@ -1695,6 +1695,7 @@ static int hi846_set_format(struct v4l2_subdev *sd,
+ 	struct v4l2_mbus_framefmt *mf = &format->format;
+ 	struct i2c_client *client = v4l2_get_subdevdata(sd);
+ 	const struct hi846_datafmt *fmt = hi846_find_datafmt(mf->code);
++	const struct hi846_mode *mode;
+ 	u32 tgt_fps;
+ 	s32 vblank_def, h_blank;
+ 
+@@ -1709,20 +1710,6 @@ static int hi846_set_format(struct v4l2_subdev *sd,
+ 		return 0;
+ 	}
+ 
+-	if (hi846->nr_lanes == 2) {
+-		if (!hi846->cur_mode->reg_list_2lane.num_of_regs) {
+-			dev_err(&client->dev,
+-				"this mode is not supported for 2 lanes\n");
+-			return -EINVAL;
+-		}
+-	} else {
+-		if (!hi846->cur_mode->reg_list_4lane.num_of_regs) {
+-			dev_err(&client->dev,
+-				"this mode is not supported for 4 lanes\n");
+-			return -EINVAL;
+-		}
+-	}
+-
+ 	mutex_lock(&hi846->mutex);
+ 
+ 	if (hi846->streaming) {
+@@ -1730,12 +1717,25 @@ static int hi846_set_format(struct v4l2_subdev *sd,
+ 		return -EBUSY;
+ 	}
+ 
++	/*
++	 * Check the lane count against the requested mode, not the current
++	 * one: 640x480 (the start mode) has no 4-lane setup, so checking the
++	 * current mode refused every format on a 4-lane link.
++	 */
++	mode = v4l2_find_nearest_size(supported_modes,
++				      ARRAY_SIZE(supported_modes),
++				      width, height, mf->width, mf->height);
++	if (hi846->nr_lanes == 2 ? !mode->reg_list_2lane.num_of_regs :
++				   !mode->reg_list_4lane.num_of_regs) {
++		mutex_unlock(&hi846->mutex);
++		dev_err(&client->dev, "%ux%u is not supported for %u lanes\n",
++			mode->width, mode->height, hi846->nr_lanes);
++		return -EINVAL;
++	}
++
+ 	hi846->fmt = fmt;
+ 
+-	hi846->cur_mode =
+-		v4l2_find_nearest_size(supported_modes,
+-				       ARRAY_SIZE(supported_modes),
+-				       width, height, mf->width, mf->height);
++	hi846->cur_mode = mode;
+ 	dev_dbg(&client->dev, "%s: found mode: %dx%d\n", __func__,
+ 		hi846->cur_mode->width, hi846->cur_mode->height);
+ 

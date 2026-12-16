@@ -1,0 +1,103 @@
+From: Cheip OS <cheip-os@users.noreply.github.com>
+Subject: [PATCH] media: i2c: hi846: only offer modes the lane count supports
+
+640x480 has no 4-lane register list, but enum_frame_size listed it, the
+driver started in it, and set_format refused it. libcamera picked it and
+ended with a broken configuration. List only the modes the bus supports,
+start in the first of them, and map a request for an unsupported size to
+a supported mode instead of failing.
+
+Found on the realme XT (RMX1921) ultra-wide camera (4 lanes).
+---
+diff --git a/drivers/media/i2c/hi846.c b/drivers/media/i2c/hi846.c
+index 28a6528..f0bf9ed 100644
+--- a/drivers/media/i2c/hi846.c
++++ b/drivers/media/i2c/hi846.c
+@@ -1137,6 +1137,13 @@ static const struct hi846_mode supported_modes[] = {
+ 	}
+ };
+ 
++/* Not every mode has a register list for both lane counts. */
++static bool hi846_mode_supported(const struct hi846_mode *mode, u8 nr_lanes)
++{
++	return nr_lanes == 2 ? mode->reg_list_2lane.num_of_regs :
++			       mode->reg_list_4lane.num_of_regs;
++}
++
+ struct hi846_datafmt {
+ 	u32 code;
+ 	enum v4l2_colorspace colorspace;
+@@ -1734,12 +1741,18 @@ static int hi846_set_format(struct v4l2_subdev *sd,
+ 	mode = v4l2_find_nearest_size(supported_modes,
+ 				      ARRAY_SIZE(supported_modes),
+ 				      width, height, mf->width, mf->height);
+-	if (hi846->nr_lanes == 2 ? !mode->reg_list_2lane.num_of_regs :
+-				   !mode->reg_list_4lane.num_of_regs) {
+-		mutex_unlock(&hi846->mutex);
+-		dev_err(&client->dev, "%ux%u is not supported for %u lanes\n",
+-			mode->width, mode->height, hi846->nr_lanes);
+-		return -EINVAL;
++	if (!hi846_mode_supported(mode, hi846->nr_lanes)) {
++		unsigned int i;
++
++		/* The smallest supported mode at least as wide, or the largest. */
++		for (i = 0; i < ARRAY_SIZE(supported_modes); i++) {
++			if (!hi846_mode_supported(&supported_modes[i],
++						  hi846->nr_lanes))
++				continue;
++			mode = &supported_modes[i];
++			if (mode->width >= mf->width)
++				break;
++		}
+ 	}
+ 
+ 	hi846->fmt = fmt;
+@@ -1828,8 +1841,22 @@ static int hi846_enum_frame_size(struct v4l2_subdev *sd,
+ 				 struct v4l2_subdev_frame_size_enum *fse)
+ {
+ 	struct i2c_client *client = v4l2_get_subdevdata(sd);
++	struct hi846 *hi846 = to_hi846(sd);
++	const struct hi846_mode *mode = NULL;
++	unsigned int i, n = 0;
++
++	if (fse->pad)
++		return -EINVAL;
+ 
+-	if (fse->pad || fse->index >= ARRAY_SIZE(supported_modes))
++	for (i = 0; i < ARRAY_SIZE(supported_modes); i++) {
++		if (!hi846_mode_supported(&supported_modes[i], hi846->nr_lanes))
++			continue;
++		if (n++ == fse->index) {
++			mode = &supported_modes[i];
++			break;
++		}
++	}
++	if (!mode)
+ 		return -EINVAL;
+ 
+ 	if (fse->code != HI846_MEDIA_BUS_FORMAT) {
+@@ -1837,10 +1864,10 @@ static int hi846_enum_frame_size(struct v4l2_subdev *sd,
+ 		return -EINVAL;
+ 	}
+ 
+-	fse->min_width = supported_modes[fse->index].width;
+-	fse->max_width = supported_modes[fse->index].width;
+-	fse->min_height = supported_modes[fse->index].height;
+-	fse->max_height = supported_modes[fse->index].height;
++	fse->min_width = mode->width;
++	fse->max_width = mode->width;
++	fse->min_height = mode->height;
++	fse->max_height = mode->height;
+ 
+ 	dev_dbg(&client->dev, "%s: max width: %d max height: %d\n", __func__,
+ 		fse->max_width, fse->max_height);
+@@ -2095,6 +2122,9 @@ static int hi846_probe(struct i2c_client *client)
+ 		goto err_power_off;
+ 
+ 	hi846->cur_mode = &supported_modes[0];
++	while (!hi846_mode_supported(hi846->cur_mode, hi846->nr_lanes) &&
++	       hi846->cur_mode < &supported_modes[ARRAY_SIZE(supported_modes) - 1])
++		hi846->cur_mode++;
+ 
+ 	ret = hi846_init_controls(hi846);
+ 	if (ret) {

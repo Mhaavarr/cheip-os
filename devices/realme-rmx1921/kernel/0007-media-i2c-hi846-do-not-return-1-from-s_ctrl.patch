@@ -1,0 +1,31 @@
+From: Cheip OS <cheip-os@users.noreply.github.com>
+Subject: [PATCH] media: i2c: hi846: do not return 1 from s_ctrl
+
+hi846_set_ctrl() keeps the 1 from pm_runtime_get_if_in_use() in ret, and the
+exposure and vblank cases only set ret on an error. s_ctrl returned 1, so
+__v4l2_ctrl_handler_setup() failed in hi846_start_streaming(), the sensor was
+stopped and powered off, and hi846_set_stream() returned 1, which callers such
+as qcom-camss do not treat as an error: streaming "started" with the sensor off.
+
+Found on the realme XT (RMX1921) ultra-wide camera.
+---
+diff --git a/drivers/media/i2c/hi846.c b/drivers/media/i2c/hi846.c
+index 830b2ff..28a6528 100644
+--- a/drivers/media/i2c/hi846.c
++++ b/drivers/media/i2c/hi846.c
+@@ -1357,6 +1357,15 @@ static int hi846_set_ctrl(struct v4l2_ctrl *ctrl)
+ 	if (!ret || ret == -EAGAIN)
+ 		return 0;
+ 
++	/*
++	 * pm_runtime_get_if_in_use() returned 1. The exposure and vblank
++	 * cases only ever set ret on an error (hi846_write_reg_16()), so a
++	 * leftover 1 came back from s_ctrl: __v4l2_ctrl_handler_setup()
++	 * failed with 1 in hi846_start_streaming(), the sensor was powered
++	 * off again, and the caller saw no error (1 is not negative).
++	 */
++	ret = 0;
++
+ 	switch (ctrl->id) {
+ 	case V4L2_CID_ANALOGUE_GAIN:
+ 		ret = hi846_write_reg(hi846, HI846_REG_ANALOG_GAIN, ctrl->val);

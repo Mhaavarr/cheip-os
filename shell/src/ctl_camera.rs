@@ -250,7 +250,7 @@ struct Opts<'a> {
 fn start(o: &Opts) -> Result<Live, String> {
     // The ultra-wide's full mode is 1632x1224; the software ISP crops a 4 px
     // border, so 1624x1224 is the largest picture it gives. The main camera
-    // takes the largest the still-capture role offers (16 MP binned).
+    // takes the largest the still-capture role offers (3 MP for now).
     // async=false on the app sinks: the photo sink sees no frame until the
     // shutter opens its valve, and a live pipeline waiting for it to preroll
     // never started at all
@@ -474,7 +474,7 @@ fn fail(ui: &AppWindow, e: &str) {
 /// The resolution line over the picture
 fn info(lens: Option<Lens>, night: bool) -> String {
     let base = match lens {
-        Some(Lens::Main) => "16 MP · 4:3",
+        Some(Lens::Main) => "3 MP · 16:9",
         _ => "2 MP · 4:3",
     };
     if night {

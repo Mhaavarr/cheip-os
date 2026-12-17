@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cheip OS <cheip@localhost>
+Subject: [PATCH] media: qcom: camss: csid: do not lower the shared VFE clock
+
+On sdm670/sdm845 the CSID's clock list includes the VFE core clock,
+which the VFE has already set for the sensor's pixel rate. Powering
+up the CSID then put it back to its lowest rate (100 MHz), so the
+VFE's clock check failed with -EBUSY for fast sensors (the 64 MP
+S5KGW1 on the realme XT). Only raise such a clock, never lower it.
+
+---
+--- a/drivers/media/platform/qcom/camss/camss-csid.c
++++ b/drivers/media/platform/qcom/camss/camss-csid.c
+@@ -593,7 +593,12 @@
+ 				return ret;
+ 			}
+ 		} else if (clock->nfreqs) {
+-			clk_set_rate(clock->clk, clock->freq[0]);
++			/*
++			 * The VFE clock is shared with the VFE, which sets it
++			 * for the sensor pixel rate first: do not lower it.
++			 */
++			if (clk_get_rate(clock->clk) < clock->freq[0])
++				clk_set_rate(clock->clk, clock->freq[0]);
+ 		}
+ 	}
+ 

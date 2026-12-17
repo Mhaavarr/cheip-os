@@ -262,7 +262,8 @@ fn start(o: &Opts) -> Result<Live, String> {
     let ev = if o.night { "1.0" } else { "-0.3" };
     let name = o.lens.and_then(lens_id).map(|id| format!("camera-name=\"{id}\" ")).unwrap_or_default();
     let (role, caps) = match o.lens {
-        Some(Lens::Main) => ("src::stream-role=still-capture ", "video/x-raw,width=[640,4608],height=[480,3456]"),
+        // its largest picture: 16 MP once that mode works, 3 MP until then
+        Some(Lens::Main) => ("src::stream-role=still-capture ", "video/x-raw,width=4600,height=3456;video/x-raw,width=2296,height=1296"),
         _ => ("", "video/x-raw,width=1624,height=1224"),
     };
     let shot = if o.night {

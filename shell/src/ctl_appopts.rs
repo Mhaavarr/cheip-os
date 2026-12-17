@@ -77,6 +77,10 @@ fn options(ui: &AppWindow, id: &str) -> Vec<OptRow> {
             switch("notif", "Event reminders", "A notification before each event", notif_on("calendar")),
         ],
         "music" => vec![action("rescan", "Look for new songs", "Music, Downloads and Documents")],
+        "camera" => vec![
+            switch("cam_grid", "Grid lines", "Thirds on the picture, to line up a shot", pref("cam_grid").as_deref() != Some("0")),
+            choice("cam_quality", "Photo quality", "Photos are saved in Pictures, Camera; videos in Movies, Camera", &["High", "Standard"], num("cam_quality", 0)),
+        ],
         _ => vec![],
     }
 }
@@ -161,6 +165,10 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
                 ui.global::<crate::DetoxG>().set_night_auto(on);
                 save("detox_night", if on { "1".into() } else { "0".into() });
             }
+            "cam_grid" => {
+                ui.global::<crate::Cam>().set_grid(on);
+                save("cam_grid", if on { "1".into() } else { "0".into() });
+            }
             _ => {}
         }
         refresh(&ui);
@@ -175,6 +183,10 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
             "wx_unit" => {
                 save("wx_unit", i.to_string());
                 crate::ctl_weather::reapply(&ui);
+            }
+            "cam_quality" => {
+                save("cam_quality", i.to_string());
+                ui.global::<crate::Cam>().set_quality(i);
             }
             _ => {}
         }

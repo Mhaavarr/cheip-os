@@ -436,6 +436,9 @@ export global Cam {
     in property <string> rec-time: "";
     // flash for photos (lit while recording, in Video mode)
     in-out property <bool> flash: false;
+    // the camera's settings page: grid lines, photo quality (0 High, 1 Standard)
+    in property <bool> grid: true;
+    in property <int> quality: 0;
     callback shoot();
     callback record(bool);
 }

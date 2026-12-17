@@ -531,10 +531,10 @@ export component CameraApp inherits Rectangle {
         border-radius: 12px; background: #161616; clip: true;
         if Cam.live: Image { width: parent.width; height: parent.height; source: Cam.preview; image-fit: cover; }
         if Cam.busy: Rectangle { background: #ffffff60; }
-        Rectangle { x: parent.width / 3; width: 1px; background: #2c2c2c; }
-        Rectangle { x: parent.width * 2 / 3; width: 1px; background: #2c2c2c; }
-        Rectangle { y: parent.height / 3; height: 1px; background: #2c2c2c; }
-        Rectangle { y: parent.height * 2 / 3; height: 1px; background: #2c2c2c; }
+        if Cam.grid: Rectangle { x: parent.width / 3; width: 1px; background: #ffffff40; }
+        if Cam.grid: Rectangle { x: parent.width * 2 / 3; width: 1px; background: #ffffff40; }
+        if Cam.grid: Rectangle { y: parent.height / 3; height: 1px; background: #ffffff40; }
+        if Cam.grid: Rectangle { y: parent.height * 2 / 3; height: 1px; background: #ffffff40; }
         Rectangle { width: 64px; height: 64px; border-width: 1.5px; border-color: Theme.accent; border-radius: 10px; }
         if !Cam.available || (!Cam.live && Cam.message != ""): Text {
             y: parent.height - (root.land ? 84px : 40px); width: parent.width;

@@ -86,19 +86,25 @@ fn with_cam(f: impl FnOnce(&Cam) + Send + 'static) {
 }
 
 /// The pipeline; with `video` it also records into that file
-fn start(video: Option<&PathBuf>) -> Result<Live, String> {
+fn start(video: Option<&PathBuf>, quality: i32) -> Result<Live, String> {
     // The sensor's full mode is 1632x1224; the software ISP crops a 4 px
     // border, so 1624x1224 is the largest picture it gives
     // async=false on the app sinks: the photo sink sees no frame until the
     // shutter opens its valve, and a live pipeline waiting for it to preroll
     // never started at all
+    // The sensor sits a quarter turn round in the phone: every branch turns
+    // its pictures clockwise, after shrinking them (cheap), so photos and
+    // videos come out upright with the phone held normally. The colour
+    // settings lift libcamera's plain software processing a little
     let mut desc = format!(
-        "libcamerasrc ! video/x-raw,width=1624,height=1224 ! tee name=t \
+        "libcamerasrc contrast=1.15 saturation=1.25 sharpness=1.0 exposure-value=-0.3 \
+            ! video/x-raw,width=1624,height=1224 ! tee name=t \
          t. ! queue leaky=downstream max-size-buffers=1 ! videoconvert ! videoscale \
             ! video/x-raw,format=RGBA,width={VIEW_W},pixel-aspect-ratio=1/1 \
+            ! videoflip method=clockwise \
             ! appsink name=view max-buffers=1 drop=true sync=false async=false \
          t. ! queue leaky=downstream max-size-buffers=1 ! valve name=shot drop=true drop-mode=forward-sticky-events \
-            ! videoconvert ! jpegenc quality=92 \
+            ! videoconvert ! videoflip method=clockwise ! jpegenc quality={quality} \
             ! appsink name=jpeg max-buffers=1 drop=true sync=false async=false"
     );
     if let Some(path) = video {
@@ -108,6 +114,7 @@ fn start(video: Option<&PathBuf>) -> Result<Live, String> {
         desc.push_str(&format!(
             " t. ! queue max-size-time=2000000000 max-size-buffers=0 max-size-bytes=0 \
                 ! videoconvert ! videoscale ! video/x-raw,format=I420,width=960,height=720 \
+                ! videoflip method=clockwise \
                 ! x264enc speed-preset=ultrafast tune=zerolatency bitrate=4000 key-int-max=60 \
                 ! h264parse ! queue ! mp4mux name=mux fragment-duration=1000 \
                 ! filesink name=file location=\"{}\" \
@@ -216,7 +223,9 @@ fn fail(ui: &AppWindow, e: &str) {
 }
 
 fn launch(ui: &AppWindow, video: Option<&PathBuf>) {
-    match start(video) {
+    // Settings > Photo quality: High (the default) or Standard (smaller files)
+    let quality = if ui.global::<Cam>().get_quality() == 1 { 80 } else { 92 };
+    match start(video, quality) {
         Ok(live) => {
             let c = ui.global::<Cam>();
             c.set_message("".into());
@@ -318,6 +327,14 @@ pub fn wire(ui: &AppWindow) {
         return;
     }
     let c = ui.global::<Cam>();
+    // the settings page's choices, kept from last time
+    if let Some(st) = crate::controller::shared() {
+        if let Ok(s) = st.try_borrow() {
+            let p = &s.store.data.prefs;
+            c.set_grid(p.get("cam_grid").is_none_or(|v| v != "0"));
+            c.set_quality(p.get("cam_quality").and_then(|v| v.parse().ok()).unwrap_or(0));
+        }
+    }
     c.on_shoot(|| {
         let Some(ui) = ui_handle() else { return };
         if LIVE.with(|l| l.borrow().is_none()) {

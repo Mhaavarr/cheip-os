@@ -1,0 +1,111 @@
+From 3afc9e1bbca6456f5c0263276b96e1c29a51cd9b Mon Sep 17 00:00:00 2001
+From: Cheip OS <cheip@localhost>
+Date: Thu, 17 Dec 2026 20:42:58 +0530
+Subject: [PATCH] arm64: dts: qcom: realme-rmx1921: add the main camera
+
+Samsung S5KGW1 on CCI master 1, CSIPHY 1 in C-PHY mode with 3 trios,
+wired as the stock firmware does.
+---
+ .../boot/dts/qcom/sdm710-realme-rmx1921.dts   | 82 ++++++++++++++++++-
+ 1 file changed, 80 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
+index 34f8efa..31eee7f 100644
+--- a/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
++++ b/arch/arm64/boot/dts/qcom/sdm710-realme-rmx1921.dts
+@@ -1188,8 +1188,8 @@
+ };
+ 
+ &cci {
+-	pinctrl-0 = <&cci0_default>;
+-	pinctrl-1 = <&cci0_sleep>;
++	pinctrl-0 = <&cci0_default &cci1_default>;
++	pinctrl-1 = <&cci0_sleep &cci1_sleep>;
+ 	pinctrl-names = "default", "sleep";
+ 
+ 	status = "okay";
+@@ -1225,3 +1225,81 @@
+ 		};
+ 	};
+ };
++
++/*
++ * Main rear camera: Samsung S5KGW1 (64 MP), stock slot 0 (sensor id 0x0971).
++ * Stock wiring: CCI master 1 at 0x10 (0x20 8-bit), CSIPHY 1, MCLK1 (GPIO 14)
++ * at 24 MHz, reset GPIO 28, vana 2.9 V by GPIO 29, vdig 1.05 V by GPIO 41
++ * (shared with the front camera), "custom1" 1.8 V by GPIO 27.
++ * MIPI CSI-2 C-PHY with 3 trios: stock module config (sunny_s5kgw1 and
++ * qtech_s5kgw1) has laneAssign 0x0210, the 3-phase flag set, 3 lanes.
++ */
++/ {
++	cam_main_vana: regulator-cam-main-vana {
++		compatible = "regulator-fixed";
++		regulator-name = "cam_main_vana";
++		regulator-min-microvolt = <2900000>;
++		regulator-max-microvolt = <2900000>;
++		gpio = <&tlmm 29 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++	};
++
++	cam_rear_vdig: regulator-cam-rear-vdig {
++		compatible = "regulator-fixed";
++		regulator-name = "cam_rear_vdig";
++		regulator-min-microvolt = <1050000>;
++		regulator-max-microvolt = <1050000>;
++		gpio = <&tlmm 41 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++	};
++
++	cam_main_vcustom: regulator-cam-main-vcustom {
++		compatible = "regulator-fixed";
++		regulator-name = "cam_main_vcustom";
++		regulator-min-microvolt = <1800000>;
++		regulator-max-microvolt = <1800000>;
++		gpio = <&tlmm 27 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++	};
++};
++
++&camss_port1 {
++	camss_endpoint1: endpoint {
++		bus-type = <1>; /* MEDIA_BUS_TYPE_CSI2_CPHY */
++		data-lanes = <0 1 2>;
++		remote-endpoint = <&cam_main_endpoint>;
++	};
++};
++
++&cci_i2c1 {
++	camera@10 {
++		compatible = "samsung,s5kgw1";
++		reg = <0x10>;
++
++		clocks = <&camcc CAM_CC_MCLK1_CLK>;
++		assigned-clocks = <&camcc CAM_CC_MCLK1_CLK>;
++		assigned-clock-rates = <24000000>;
++
++		reset-gpios = <&tlmm 28 GPIO_ACTIVE_LOW>;
++
++		vio-supply = <&vreg_l11a_1p8>;
++		vana-supply = <&cam_main_vana>;
++		vdig-supply = <&cam_rear_vdig>;
++		vcustom-supply = <&cam_main_vcustom>;
++
++		pinctrl-0 = <&cam_mclk1_default>;
++		pinctrl-names = "default";
++
++		rotation = <90>;
++		orientation = <1>; /* back */
++
++		port {
++			cam_main_endpoint: endpoint {
++				bus-type = <1>; /* MEDIA_BUS_TYPE_CSI2_CPHY */
++				data-lanes = <1 2 3>;
++				link-frequencies = /bits/ 64 <897750000 460845000>;
++				remote-endpoint = <&camss_endpoint1>;
++			};
++		};
++	};
++};
+-- 
+2.55.0.windows.5
+

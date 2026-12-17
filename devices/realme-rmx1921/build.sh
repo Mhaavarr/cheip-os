@@ -114,6 +114,8 @@ CONFIG_BATTERY_BQ27XXX=m
 CONFIG_BATTERY_BQ27XXX_I2C=m
 # realme XT: ultra-wide camera Hynix Hi-846 (CCI 0 at 0x22, CSIPHY 2)
 CONFIG_VIDEO_HI846=m
+# realme XT: main camera Samsung S5KGW1 (CCI 1 at 0x10, CSIPHY 1, C-PHY), kernel/0018
+CONFIG_VIDEO_S5KGW1=m
 KC
 pmbootstrap checksum "$KPKG"
 cp "$KAPK" "$CHEIP_OUT/kernel-APKBUILD.txt"

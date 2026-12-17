@@ -50,7 +50,7 @@ new file mode 100644
 index 0000000..3beea1b
 --- /dev/null
 +++ b/drivers/media/i2c/s5kgw1.c
-@@ -0,0 +1,3680 @@
+@@ -0,0 +1,3676 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Samsung S5KGW1 64 MP image sensor (ISOCELL GW1), MIPI CSI-2 C-PHY, 3 trios
@@ -114,10 +114,6 @@ index 0000000..3beea1b
 +static unsigned int init_set;
 +module_param(init_set, uint, 0644);
 +MODULE_PARM_DESC(init_set, "stock init settings to use: 0 full (default), 1 short");
-+
-+static bool big_modes;
-+module_param(big_modes, bool, 0444);
-+MODULE_PARM_DESC(big_modes, "also offer the 4608-wide modes (not working yet)");
 +
 +/* stock initSettings[0], with the full firmware patch (part 1) */
 +static const struct cci_reg_sequence s5kgw1_init_full_a[] = {
@@ -3134,13 +3130,17 @@ index 0000000..3beea1b
 +};
 +
 +/*
++ * The pixel rates are the sensor's own (line length x frame length x the
++ * stock frame rate, which matches what the phone measures); the stock
++ * outputPixelClock is the CSI-2 output rate and gives the link frequencies.
++ *
 + * C-PHY link frequency, as camss uses it (half the symbol rate): the pixel
 + * rate times 10 bits over 3 trios gives the bit rate of each trio, and C-PHY
 + * carries 16 bits in 7 symbols
 + */
 +static const s64 s5kgw1_link_freqs[] = {
-+	897750000,	/* 1231.2 Mpixel/s */
-+	460845000,	/* 632.016 Mpixel/s */
++	897750000,	/* 1231.2 Mpixel/s output */
++	460845000,	/* 632.016 Mpixel/s output */
 +};
 +
 +static const struct s5kgw1_mode s5kgw1_modes[] = {
@@ -3153,29 +3153,25 @@ index 0000000..3beea1b
 +		.regs = s5kgw1_mode_2304x1296,
 +		.num_regs = ARRAY_SIZE(s5kgw1_mode_2304x1296),
 +	},
-+	/*
-+	 * The 4608-wide modes stream torn frames over C-PHY so far: offered only
-+	 * with the big_modes parameter, for testing
-+	 */
 +	{
 +		.width = 4608, .height = 3456,
-+		.hts = 10560, .vts = 3632,
-+		.pixel_rate = 1231200000, .link_freq_index = 0,
++		.hts = 10560, .vts = 6053,	/* 30 fps; stock 3632 = 50 fps */
++		.pixel_rate = 1917696000, .link_freq_index = 0,
 +		.crop = { 0, 0, 9216, 6912 },
 +		.regs = s5kgw1_mode_4608x3456,
 +		.num_regs = ARRAY_SIZE(s5kgw1_mode_4608x3456),
 +	},
 +	{
 +		.width = 4608, .height = 2592,
-+		.hts = 10560, .vts = 3028,
-+		.pixel_rate = 1231200000, .link_freq_index = 0,
++		.hts = 10560, .vts = 6053,	/* 30 fps; stock 3028 = 60 fps */
++		.pixel_rate = 1917696000, .link_freq_index = 0,
 +		.crop = { 0, 864, 9216, 5184 },
 +		.regs = s5kgw1_mode_4608x2592,
 +		.num_regs = ARRAY_SIZE(s5kgw1_mode_4608x2592),
 +	},
 +};
 +
-+#define S5KGW1_NUM_MODES	(big_modes ? ARRAY_SIZE(s5kgw1_modes) : 1)
++#define S5KGW1_NUM_MODES	ARRAY_SIZE(s5kgw1_modes)
 +
 +#define S5KGW1_MBUS_CODE	MEDIA_BUS_FMT_SGRBG10_1X10
 +

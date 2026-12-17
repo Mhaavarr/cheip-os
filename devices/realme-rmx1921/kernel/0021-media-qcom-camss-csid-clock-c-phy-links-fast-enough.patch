@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cheip OS <cheip@localhost>
+Subject: [PATCH] media: qcom: camss: csid: clock C-PHY links fast enough
+
+The CSID clock is picked as link_freq / 4, which fits four D-PHY lanes
+(8 bits per link clock) into the CSID's 32 bits per clock. A C-PHY
+trio carries 2 * 16 / 7 bits per link clock, so three trios bring 1.7x
+more: at 897.75 MHz the S5KGW1's 12.3 Gbit/s needed 385 MHz and got
+384 MHz, and its 4608-wide frames arrived with lines missing. Size the
+clock from the C-PHY bit rate instead.
+
+---
+--- a/drivers/media/platform/qcom/camss/camss-csid.c
++++ b/drivers/media/platform/qcom/camss/camss-csid.c
+@@ -563,6 +563,15 @@
+ 			u64 min_rate = link_freq / 4;
+ 			long rate;
+ 
++			/*
++			 * link_freq / 4 fits 4 D-PHY lanes (8 bits per link
++			 * clock) into the CSID's 32 bits a clock. A C-PHY trio
++			 * carries 2 * 16 / 7 bits per link clock.
++			 */
++			if (cphy)
++				min_rate = div_u64((u64)link_freq * csid->phy.lane_cnt * 2 * 16,
++						   7 * 32);
++
+ 			camss_add_clock_margin(&min_rate);
+ 
+ 			for (j = 0; j < clock->nfreqs; j++)

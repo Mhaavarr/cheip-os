@@ -250,7 +250,7 @@ struct Opts<'a> {
 fn start(o: &Opts) -> Result<Live, String> {
     // The ultra-wide's full mode is 1632x1224; the software ISP crops a 4 px
     // border, so 1624x1224 is the largest picture it gives. The main camera
-    // takes the largest the still-capture role offers (3 MP for now).
+    // takes the largest the still-capture role offers (16 MP binned).
     // async=false on the app sinks: the photo sink sees no frame until the
     // shutter opens its valve, and a live pipeline waiting for it to preroll
     // never started at all
@@ -262,7 +262,7 @@ fn start(o: &Opts) -> Result<Live, String> {
     let ev = if o.night { "1.0" } else { "-0.3" };
     let name = o.lens.and_then(lens_id).map(|id| format!("camera-name=\"{id}\" ")).unwrap_or_default();
     let (role, caps) = match o.lens {
-        // its largest picture: 16 MP once that mode works, 3 MP until then
+        // its largest picture (16 MP), or the 3 MP mode if the sensor offers only that
         Some(Lens::Main) => ("src::stream-role=still-capture ", "video/x-raw,width=4600,height=3456;video/x-raw,width=2296,height=1296"),
         _ => ("", "video/x-raw,width=1624,height=1224"),
     };
@@ -475,7 +475,7 @@ fn fail(ui: &AppWindow, e: &str) {
 /// The resolution line over the picture
 fn info(lens: Option<Lens>, night: bool) -> String {
     let base = match lens {
-        Some(Lens::Main) => "3 MP · 16:9",
+        Some(Lens::Main) => "16 MP · 4:3",
         _ => "2 MP · 4:3",
     };
     if night {

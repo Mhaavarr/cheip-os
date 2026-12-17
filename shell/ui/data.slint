@@ -420,6 +420,9 @@ export global Notes {
     callback close-list(int);
 }
 
+// a photo or video in the camera's gallery
+export struct CamShot { thumb: image, video: bool, ready: bool }
+
 export global Cam {
     in property <bool> available: false;
     in property <string> message: "Camera sensor not supported on this model yet";
@@ -439,8 +442,37 @@ export global Cam {
     // the camera's settings page: grid lines, photo quality (0 High, 1 Standard)
     in property <bool> grid: true;
     in property <int> quality: 0;
+    // 0 Photo, 1 Video, 2 Night
+    in-out property <int> mode: 0;
+    // the line over the picture ("16 MP · 4:3")
+    in property <string> info: "";
+    // the zoom shown: 0.5 the ultra-wide, 1 the main camera, up to 4
+    in property <float> zoom: 1.0;
+    // both lenses there: the 0.5x button
+    in property <bool> has-wide: false;
+    // self-timer seconds (0 off, 3, 10), the count running down
+    in-out property <int> timer: 0;
+    in property <int> countdown: 0;
+    // night photo: frames gathered so far (0..1)
+    in property <float> night-progress: 0;
+    // the gallery: every photo and video, newest first
+    in property <bool> gallery: false;
+    in property <[CamShot]> shots;
+    in property <bool> viewing: false;
+    in property <int> view-index: 0;
+    in property <image> view-image;
+    in property <bool> view-video: false;
+    in property <bool> view-playing: false;
+    in property <string> view-name: "";
     callback shoot();
     callback record(bool);
+    callback zoom-to(float);
+    callback open-gallery();
+    callback close-gallery();
+    callback view(int);
+    callback close-view();
+    callback play();
+    callback delete-shot();
 }
 
 export global Phone {

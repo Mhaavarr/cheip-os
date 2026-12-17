@@ -1,0 +1,2000 @@
+  * unit policy has changed for cosmic-greeter.service
+  *   no unit file found, skipping
+  * unit policy has changed for cros-keyboard-map.service
+  *   no unit file found, skipping
+  * unit policy has changed for cups.path
+  *   no unit file found, skipping
+  * unit policy has changed for cups.socket
+  *   no unit file found, skipping
+  * unit policy has changed for dbus-broker.service
+  * Created symlink '/etc/systemd/system/dbus.service' → '/usr/lib/systemd/system/dbus-broker.service'.
+  * unit policy has changed for diag-router.service
+  *   no unit file found, skipping
+  * unit policy has changed for drkonqi-coredump-processor@.service
+  * unit policy has changed for call-audio-idle-suspend-workaround.service
+  *   no unit file found, skipping
+  * unit policy has changed for cellbroadcastd.service
+  *   no unit file found, skipping
+  * unit policy has changed for clampazzo.path
+  *   no unit file found, skipping
+  * unit policy has changed for dbus-broker.service
+  * Created symlink '/etc/systemd/user/dbus.service' → '/usr/lib/systemd/user/dbus-broker.service'.
+  * unit policy has changed for dbus.socket
+  * unit policy has changed for decky-loader.service
+  *   no unit file found, skipping
+  * unit policy has changed for drkonqi-coredump-launcher.socket
+  *   no unit file found, skipping
+  * unit policy has changed for fbd-alert-slider.service
+  *   no unit file found, skipping
+  * unit policy has changed for gnome-clocks.service
+  *   no unit file found, skipping
+  * unit policy has changed for gnome-keyring-daemon.service
+  *   no unit file found, skipping
+  * unit policy has changed for gnome-keyring-daemon.socket
+  *   no unit file found, skipping
+  * unit policy has changed for io.github.kolunmi.Bazaar.service
+  *   no unit file found, skipping
+  * unit policy has changed for mmsd-tng.service
+  *   no unit file found, skipping
+  * unit policy has changed for mobi.phosh.PhoshTour-first-login.service
+  *   no unit file found, skipping
+  * unit policy has changed for obex.service
+  *   no unit file found, skipping
+  * unit policy has changed for phosh-os-updater.service
+  *   no unit file found, skipping
+  * unit policy has changed for pipewire-pulse.socket
+  *   no unit file found, skipping
+  * unit policy has changed for pipewire.socket
+  *   no unit file found, skipping
+  * unit policy has changed for pulseaudio.socket
+  *   no unit file found, skipping
+  * unit policy has changed for sm.puri.Chatty-daemon.service
+  *   no unit file found, skipping
+  * unit policy has changed for steamos-manager.service
+  *   no unit file found, skipping
+  * unit policy has changed for systemd-tmpfiles-clean.timer
+  * Created symlink '/etc/systemd/user/timers.target.wants/systemd-tmpfiles-clean.timer' → '/usr/lib/systemd/user/systemd-tmpfiles-clean.timer'.
+  * unit policy has changed for udiskie.service
+  *   no unit file found, skipping
+  * unit policy has changed for usb-moded-notify.service
+  *   no unit file found, skipping
+  * unit policy has changed for vvmd.service
+  *   no unit file found, skipping
+  * unit policy has changed for wireplumber.service
+  *   no unit file found, skipping
+  * unit policy has changed for xdg-desktop-portal-rewrite-launchers.service
+  *   no unit file found, skipping
+  * unit policy has changed for xdg-user-dirs.service
+  *   no unit file found, skipping
+  * unit policy has changed for xfce4-notifyd.service
+  *   no unit file found, skipping
+  * unit policy has changed for xfconfd.service
+  *   no unit file found, skipping
+( 97/100) Installing inotify-tools-libs (4.25.9.0-r0)
+( 98/100) Installing inotify-tools (4.25.9.0-r0)
+( 99/100) Installing flock (2.42.4-r4)
+(100/100) Installing postmarketos-base-apk-systemd (96-r0)
+Executing busybox-1.38.0-r9.trigger
+Executing glib-2.90.2-r0.trigger
+Executing dbus-99991.16.4-r0.trigger
+Executing systemd-udevd-263_rc2-r0.trigger
+* Running udevadm control --reload...
+* Running in chroot, ignoring request.
+* Running systemd-hwdb update...
+Executing cracklib-2.10.3-r2.trigger
+Executing systemd-journald-263_rc2-r0.trigger
+* Running journalctl --update-catalog...
+Executing systemd-263_rc2-r0.trigger
+* Running systemd-sysusers...
+* Creating group 'empower' with GID 998.
+* Creating group 'clock' with GID 997.
+* Creating group 'sgx' with GID 996.
+* Creating group 'systemd-journal' with GID 995.
+* Creating group 'systemd-coredump' with GID 994.
+* Creating user 'systemd-coredump' (systemd Core Dumper) with UID 994 and GID 994.
+* Creating group 'systemd-oom' with GID 993.
+* Creating user 'systemd-oom' (systemd Userspace OOM Killer) with UID 993 and GID 993.
+* Creating group 'systemd-resolve' with GID 992.
+* Creating user 'systemd-resolve' (systemd Resolver) with UID 992 and GID 992.
+* Creating group 'systemd-timesync' with GID 991.
+* Creating user 'systemd-timesync' (systemd Time Synchronization) with UID 991 and GID 991.
+* Skipping other triggers because systemd isn't running
+Executing postmarketos-base-systemd-96-r0.trigger
+* Applying presets to new system units...
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report-netstat.socket' → '/usr/lib/systemd/system/systemd-report-netstat.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report-sign-plain.socket' → '/usr/lib/systemd/system/systemd-report-sign-plain.socket'.
+* Created symlink '/etc/systemd/system/getty.target.wants/getty@tty1.service' → '/usr/lib/systemd/system/getty@.service'.
+* Created symlink '/etc/systemd/system/dbus-org.freedesktop.oom1.service' → '/usr/lib/systemd/system/systemd-oomd.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/systemd-oomd.service' → '/usr/lib/systemd/system/systemd-oomd.service'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-oomd.socket' → '/usr/lib/systemd/system/systemd-oomd.socket'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/rtkit-daemon.service' → '/usr/lib/systemd/system/rtkit-daemon.service'.
+* Created symlink '/etc/systemd/system/factory-reset.target.wants/systemd-efivars-clear.service' → '/usr/lib/systemd/system/systemd-efivars-clear.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/remote-fs.target' → '/usr/lib/systemd/system/remote-fs.target'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report-sign-tsm.socket' → '/usr/lib/systemd/system/systemd-report-sign-tsm.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-sysupdate-notify-sysext.socket' → '/usr/lib/systemd/system/systemd-sysupdate-notify-sysext.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report-sign-tpm2.socket' → '/usr/lib/systemd/system/systemd-report-sign-tpm2.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-journalctl-metrics.socket' → '/usr/lib/systemd/system/systemd-journalctl-metrics.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report.socket' → '/usr/lib/systemd/system/systemd-report.socket'.
+* Created symlink '/etc/systemd/system/sysinit.target.wants/systemd-coredumpd.service' → '/usr/lib/systemd/system/systemd-coredumpd.service'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-sysupdate-notify-pcrlock.socket' → '/usr/lib/systemd/system/systemd-sysupdate-notify-pcrlock.socket'.
+* Created symlink '/etc/systemd/system/sysinit.target.wants/systemd-pstore.service' → '/usr/lib/systemd/system/systemd-pstore.service'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-journald-metrics.socket' → '/usr/lib/systemd/system/systemd-journald-metrics.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-sysupdate-notify-bootctl.socket' → '/usr/lib/systemd/system/systemd-sysupdate-notify-bootctl.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report-basic.socket' → '/usr/lib/systemd/system/systemd-report-basic.socket'.
+* Created symlink '/etc/systemd/system/dbus-org.freedesktop.timesync1.service' → '/usr/lib/systemd/system/systemd-timesyncd.service'.
+* Created symlink '/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service' → '/usr/lib/systemd/system/systemd-timesyncd.service'.
+* Removed '/etc/systemd/system/sockets.target.wants/systemd-oomd.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report-power-source.socket' → '/usr/lib/systemd/system/systemd-report-power-source.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report-cgroup.socket' → '/usr/lib/systemd/system/systemd-report-cgroup.socket'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/remote-integritysetup.target' → '/usr/lib/systemd/system/remote-integritysetup.target'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/remote-veritysetup.target' → '/usr/lib/systemd/system/remote-veritysetup.target'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/remote-cryptsetup.target' → '/usr/lib/systemd/system/remote-cryptsetup.target'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-mountfsd.socket' → '/usr/lib/systemd/system/systemd-mountfsd.socket'.
+* Created symlink '/etc/systemd/system/sysinit.target.wants/systemd-boot-clear-sysfail.service' → '/usr/lib/systemd/system/systemd-boot-clear-sysfail.service'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report-hwmon.socket' → '/usr/lib/systemd/system/systemd-report-hwmon.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-nsresourced.socket' → '/usr/lib/systemd/system/systemd-nsresourced.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report-files.socket' → '/usr/lib/systemd/system/systemd-report-files.socket'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/resolv-conf-stub-link.service' → '/usr/lib/systemd/system/resolv-conf-stub-link.service'.
+* Created symlink '/etc/systemd/system/sysinit.target.wants/systemd-confext.service' → '/usr/lib/systemd/system/systemd-confext.service'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report-diskhealth.socket' → '/usr/lib/systemd/system/systemd-report-diskhealth.socket'.
+* Created symlink '/etc/systemd/system/factory-reset.target.wants/systemd-tpm2-clear.service' → '/usr/lib/systemd/system/systemd-tpm2-clear.service'.
+* Created symlink '/etc/systemd/system/sysinit.target.wants/systemd-boot-update.service' → '/usr/lib/systemd/system/systemd-boot-update.service'.
+* Created symlink '/etc/systemd/system/dbus-org.freedesktop.resolve1.service' → '/usr/lib/systemd/system/systemd-resolved.service'.
+* Created symlink '/etc/systemd/system/sysinit.target.wants/systemd-resolved.service' → '/usr/lib/systemd/system/systemd-resolved.service'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-resolved-varlink.socket' → '/usr/lib/systemd/system/systemd-resolved-varlink.socket'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-resolved-monitor.socket' → '/usr/lib/systemd/system/systemd-resolved-monitor.socket'.
+* Created symlink '/etc/systemd/system/sysinit.target.wants/systemd-sysext.service' → '/usr/lib/systemd/system/systemd-sysext.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/apk-inhibit.path' → '/usr/lib/systemd/system/apk-inhibit.path'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-report-diskspace.socket' → '/usr/lib/systemd/system/systemd-report-diskspace.socket'.
+* Applying presets to new user units...
+* Created symlink '/etc/systemd/user/basic.target.wants/systemd-tmpfiles-setup.service' → '/usr/lib/systemd/user/systemd-tmpfiles-setup.service'.
+OK: 89.4 MiB in 114 packages
+(082011) [18:26:21] Attempting to build: sudo-rs, lang, font-droid, font-droid-nonlatin, font-twemoji, postmarketos-base-nofde, cheip-shell-rmx1921, postmarketos-ui-console, device-realme-rmx1921, postmarketos-base
+(082011) [18:26:21] sudo-rs: picked provider(s) with highest priority 90: sudo-rs
+(082011) [18:26:21] aarch64/postmarketos-base-nofde: Generating dependency tree
+(082011) [18:26:21] aarch64/cheip-shell-rmx1921: Generating dependency tree
+(082011) [18:26:21] dbus: picked provider(s) with highest priority 1: dbus
+(082011) [18:26:21] dbus: picked provider(s) with highest priority 1: dbus
+(082011) [18:26:21] aarch64/polkit: marked for build
+(082011) [18:26:21] so:libudev.so.1: picked provider(s) with highest priority 100: systemd-udevd, eudev-libs
+(082011) [18:26:21] so:libudev.so.1: has multiple providers (systemd-udevd, eudev-libs), picked shortest: eudev-libs
+(082011) [18:26:21] systemd: picked provider(s) with highest priority 100: systemd
+(082011) [18:26:21] aarch64/postmarketos-ui-console: Generating dependency tree
+(082011) [18:26:21] aarch64/device-realme-rmx1921: Generating dependency tree
+(082011) [18:26:21] Build is necessary for package 'device-realme-rmx1921': No binary package available
+(082011) [18:26:21] alsa-ucm-conf: picked provider(s) with highest priority 10: alsa-ucm-conf
+(082011) [18:26:21] aarch64/alsa-utils: marked for build
+(082011) [18:26:21] linux-firmware-ath10k: picked provider(s) with highest priority 1: linux-firmware-ath10k
+(082011) [18:26:21] aarch64/postmarketos-base: marked for build
+(082011) [18:26:21] linux-firmware-ath10k: picked provider(s) with highest priority 1: linux-firmware-ath10k
+(082011) [18:26:21] Building 1 package
+(082011) [18:26:21]    * edge/device-realme-rmx1921
+(082011) [18:26:21] => (1/1) edge/device-realme-rmx1921: Installing dependencies
+(082011) [18:26:21] Initializing aarch64 buildroot
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev
+(082011) [18:26:21] % sudo mount -t tmpfs -o size=1M,noexec,dev tmpfs /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev
+(082011) [18:26:21] % sudo ln -s /proc/self/fd/0 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/stdin
+(082011) [18:26:21] % sudo ln -s /proc/self/fd/1 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/stdout
+(082011) [18:26:21] % sudo ln -s /proc/self/fd/2 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/stderr
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/pts /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/shm
+(082011) [18:26:21] % sudo mount -t tmpfs -o nodev,nosuid,noexec tmpfs /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/shm
+(082011) [18:26:21] % sudo mount -t devpts -o ptmxmode=0666 devpts /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/pts
+(082011) [18:26:21] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/null c 1 3
+(082011) [18:26:21] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/null
+(082011) [18:26:21] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/zero c 1 5
+(082011) [18:26:21] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/zero
+(082011) [18:26:21] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/full c 1 7
+(082011) [18:26:21] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/full
+(082011) [18:26:21] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/random c 1 8
+(082011) [18:26:21] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/random
+(082011) [18:26:21] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/urandom c 1 9
+(082011) [18:26:21] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/urandom
+(082011) [18:26:21] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/tty c 5 0
+(082011) [18:26:21] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/tty
+(082011) [18:26:21] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/ptmx c 5 2
+(082011) [18:26:21] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/ptmx
+(082011) [18:26:21] % sudo ln -sf /proc/self/fd /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/proc
+(082011) [18:26:21] % sudo mount --bind /proc /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/proc
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/sys
+(082011) [18:26:21] % sudo mount --bind /sys /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/sys
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/var/cache/apk
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_apk_aarch64 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/var/cache/apk
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/appstream-data
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_appstream/aarch64/edge /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/appstream-data
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/ccache
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_ccache_aarch64 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/ccache
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/var/cache/distfiles
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_distfiles /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/var/cache/distfiles
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/git
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_git /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/git
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/go
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_go /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/go
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/rust
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_rust /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/rust
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/abuild-config
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/config_abuild /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/abuild-config
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/etc/apk/keys
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/config_apk_keys /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/etc/apk/keys
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/sccache
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_sccache /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/sccache
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/netboot
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/images_netboot /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/netboot
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/packages
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/packages /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/packages
+(082011) [18:26:21] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/usr/bin
+(082011) [18:26:21] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/usr/bin/qemu-aarch64-static
+(082011) [18:26:21] % sudo mount --bind /home/runner/.local/var/pmbootstrap/chroot_native/usr/bin/qemu-aarch64 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/usr/bin/qemu-aarch64-static
+(082011) [18:26:21] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/in-pmbootstrap
+(082011) [18:26:22] sigfilename: sbin/apk.static.SIGN.RSA.sha256.alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub
+(082011) [18:26:22] sigkey: alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub
+(082011) [18:26:22] extracted: /tmp/pmbootstrap9tgvxut3apk
+(082011) [18:26:22] extracted: /tmp/pmbootstrape1c5rc0wsig
+(082011) [18:26:22] Verify apk.static signature with /home/runner/pmbootstrap/pmb/data/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub
+(082011) [18:26:22] % openssl dgst -sha256 -verify /home/runner/pmbootstrap/pmb/data/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub -signature /tmp/pmbootstrape1c5rc0wsig /tmp/pmbootstrap9tgvxut3apk
+Verified OK
+(082011) [18:26:22] Verify the version reported by the apk.static binary (must match the package version 3.0.12-r0)
+(082011) [18:26:22] % /tmp/pmbootstrap9tgvxut3apk --version
+apk-tools 3.0.12-r0, compiled for x86_64.
+(082011) [18:26:22] (buildroot_aarch64) Creating chroot
+(082011) [18:26:22] % sudo cp /etc/resolv.conf /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/etc/resolv.conf
+(082011) [18:26:22] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/etc/apk
+(082011) [18:26:22] (chroot_buildroot_aarch64) update /etc/apk/repositories
+(082011) [18:26:22] % sudo sh -c echo http://mirror.nura.eco/postmarketos/extra-repos/systemd/main >> /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/etc/apk/repositories
+(082011) [18:26:22] % sudo sh -c echo http://mirror.nura.eco/postmarketos/main >> /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/etc/apk/repositories
+(082011) [18:26:22] % sudo sh -c echo http://cdn.alpinelinux.org/edge/main >> /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/etc/apk/repositories
+(082011) [18:26:22] % sudo sh -c echo http://cdn.alpinelinux.org/edge/community >> /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/etc/apk/repositories
+(082011) [18:26:22] % sudo sh -c echo http://cdn.alpinelinux.org/edge/testing >> /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/etc/apk/repositories
+(082011) [18:26:22] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/usr/bin /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/usr/sbin /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/usr/lib
+(082011) [18:26:22] % sudo ln -s usr/bin usr/sbin usr/lib /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/
+(082011) [18:26:22] % sudo rm -r /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/sbin /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/usr/sbin
+(082011) [18:26:22] % sudo ln -s usr/bin /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/sbin
+(082011) [18:26:22] % sudo ln -s bin /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/usr/sbin
+(082011) [18:26:22] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:26:22] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:22] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:22] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:22] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64 --arch aarch64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_aarch64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge --initdb add --no-interactive alpine-baselayout apk-tools busybox musl-utils ;
+(082011) [18:26:22] New background process: pid=88801, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/aarch64/APKINDEX.tar.gz: No such file or directory
+( 1/14) Installing alpine-baselayout-data (3.8.0-r0)
+( 2/14) Installing musl (1.2.6-r7)
+( 3/14) Installing busybox (1.38.0-r9)
+  Executing busybox-1.38.0-r9.post-install
+( 4/14) Installing busybox-binsh (1.38.0-r9)
+( 5/14) Installing alpine-baselayout (3.8.0-r0)
+  Executing alpine-baselayout-3.8.0-r0.pre-install
+  Executing alpine-baselayout-3.8.0-r0.post-install
+( 6/14) Installing libcrypto3 (3.5.10-r0)
+( 7/14) Installing libssl3 (3.5.10-r0)
+( 8/14) Installing ssl_client (1.38.0-r9)
+( 9/14) Installing zlib (1.4-r0)
+(10/14) Installing libapk (3.0.12-r0)
+(11/14) Installing ca-certificates-bundle (20261020-r0)
+(12/14) Installing apk-tools (3.0.12-r0)
+(13/14) Installing scanelf (1.3.11-r0)
+(14/14) Installing musl-utils (1.2.6-r7)
+Executing busybox-1.38.0-r9.trigger
+OK: 8420 KiB in 14 packages
+(082011) [18:26:22] (buildroot_aarch64) % adduser -D pmos -u 12345
+(082011) [18:26:22] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/abuild-config /home/pmos/.abuild ;
+(082011) [18:26:22] (buildroot_aarch64) % chown pmos:pmos /mnt/pmbootstrap/abuild-config
+(082011) [18:26:22] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/ccache /home/pmos/.ccache ;
+(082011) [18:26:22] (buildroot_aarch64) % chown pmos:pmos /mnt/pmbootstrap/ccache
+(082011) [18:26:22] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos mkdir -p /home/pmos/.cache ;
+(082011) [18:26:22] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/go/gocache /home/pmos/.cache/go-build ;
+(082011) [18:26:23] (buildroot_aarch64) % chown pmos:pmos /mnt/pmbootstrap/go/gocache
+(082011) [18:26:23] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos mkdir -p /home/pmos/go/pkg ;
+(082011) [18:26:23] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/go/gomodcache /home/pmos/go/pkg/mod ;
+(082011) [18:26:23] (buildroot_aarch64) % chown pmos:pmos /mnt/pmbootstrap/go/gomodcache
+(082011) [18:26:23] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos mkdir -p /home/pmos/.cargo/git ;
+(082011) [18:26:23] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/rust/git/db /home/pmos/.cargo/git/db ;
+(082011) [18:26:23] (buildroot_aarch64) % chown pmos:pmos /mnt/pmbootstrap/rust/git/db
+(082011) [18:26:23] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos mkdir -p /home/pmos/.cargo/registry ;
+(082011) [18:26:23] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/rust/registry/cache /home/pmos/.cargo/registry/cache ;
+(082011) [18:26:23] (buildroot_aarch64) % chown pmos:pmos /mnt/pmbootstrap/rust/registry/cache
+(082011) [18:26:23] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/rust/registry/index /home/pmos/.cargo/registry/index ;
+(082011) [18:26:23] (buildroot_aarch64) % chown pmos:pmos /mnt/pmbootstrap/rust/registry/index
+(082011) [18:26:23] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/sccache /home/pmos/.cache/sccache ;
+(082011) [18:26:23] (buildroot_aarch64) % chown pmos:pmos /mnt/pmbootstrap/sccache
+(082011) [18:26:23] libcrypto3: picked provider(s) with highest priority 100: libcrypto3
+(082011) [18:26:23] /bin/sh: picked provider(s) with highest priority 100: busybox-binsh
+(082011) [18:26:23] openssl: picked provider(s) with highest priority 100: openssl
+(082011) [18:26:23] fakeroot: picked provider(s) with highest priority 100: fakeroot
+(082011) [18:26:23] tar: picked provider(s) with highest priority 50: libarchive-tools-bintar
+(082011) [18:26:23] libssl3: picked provider(s) with highest priority 100: libssl3
+(082011) [18:26:23] (buildroot_aarch64) install abuild apk-tools build-base ccache git pigz
+(082011) [18:26:23] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:26:23] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:23] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:23] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:23] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64 --arch aarch64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_aarch64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge add --no-interactive abuild apk-tools build-base ccache git pigz ;
+(082011) [18:26:23] New background process: pid=88988, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/aarch64/APKINDEX.tar.gz: No such file or directory
+( 1/47) Installing libcap2 (2.78-r1)
+( 2/47) Installing libcap-getcap (2.78-r1)
+( 3/47) Installing fakeroot (1.37.2-r1)
+( 4/47) Installing libgcc (15.2.0-r9)
+( 5/47) Installing libstdc++ (15.2.0-r9)
+( 6/47) Installing lzip (1.26-r0)
+( 7/47) Installing openssl (3.5.10-r0)
+( 8/47) Installing patch (2.8.1-r0)
+( 9/47) Installing pkgconf (3.0.11-r0)
+(10/47) Installing acl-libs (2.3.2-r1)
+(11/47) Installing tar (1.35-r5)
+(12/47) Installing abuild (3.19.0_rc1-r1)
+  Executing abuild-3.19.0_rc1-r1.pre-install
+(13/47) Installing abuild-sudo (3.19.0_rc1-r1)
+(14/47) Installing jansson (2.15.1-r0)
+(15/47) Installing zstd-libs (1.6.0-r1)
+(16/47) Installing binutils (2.45.1-r1)
+(17/47) Installing libmagic (5.48-r0)
+(18/47) Installing file (5.48-r0)
+(19/47) Installing libgcc-static (15.2.0-r9)
+(20/47) Installing libgomp (15.2.0-r9)
+(21/47) Installing libatomic (15.2.0-r9)
+(22/47) Installing gmp (6.3.0-r4)
+(23/47) Installing isl26 (0.26-r2)
+(24/47) Installing mpfr4 (4.2.2-r0)
+(25/47) Installing mpc1 (1.3.1-r1)
+(26/47) Installing gcc (15.2.0-r9)
+(27/47) Installing libstdc++-dev (15.2.0-r9)
+(28/47) Installing musl-dev (1.2.6-r7)
+(29/47) Installing g++ (15.2.0-r9)
+(30/47) Installing make (4.4.1-r4)
+(31/47) Installing fortify-headers (3.0.2-r0)
+(32/47) Installing build-base (0.5-r4)
+(33/47) Installing hiredis (1.3.0-r0)
+(34/47) Installing libxxhash (0.8.3-r1)
+(35/47) Installing ccache (4.13.6-r0)
+(36/47) Installing brotli-libs (1.2.1-r0)
+(37/47) Installing c-ares (1.34.9-r0)
+(38/47) Installing libunistring (1.4.2-r0)
+(39/47) Installing libidn2 (2.3.8-r0)
+(40/47) Installing nghttp2-libs (1.71.0-r0)
+(41/47) Installing libpsl (0.21.5-r3)
+(42/47) Installing libcurl (8.24.0-r0)
+(43/47) Installing libexpat (2.11.0-r0)
+(44/47) Installing pcre2 (10.49-r0)
+(45/47) Installing git (2.56.1-r0)
+(46/47) Installing git-init-template (2.56.1-r0)
+(47/47) Installing pigz (2.8-r1)
+Executing busybox-1.38.0-r9.trigger
+OK: 263.9 MiB in 61 packages
+(082011) [18:26:25] (buildroot_aarch64) % chown root:abuild /var/cache/distfiles
+(082011) [18:26:25] (buildroot_aarch64) % chmod g+w /var/cache/distfiles
+(082011) [18:26:25] (buildroot_aarch64) % adduser pmos abuild
+(082011) [18:26:25] (buildroot_aarch64) % cp /tmp/apk_wrapper.sh /usr/local/bin/abuild-apk
+(082011) [18:26:25] (buildroot_aarch64) % chmod +x /usr/local/bin/abuild-apk
+(082011) [18:26:25] (buildroot_aarch64) % sed -i -e s/^CLEANUP=.*/CLEANUP=''/ /etc/abuild.conf
+(082011) [18:26:25] (buildroot_aarch64) % sed -i -e s/^ERROR_CLEANUP=.*/ERROR_CLEANUP=''/ /etc/abuild.conf
+(082011) [18:26:25] (buildroot_aarch64) % sed -i $ a\export JOBS=4 /etc/abuild.conf
+(082011) [18:26:25] Attempting to build: crossdirect, g++-aarch64, gcc-aarch64, abuild, ccache-cross-symlinks
+(082011) [18:26:25] x86_64/crossdirect: Generating dependency tree
+(082011) [18:26:25] x86_64/g++-aarch64: Generating dependency tree
+(082011) [18:26:25] so:libisl.so.23: has multiple providers (isl25, isl26), picked shortest: isl25
+(082011) [18:26:25] x86_64/gcc-aarch64: Generating dependency tree
+(082011) [18:26:25] x86_64/binutils-aarch64: marked for build
+(082011) [18:26:25] x86_64/bison: marked for build
+(082011) [18:26:25] x86_64/flex: marked for build
+(082011) [18:26:25] x86_64/g++: marked for build
+(082011) [18:26:25] x86_64/gawk: marked for build
+(082011) [18:26:25] x86_64/gcc: marked for build
+(082011) [18:26:25] x86_64/gmp-dev: marked for build
+(082011) [18:26:25] x86_64/isl-dev: marked for build
+(082011) [18:26:25] x86_64/linux-headers: marked for build
+(082011) [18:26:25] x86_64/mpc1: marked for build
+(082011) [18:26:25] x86_64/mpc1-dev: marked for build
+(082011) [18:26:25] x86_64/mpfr-dev: marked for build
+(082011) [18:26:25] x86_64/musl-dev-aarch64: marked for build
+(082011) [18:26:25] x86_64/so:libgcc_s.so.1: marked for build
+(082011) [18:26:25] x86_64/so:libgmp.so.10: marked for build
+(082011) [18:26:25] x86_64/so:libisl.so.23: marked for build
+(082011) [18:26:25] x86_64/so:libmpc.so.3: marked for build
+(082011) [18:26:25] x86_64/so:libmpfr.so.6: marked for build
+(082011) [18:26:25] x86_64/so:libstdc++.so.6: marked for build
+(082011) [18:26:25] x86_64/so:libz.so.1: marked for build
+(082011) [18:26:25] x86_64/texinfo: marked for build
+(082011) [18:26:25] x86_64/zip: marked for build
+(082011) [18:26:25] x86_64/zlib-dev: marked for build
+(082011) [18:26:25] x86_64/ccache-cross-symlinks: Generating dependency tree
+(082011) [18:26:25] openssl: picked provider(s) with highest priority 100: openssl
+(082011) [18:26:25] fakeroot: picked provider(s) with highest priority 100: fakeroot
+(082011) [18:26:25] tar: picked provider(s) with highest priority 50: libarchive-tools-bintar
+(082011) [18:26:25] libcrypto3: picked provider(s) with highest priority 100: libcrypto3
+(082011) [18:26:25] /bin/sh: picked provider(s) with highest priority 100: busybox-binsh
+(082011) [18:26:25] libssl3: picked provider(s) with highest priority 100: libssl3
+(082011) [18:26:25] (native) install ccache-cross-symlinks abuild gcc-aarch64 g++-aarch64 crossdirect
+(082011) [18:26:25] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:26:25] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:25] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:25] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:25] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_native --arch x86_64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_x86_64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge add --no-interactive crossdirect g++-aarch64 gcc-aarch64 abuild ccache-cross-symlinks ;
+(082011) [18:26:25] New background process: pid=89052, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/edge/x86_64/APKINDEX.tar.gz: No such file or directory
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/x86_64/APKINDEX.tar.gz: No such file or directory
+( 1/29) Installing libcap2 (2.78-r1)
+( 2/29) Installing libcap-getcap (2.78-r1)
+( 3/29) Installing fakeroot (1.37.2-r1)
+( 4/29) Installing libgcc (15.2.0-r9)
+( 5/29) Installing libstdc++ (15.2.0-r9)
+( 6/29) Installing lzip (1.26-r0)
+( 7/29) Installing openssl (3.5.10-r0)
+( 8/29) Installing patch (2.8.1-r0)
+( 9/29) Installing pkgconf (3.0.11-r0)
+(10/29) Installing acl-libs (2.3.2-r1)
+(11/29) Installing tar (1.35-r5)
+(12/29) Installing abuild (3.19.0_rc1-r1)
+  Executing abuild-3.19.0_rc1-r1.pre-install
+(13/29) Installing abuild-sudo (3.19.0_rc1-r1)
+(14/29) Installing hiredis (1.3.0-r0)
+(15/29) Installing libxxhash (0.8.3-r1)
+(16/29) Installing zstd-libs (1.6.0-r1)
+(17/29) Installing ccache (4.13.6-r0)
+(18/29) Installing ccache-cross-symlinks (3-r3)
+(19/29) Installing crossdirect (5.3.1-r1)
+(20/29) Installing libstdc++-dev-aarch64 (15.2.0-r9)
+(21/29) Installing jansson (2.15.1-r0)
+(22/29) Installing binutils-aarch64 (2.45.1-r1)
+(23/29) Installing gmp (6.3.0-r4)
+(24/29) Installing mpfr4 (4.2.2-r0)
+(25/29) Installing mpc1 (1.3.1-r1)
+(26/29) Installing isl26 (0.26-r2)
+(27/29) Installing gcc-aarch64 (15.2.0-r9)
+(28/29) Installing musl-dev (1.2.6-r7)
+(29/29) Installing g++-aarch64 (15.2.0-r9)
+Executing busybox-1.38.0-r13.trigger
+OK: 281.9 MiB in 87 packages
+(082011) [18:26:26] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/native
+(082011) [18:26:26] % sudo mount --bind /home/runner/.local/var/pmbootstrap/chroot_native /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/native
+(082011) [18:26:26] % sudo ln -s /native/lib/ld-musl-x86_64.so.1 /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/lib/ld-musl-x86_64.so.1
+(082011) [18:26:26] (buildroot_aarch64) install devicepkg-dev
+(082011) [18:26:26] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:26:26] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:26] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:26] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:26] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64 --arch aarch64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_aarch64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge add --no-interactive devicepkg-dev ;
+(082011) [18:26:26] New background process: pid=89073, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/aarch64/APKINDEX.tar.gz: No such file or directory
+(1/1) Installing devicepkg-dev (1-r0)
+Executing busybox-1.38.0-r9.trigger
+OK: 263.9 MiB in 62 packages
+(082011) [18:26:27] => edge/device-realme-rmx1921: Building package (cross compiling: crossdirect)
+(082011) [18:26:27] (buildroot_aarch64) % mkdir -p /home/pmos/packages; rm -f /home/pmos/packages/pmos; ln -sf /mnt/pmbootstrap/packages/edge /home/pmos/packages/pmos
+(082011) [18:26:27] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/home/pmos/build
+(082011) [18:26:27] % sudo cp -rL /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/testing/device-realme-rmx1921/realme-wlan-board /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/home/pmos/build/realme-wlan-board
+(082011) [18:26:27] % sudo cp -rL /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/testing/device-realme-rmx1921/realme-wlan-board.service /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/home/pmos/build/realme-wlan-board.service
+(082011) [18:26:27] % sudo cp -rL /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/testing/device-realme-rmx1921/80-realme-rmx1921.preset /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/home/pmos/build/80-realme-rmx1921.preset
+(082011) [18:26:27] % sudo cp -rL /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/testing/device-realme-rmx1921/realme-rmx1921-rmtfs-readonly.conf /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/home/pmos/build/realme-rmx1921-rmtfs-readonly.conf
+(082011) [18:26:27] % sudo cp -rL /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/testing/device-realme-rmx1921/realme-rmx1921-modules.conf /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/home/pmos/build/realme-rmx1921-modules.conf
+(082011) [18:26:27] % sudo cp -rL /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/testing/device-realme-rmx1921/realme-touch-restart /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/home/pmos/build/realme-touch-restart
+(082011) [18:26:27] % sudo cp -rL /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/testing/device-realme-rmx1921/90-realme-rmx1921-touch.rules /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/home/pmos/build/90-realme-rmx1921-touch.rules
+(082011) [18:26:27] % sudo cp -rL /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/testing/device-realme-rmx1921/deviceinfo /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/home/pmos/build/deviceinfo
+(082011) [18:26:27] % sudo cp -rL /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/testing/device-realme-rmx1921/APKBUILD /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/home/pmos/build/APKBUILD
+(082011) [18:26:27] (buildroot_aarch64) % chown -R pmos:pmos /home/pmos/build
+(082011) [18:26:27] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmaports
+(082011) [18:26:27] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_git/pmaports /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmaports
+(082011) [18:26:27] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos mkdir -p /home/pmos/build ;
+(082011) [18:26:27] (buildroot_aarch64) % busybox su pmos -c HOME=/home/pmos ln -sf /mnt/pmaports/.git /home/pmos/build/.git ;
+(082011) [18:26:27] (buildroot_aarch64) % cd /home/pmos/build; busybox su pmos -c SUDO_APK='abuild-apk --no-progress' PMB_CROSS=crossdirect PATH=/native/usr/lib/crossdirect/aarch64:/usr/lib/ccache/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin GOCACHE=/home/pmos/.cache/go-build HOME=/home/pmos abuild -d -D postmarketOS ;
+>>> device-realme-rmx1921: Building pmos/device-realme-rmx1921 1-r8 (using abuild 3.19.0_rc1-r1) started Thu, 17 Dec 2026 18:26:28 +0000
+>>> device-realme-rmx1921: Validating /home/pmos/build/APKBUILD...
+>>> WARNING: device-realme-rmx1921: No maintainer
+>>> device-realme-rmx1921: Cleaning up srcdir
+>>> device-realme-rmx1921: Cleaning up pkgdir
+>>> device-realme-rmx1921: Cleaning up tmpdir
+/home/pmos/build/deviceinfo: OK
+/home/pmos/build/90-realme-rmx1921-touch.rules: OK
+/home/pmos/build/realme-touch-restart: OK
+/home/pmos/build/realme-rmx1921-rmtfs-readonly.conf: OK
+/home/pmos/build/80-realme-rmx1921.preset: OK
+/home/pmos/build/realme-rmx1921-modules.conf: OK
+/home/pmos/build/realme-wlan-board: OK
+/home/pmos/build/realme-wlan-board.service: OK
+/home/pmos/build/deviceinfo: OK
+/home/pmos/build/90-realme-rmx1921-touch.rules: OK
+/home/pmos/build/realme-touch-restart: OK
+/home/pmos/build/realme-rmx1921-rmtfs-readonly.conf: OK
+/home/pmos/build/80-realme-rmx1921.preset: OK
+/home/pmos/build/realme-rmx1921-modules.conf: OK
+/home/pmos/build/realme-wlan-board: OK
+/home/pmos/build/realme-wlan-board.service: OK
+>>> device-realme-rmx1921: Entering fakeroot...
+>>> device-realme-rmx1921*: Running postcheck for device-realme-rmx1921
+>>> WARNING: device-realme-rmx1921*: Found systemd directory (/usr/lib/systemd) but it's not in a systemd package
+>>> WARNING: device-realme-rmx1921*: Found udev directory (/usr/lib/udev) but it's not in a -udev package
+>>> device-realme-rmx1921*: Preparing package device-realme-rmx1921...
+>>> device-realme-rmx1921*: Stripping binaries
+>>> device-realme-rmx1921*: Scanning shared objects
+>>> device-realme-rmx1921*: Tracing dependencies...
+	firmware-qcom-adreno-a630
+	alsa-ucm-conf
+	alsa-utils
+	iw
+	kmscube
+	linux-firmware-ath10k
+	linux-postmarketos-qcom-sdm670
+	mkbootimg
+	modemmanager
+	msm-firmware-loader
+	networkmanager
+	networkmanager-cli
+	networkmanager-wifi
+	postmarketos-base
+	rmtfs
+	tqftpserv
+>>> device-realme-rmx1921*: Package size: 5.9 KB
+>>> device-realme-rmx1921*: Compressing data...
+>>> device-realme-rmx1921*: Create checksum...
+>>> device-realme-rmx1921*: Create device-realme-rmx1921-1-r8.apk
+>>> device-realme-rmx1921: Build complete at Thu, 17 Dec 2026 18:26:32 +0000 elapsed time 0h 0m 4s
+>>> device-realme-rmx1921: Cleaning up srcdir
+>>> device-realme-rmx1921: Cleaning up pkgdir
+>>> device-realme-rmx1921: Cleaning up tmpdir
+>>> device-realme-rmx1921: Updating the pmos/aarch64 repository index...
+>>> device-realme-rmx1921: Signing the index...
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/sysroot
+(082011) [18:26:32] Zapping buildroots (running in strict mode by default, use --lax to skip zap)
+(082011) [18:26:32] % sudo losetup --json --list
+{
+   "loopdevices": [
+      {
+         "name": "/dev/loop1",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": true,
+         "ro": true,
+         "back-file": "/var/lib/snapd/snaps/snapd_28332.snap",
+         "dio": false,
+         "log-sec": 512
+      },{
+         "name": "/dev/loop0",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": true,
+         "ro": true,
+         "back-file": "/var/lib/snapd/snaps/core22_3129.snap",
+         "dio": false,
+         "log-sec": 512
+      }
+   ]
+}
+(082011) [18:26:32] % sudo rm /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/in-pmbootstrap
+(082011) [18:26:32] % sudo rm /home/runner/.local/var/pmbootstrap/chroot_native/in-pmbootstrap
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/var/cache/distfiles
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/var/cache/apk
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/sys
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/proc
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/sccache
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/rust
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/packages
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/netboot
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/go
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/git
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/ccache
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/abuild-config
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/mnt/appstream-data
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/etc/apk/keys
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/dev/shm
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/dev/pts
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/dev
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/var/cache/distfiles
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/var/cache/apk
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/usr/bin/qemu-aarch64-static
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/sys
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/proc
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/native
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/sccache
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/rust
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/packages
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/netboot
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/go
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/git
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/ccache
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmbootstrap/abuild-config
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/pmaports
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/mnt/appstream-data
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/etc/apk/keys
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/shm
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev/pts
+(082011) [18:26:32] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64/dev
+(082011) [18:26:32] % sudo rm -rf /home/runner/.local/var/pmbootstrap/chroot_buildroot_aarch64
+(082011) [18:26:32] % sudo rm -rf /home/runner/.local/var/pmbootstrap/chroot_native
+(082011) [18:26:33] => edge/device-realme-rmx1921: Done!
+(082011) [18:26:33] => Finished building packages
+(082011) [18:26:33] /bin/sh: picked provider(s) with highest priority 100: busybox-binsh
+(082011) [18:26:33] dnsmasq: picked provider(s) with highest priority 100: dnsmasq
+(082011) [18:26:33] sudo-virt: picked provider(s) with highest priority 100: sudo
+(082011) [18:26:33] postmarketos-ramdisk: picked provider(s) with highest priority 10: postmarketos-initramfs
+(082011) [18:26:33] util-linux-login: picked provider(s) with highest priority 100: util-linux-login
+(082011) [18:26:33] linux-firmware-ath10k: picked provider(s) with highest priority 1: linux-firmware-ath10k
+(082011) [18:26:33] postmarketos-fde-unlocker: has multiple providers (postmarketos-base-nofde, postmarketos-buffybox-unl0kr), picked shortest: postmarketos-base-nofde
+(082011) [18:26:33] postmarketos-mkinitfs: picked provider(s) with highest priority 999: postmarketos-mkinitfs
+(082011) [18:26:33] chrony: picked provider(s) with highest priority 100: chrony
+(082011) [18:26:33] udev: picked provider(s) with highest priority 100: systemd-udevd, eudev
+(082011) [18:26:33] udev: has multiple providers (systemd-udevd, eudev), picked shortest: eudev
+(082011) [18:26:33] alsa-ucm-conf: picked provider(s) with highest priority 10: alsa-ucm-conf
+(082011) [18:26:33] polkit: picked provider(s) with highest priority 9999: polkit
+(082011) [18:26:33] sudo-rs: picked provider(s) with highest priority 90: sudo-rs
+(082011) [18:26:33] polkit-libs: picked provider(s) with highest priority 9999: polkit-libs
+(082011) [18:26:33] postmarketos-base-init: picked provider(s) with highest priority 100: postmarketos-base-systemd
+(082011) [18:26:33] systemd: picked provider(s) with highest priority 100: systemd
+(082011) [18:26:33] systemd-journald: picked provider(s) with highest priority 100: systemd-journald
+(082011) [18:26:33] dbus: picked provider(s) with highest priority 1: dbus
+(082011) [18:26:33] systemd-udevd: picked provider(s) with highest priority 100: systemd-udevd
+(082011) [18:26:33] wireplumber: picked provider(s) with highest priority 50: wireplumber
+(082011) [18:26:33] postmarketos-base-ui-wifi: picked provider(s) with highest priority 100: postmarketos-base-ui-wifi-wpa_supplicant
+(082011) [18:26:33] libcrypto3: picked provider(s) with highest priority 100: libcrypto3
+(082011) [18:26:33] dbus-libs: picked provider(s) with highest priority 1: dbus-libs
+(082011) [18:26:33] systemd-resolved: picked provider(s) with highest priority 100: systemd-resolved
+(082011) [18:26:33] postmarketos-bootsplash-virtual: picked provider(s) with highest priority 100: postmarketos-bootsplash
+(082011) [18:26:33] systemd-timesyncd: picked provider(s) with highest priority 100: systemd-timesyncd
+(082011) [18:26:33] login-utils: picked provider(s) with highest priority 100: util-linux-login
+(082011) [18:26:33] tpm2-tss-tcti-device: picked provider(s) with highest priority 100: tpm2-tss-tcti-device
+(082011) [18:26:33] libssl3: picked provider(s) with highest priority 100: libssl3
+(082011) [18:26:33] wpa_supplicant: picked provider(s) with highest priority 10: wpa_supplicant
+(082011) [18:26:33] systemd-stage0-libs: picked provider(s) with highest priority 100: systemd-libs
+(082011) [18:26:33] (rootfs_realme-rmx1921) install postmarketos-base device-realme-rmx1921 postmarketos-ui-console cheip-shell-rmx1921 postmarketos-base-nofde font-twemoji font-droid-nonlatin font-droid lang sudo-rs
+(082011) [18:26:33] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:26:33] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:33] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:33] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:26:33] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921 --arch aarch64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_aarch64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge add --no-interactive sudo-rs lang font-droid font-droid-nonlatin font-twemoji postmarketos-base-nofde cheip-shell-rmx1921 postmarketos-ui-console device-realme-rmx1921 postmarketos-base ;
+(082011) [18:26:33] New background process: pid=90309, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/aarch64/APKINDEX.tar.gz: No such file or directory
+(  1/377) Installing readline (8.3.3-r1)
+(  2/377) Installing bluez (5.88-r0)
+(  3/377) Installing bluez-libs (5.88-r0)
+(  4/377) Installing fdk-aac (2.0.2-r4)
+(  5/377) Installing libfreeaptx (0.2.2-r0)
+(  6/377) Installing liblc3 (1.0.4-r0)
+(  7/377) Installing libldac (2.0.2.3-r1)
+(  8/377) Installing opus (1.6.1-r0)
+(  9/377) Installing sbc (2.1-r0)
+( 10/377) Installing libusb (1.0.30-r0)
+( 11/377) Installing pipewire-spa-bluez (1.6.12-r3)
+( 12/377) Installing hexagonrpcd (0.4.0-r4)
+  Executing hexagonrpcd-0.4.0-r4.pre-install
+( 13/377) Installing hexagonrpcd-udev (0.4.0-r4)
+( 14/377) Installing libgcc (15.2.0-r9)
+( 15/377) Installing libstdc++ (15.2.0-r9)
+( 16/377) Installing mpdecimal (4.0.1-r0)
+( 17/377) Installing libpanelw (6.6_p20261114-r0)
+( 18/377) Installing python3 (3.14.11-r0)
+( 19/377) Installing python3-pycache-pyc0 (3.14.11-r0)
+( 20/377) Installing pyc (3.14.11-r0)
+( 21/377) Installing libssc-pyc (0.4.4-r0)
+( 22/377) Installing python3-pyc (3.14.11-r0)
+( 23/377) Installing protobuf-c (1.5.2-r4)
+( 24/377) Installing libmbim (1.34.0-r1)
+( 25/377) Installing libmbim-udev (1.34.0-r1)
+( 26/377) Installing libqrtr-glib (1.4.0-r0)
+( 27/377) Installing libqmi (1.38.0_git20261115-r0)
+( 28/377) Installing libssc (0.4.4-r0)
+( 29/377) Installing libgudev (238-r1)
+( 30/377) Installing iio-sensor-proxy (3.9-r2)
+( 31/377) Installing iio-sensor-proxy-udev (3.9-r2)
+( 32/377) Installing qrtr-libs (1.2-r1)
+( 33/377) Installing qrtr (1.2-r1)
+( 34/377) Installing bluez-btmgmt (5.88-r0)
+( 35/377) Installing bluez-deprecated (5.88-r0)
+( 36/377) Installing bootmac (0.7.1-r2)
+( 37/377) Installing doas (6.8.2-r8)
+( 38/377) Installing umtprd (1.8.1-r0)
+( 39/377) Installing llvm23-libs (23.1.7-r1)
+( 40/377) Installing spirv-tools (1.4.357.0-r0)
+( 41/377) Installing libxau (1.0.12-r0)
+( 42/377) Installing libmd (1.3.0-r1)
+( 43/377) Installing libbsd (0.12.2-r0)
+( 44/377) Installing libxdmcp (1.1.5-r1)
+( 45/377) Installing libxcb (1.17.0-r2)
+( 46/377) Installing libx11 (1.8.14-r0)
+( 47/377) Installing hwdata-pci (0.414-r0)
+( 48/377) Installing libpciaccess (0.19-r0)
+( 49/377) Installing libdrm (2.4.134-r0)
+( 50/377) Installing libxshmfence (1.3.3-r0)
+( 51/377) Installing mesa (26.3.2-r0)
+( 52/377) Installing mesa-gbm (26.3.2-r0)
+( 53/377) Installing mesa-dri-gallium (26.3.2-r0)
+( 54/377) Installing mesa-gles (26.3.2-r0)
+( 55/377) Installing wayland-libs-client (1.26.0-r1)
+( 56/377) Installing mesa-egl (26.3.2-r0)
+( 57/377) Installing libxext (1.3.7-r0)
+( 58/377) Installing libxxf86vm (1.1.7-r0)
+( 59/377) Installing mesa-gl (26.3.2-r0)
+( 60/377) Installing libxv (1.0.13-r0)
+( 61/377) Installing alsa-lib (1.2.16.1-r0)
+( 62/377) Installing libxrender (0.9.13-r0)
+( 63/377) Installing libpng (1.6.59-r0)
+( 64/377) Installing freetype (2.14.3-r0)
+( 65/377) Installing fontconfig (2.18.4-r0)
+( 66/377) Installing pixman (0.46.4-r0)
+( 67/377) Installing cairo (1.18.4-r1)
+( 68/377) Installing cdparanoia-libs (10.2-r14)
+( 69/377) Installing graphene (1.10.8-r6)
+( 70/377) Installing gstreamer (1.28.9-r1)
+( 71/377) Installing gstreamer-ptp-helper (1.28.9-r1)
+( 72/377) Installing libogg (1.3.6-r0)
+( 73/377) Installing orc (0.4.42-r1)
+( 74/377) Installing libxft (2.3.9-r0)
+( 75/377) Installing fribidi (1.0.18-r1)
+( 76/377) Installing graphite2 (1.3.15-r0)
+( 77/377) Installing harfbuzz (15.1.0-r0)
+( 78/377) Installing pango (1.58.2-r0)
+( 79/377) Installing libtheora (1.2.0-r1)
+( 80/377) Installing libvorbis (1.3.7-r2)
+( 81/377) Installing wayland-libs-cursor (1.26.0-r1)
+( 82/377) Installing wayland-libs-egl (1.26.0-r1)
+( 83/377) Installing gst-plugins-base (1.28.9-r0)
+( 84/377) Installing ca-certificates (20261020-r0)
+( 85/377) Installing gsettings-desktop-schemas (51.0-r0)
+( 86/377) Installing gmp (6.3.0-r4)
+( 87/377) Installing nettle (3.10.2-r0)
+( 88/377) Installing gnutls (3.8.14-r0)
+( 89/377) Installing libproxy (0.5.12-r0)
+( 90/377) Installing glib-networking (2.90.1-r0)
+( 91/377) Installing libsoup3 (3.6.6-r0)
+( 92/377) Installing libflac (1.5.0-r0)
+( 93/377) Installing libxdamage (1.1.7-r0)
+( 94/377) Installing libxfixes (6.0.2-r0)
+( 95/377) Installing libxtst (1.2.6-r0)
+( 96/377) Installing libraw1394 (2.1.2-r5)
+( 97/377) Installing libavc1394 (0.5.4-r3)
+( 98/377) Installing cairo-gobject (1.18.4-r1)
+( 99/377) Installing libdv (1.0.0-r8)
+(100/377) Installing pkgconf (3.0.11-r0)
+(101/377) Installing shared-mime-info (2.4-r8)
+(102/377) Installing bubblewrap (0.13.1-r1)
+(103/377) Installing libglycin (2.2.6-r1)
+(104/377) Installing glycin-image-rs (2.2.6-r0)
+(105/377) Installing libdav1d (1.5.5-r0)
+(106/377) Installing librsvg (2.63.4-r1)
+(107/377) Installing glycin-svg (2.2.6-r0)
+(108/377) Installing gdk-pixbuf (2.44.8-r0)
+(109/377) Installing libiec61883 (1.2.0-r4)
+(110/377) Installing libjpeg-turbo (3.1.3-r0)
+(111/377) Installing lame-libs (3.100-r5)
+(112/377) Installing mpg123-libs (1.33.7-r0)
+(113/377) Installing opencore-amr (0.1.6-r1)
+(114/377) Installing libasyncns (0.8-r6)
+(115/377) Installing libltdl (2.6.2-r1)
+(116/377) Installing libsndfile (1.2.2-r3)
+(117/377) Installing libgomp (15.2.0-r9)
+(118/377) Installing soxr (0.1.3-r7)
+(119/377) Installing speexdsp (1.2.1-r2)
+(120/377) Installing tdb-libs (1.4.15-r1)
+(121/377) Installing libpulse (17.0-r11)
+(122/377) Installing speex (1.2.1-r2)
+(123/377) Installing libshout (2.4.6-r4)
+(124/377) Installing libtag (2.2.1-r1)
+(125/377) Installing libvpx (1.17.0-r0)
+(126/377) Installing wavpack-libs (5.9.0-r0)
+(127/377) Installing gst-plugins-good (1.28.9-r1)
+(128/377) Installing dialog (1.3.20260721-r0)
+(129/377) Installing alsa-ucm-conf (1.2.16.1-r1)
+(130/377) Installing fftw-single-libs (3.3.11-r0)
+(131/377) Installing libformw (6.6_p20261114-r0)
+(132/377) Installing libmenuw (6.6_p20261114-r0)
+(133/377) Installing alsa-utils (1.2.16-r0)
+(134/377) Installing alsa-utils-udev (1.2.16-r0)
+(135/377) Installing qmi-utils (1.38.0_git20261115-r0)
+(136/377) Installing libpisp (1.8.0-r0)
+(137/377) Installing libunwind (1.8.3-r0)
+(138/377) Installing yaml (0.2.7-r0)
+(139/377) Installing libyuv (0.0.1985-r0)
+(140/377) Installing libcamera (99990.8.0-r1)
+(141/377) Installing libcamera-ipa (99990.8.0-r1)
+(142/377) Installing pipewire-spa-libcamera (1.6.12-r3)
+(143/377) Installing libcamera-gstreamer (99990.8.0-r1)
+(144/377) Installing libevdev (1.13.6-r0)
+(145/377) Installing mtdev (1.1.7-r0)
+(146/377) Installing libinput-libs (1.32.0-r0)
+(147/377) Installing libinput-udev (1.32.0-r0)
+(148/377) Installing cheip-shell-rmx1921 (0.6.34-r93)
+  Executing cheip-shell-rmx1921-0.6.34-r93.post-install
+(149/377) Installing firmware-qcom-adreno-a630-sqe (20260110-r1)
+(150/377) Installing firmware-qcom-adreno-a630 (20260110-r1)
+(151/377) Installing libnl3 (3.12.0-r0)
+(152/377) Installing iw (6.17-r0)
+(153/377) Installing kmscube (0_git20220902-r1)
+(154/377) Installing linux-firmware-ath10k (20261124-r2)
+(155/377) Installing linux-postmarketos-qcom-sdm670 (7.3.7-r102)
+(156/377) Installing mkbootimg-osm0sis (2021.08.06-r1)
+(157/377) Installing libmm-glib (1.25.95_git20261117-r0)
+(158/377) Installing mobile-broadband-provider-info (20261111-r0)
+(159/377) Installing modemmanager (1.25.95_git20261117-r0)
+(160/377) Installing modemmanager-udev (1.25.95_git20261117-r0)
+(161/377) Installing msm-firmware-loader (1.10.0-r1)
+(162/377) Installing nspr (4.38.2-r0)
+(163/377) Installing nss (3.135-r0)
+(164/377) Installing libnm (99991.58.0-r2)
+(165/377) Installing jansson (2.15.1-r0)
+(166/377) Installing libndp (1.9-r1)
+(167/377) Installing networkmanager (99991.58.0-r2)
+  Executing networkmanager-99991.58.0-r2.pre-install
+  Executing networkmanager-99991.58.0-r2.post-install
+  * 
+  * To modify system network connections without the root password, add your user
+  * account to the 'plugdev' group.
+  * 
+  * If you use wifi, bluetooth, ppp, wwan (mobile broadband), adsl or ovs (Open
+  * vSwitch), install the corresponding plugin: apk add networkmanager-<name>.
+  * 
+  * If you use NetworkManager features which require dnsmasq, you need to install
+  * dnsmasq support: apk add networkmanager-dnsmasq
+  * 
+(168/377) Installing networkmanager-wwan (99991.58.0-r2)
+(169/377) Installing networkmanager-bluetooth (99991.58.0-r2)
+(170/377) Installing networkmanager-cli (99991.58.0-r2)
+(171/377) Installing networkmanager-wifi (99991.58.0-r2)
+  Executing networkmanager-wifi-99991.58.0-r2.post-install
+  * 
+  * To control WiFi devices, install either 'wpa_supplicant' or 'iwd' package,
+  * enable and start the corresponding service (rc-update add <name>;
+  * rc-service <name> start), and restart networkmanager.
+  * 
+  * If you chose iwd, you have to also add 'wifi.backend=iwd' into section
+  * '[device]' in /etc/NetworkManager/NetworkManager.conf.
+  * 
+(172/377) Installing devicepkg-utils (0.3.3-r0)
+(173/377) Installing merge-usr (1.0.3_git20260616-r0)
+(174/377) Installing mount (2.42.4-r4)
+(175/377) Installing openssh-keygen (10.6_p2-r1)
+(176/377) Installing openssh-server-common (10.6_p2-r1)
+(177/377) Installing openssh-server-pam (10.6_p2-r1)
+(178/377) Installing postmarketos-keys (1-r1)
+(179/377) Installing beebzzr (0_git20251214-r0)
+(180/377) Installing blkid (2.42.4-r4)
+(181/377) Installing lzo (2.10-r5)
+(182/377) Installing btrfs-progs (7.3-r0)
+(183/377) Installing btrfs-progs-udev (7.3-r0)
+(184/377) Installing inih (62-r0)
+(185/377) Installing buffyboard (3.6.0-r0)
+(186/377) Installing busybox-extras (1.38.0-r9)
+  Executing busybox-extras-1.38.0-r9.post-install
+(187/377) Installing bzip2 (1.0.8-r6)
+(188/377) Installing popt (1.19-r4)
+(189/377) Installing cryptsetup (2.8.8-r0)
+(190/377) Installing dosfstools (4.2-r2)
+(191/377) Installing libcom_err (1.47.4-r0)
+(192/377) Installing e2fsprogs-libs (1.47.4-r0)
+(193/377) Installing e2fsprogs (1.47.4-r0)
+(194/377) Installing e2fsprogs-extra (1.47.4-r0)
+(195/377) Installing f2fs-tools-libs (1.17.0-r0)
+(196/377) Installing f2fs-tools (1.17.0-r0)
+(197/377) Installing font-terminus (4.49.1-r4)
+(198/377) Installing iskey (3.6.0-r0)
+(199/377) Installing postmarketos-buffybox-iskey (1-r0)
+(200/377) Installing losetup (2.42.4-r4)
+(201/377) Installing lz4 (1.10.0-r1)
+(202/377) Installing parted (3.8-r0)
+(203/377) Installing postmarketos-base-nofde (62-r0)
+(204/377) Installing generate-kernel-cmdline (1.0-r1)
+(205/377) Installing boot-deploy (0.25.0-r1)
+(206/377) Installing postmarketos-mkinitfs (2.12.2-r1)
+(207/377) Installing unudhcpd (0.5.0-r1)
+(208/377) Installing setarch (2.42.4-r4)
+(209/377) Installing util-linux-misc (2.42.4-r4)
+(210/377) Installing userspace-rcu (0.15.3-r0)
+(211/377) Installing xfsprogs (7.3.0-r0)
+(212/377) Installing libedit (20260512.3.1-r0)
+(213/377) Installing xfsprogs-extra (7.3.0-r0)
+(214/377) Installing xz (5.8.5-r0)
+(215/377) Installing postmarketos-initramfs (3.12.9-r0)
+(216/377) Installing postmarketos-zram (4-r0)
+(217/377) Installing sudo-rs (0.2.16-r0)
+(218/377) Installing umount (2.42.4-r4)
+(219/377) Installing postmarketos-base-sudo-rs (83-r0)
+(220/377) Installing postmarketos-base-ssh (83-r0)
+(221/377) Installing postmarketos-base-env (83-r0)
+(222/377) Installing bootmac-systemd (0.7.1-r2)
+(223/377) Installing alsa-utils-systemd (1.2.16-r0)
+(224/377) Installing hexagonrpcd-systemd (0.4.0-r4)
+(225/377) Installing umtprd-systemd (1.8.1-r0)
+(226/377) Installing iio-sensor-proxy-systemd (3.9-r2)
+(227/377) Installing msm-firmware-loader-systemd (1.10.0-r1)
+(228/377) Installing unudhcpd-systemd (0.5.0-r1)
+(229/377) Installing postmarketos-zram-systemd (4-r0)
+(230/377) Installing networkmanager-systemd (99991.58.0-r2)
+(231/377) Installing modemmanager-systemd (1.25.95_git20261117-r0)
+(232/377) Installing glib-networking-systemd (2.90.1-r0)
+(233/377) Installing bluez-systemd (5.88-r0)
+(234/377) Installing openssh-server-pam-systemd (124-r0)
+(235/377) Installing postmarketos-base-systemd-unudhcpd (96-r0)
+(236/377) Installing postmarketos-baselayout (83-r0)
+(237/377) Installing alpine-keys (2.6-r0)
+(238/377) Installing alpine-release (3.25.0-r0)
+(239/377) Installing postmarketos-release (83-r0)
+(240/377) Installing postmarketos-base (83-r0)
+  Executing postmarketos-base-83-r0.post-install
+(241/377) Installing postmarketos-base-mesa (83-r0)
+(242/377) Installing postmarketos-base-udev (83-r0)
+(243/377) Installing postmarketos-base-apk (83-r0)
+(244/377) Installing postmarketos-base-doas (83-r0)
+(245/377) Installing rmtfs (1.3-r0)
+(246/377) Installing rmtfs-udev (1.3-r0)
+(247/377) Installing rmtfs-systemd (1.3-r0)
+(248/377) Installing tqftpserv (1.3-r0)
+(249/377) Installing tqftpserv-systemd (1.3-r0)
+(250/377) Installing device-realme-rmx1921 (1-r8)
+(251/377) Installing font-droid (20200215-r5)
+(252/377) Installing font-droid-nonlatin (20200215-r5)
+(253/377) Installing font-twemoji (16.0.1-r0)
+(254/377) Installing musl-locales (0.1.0-r1)
+(255/377) Installing musl-locales-lang (0.1.0-r1)
+(256/377) Installing lang (0.1-r2)
+(257/377) Installing gsettings-desktop-schemas-lang (51.0-r0)
+(258/377) Installing gstreamer-lang (1.28.9-r1)
+(259/377) Installing modemmanager-lang (1.25.95_git20261117-r0)
+(260/377) Installing libsoup3-lang (3.6.6-r0)
+(261/377) Installing glib-lang (2.90.2-r0)
+(262/377) Installing systemd-lang (263_rc2-r0)
+(263/377) Installing gst-plugins-base-lang (1.28.9-r0)
+(264/377) Installing gdk-pixbuf-lang (2.44.8-r0)
+(265/377) Installing libpwquality-lang (1.4.5-r6)
+(266/377) Installing polkit-lang (9999128-r0)
+(267/377) Installing gst-plugins-good-lang (1.28.9-r1)
+(268/377) Installing xkeyboard-config-lang (2.49-r0)
+(269/377) Installing networkmanager-lang (99991.58.0-r2)
+(270/377) Installing glib-networking-lang (2.90.1-r0)
+(271/377) Installing shared-mime-info-lang (2.4-r8)
+(272/377) Installing avahi-libs (0.9_rc5-r1)
+(273/377) Installing libdaemon (0.14-r6)
+(274/377) Installing libevent (2.1.13-r0)
+(275/377) Installing avahi (0.9_rc5-r1)
+  Executing avahi-0.9_rc5-r1.pre-install
+(276/377) Installing avahi-lang (0.9_rc5-r1)
+(277/377) Installing avahi-systemd (0.9_rc5-r1)
+(278/377) Installing chrony-common (4.9-r0)
+  Executing chrony-common-4.9-r0.pre-install
+(279/377) Installing chrony (4.9-r0)
+(280/377) Installing hwdata-usb (0.414-r0)
+(281/377) Installing libxmlb (0.3.30-r0)
+(282/377) Installing fwupd (99992.1.10-r0)
+(283/377) Installing fwupd-polkit (99992.1.10-r0)
+(284/377) Installing fwupd-lang (99992.1.10-r0)
+(285/377) Installing fwupd-systemd (99992.1.10-r0)
+(286/377) Installing haveged (1.9.27-r0)
+(287/377) Installing libmnl (1.0.5-r2)
+(288/377) Installing libnftnl (1.3.2-r0)
+(289/377) Installing nftables (1.1.7-r1)
+(290/377) Installing openssh-nftrules (10.6_p2-r1)
+(291/377) Installing postmarketos-config-nftables (2-r0)
+(292/377) Installing postmarketos-config-nftables-networkmanager (2-r0)
+(293/377) Installing postmarketos-base-nftables (83-r0)
+(294/377) Installing nftables-systemd (1.1.7-r1)
+(295/377) Installing libuv (1.52.1-r0)
+(296/377) Installing roc-toolkit-libs (0.4.0-r1)
+(297/377) Installing pipewire-libs (1.6.12-r3)
+(298/377) Installing pipewire (1.6.12-r3)
+  Executing pipewire-1.6.12-r3.post-install
+(299/377) Installing pipewire-lang (1.6.12-r3)
+(300/377) Installing pipewire-udev (1.6.12-r3)
+(301/377) Installing lua5.4-libs (5.4.9-r0)
+(302/377) Installing wireplumber-libs (0.5.21-r1)
+(303/377) Installing wireplumber (0.5.21-r1)
+(304/377) Installing wireplumber-systemd (0.5.21-r1)
+(305/377) Installing wireplumber-lang (0.5.21-r1)
+(306/377) Installing gst-plugin-pipewire (1.6.12-r3)
+(307/377) Installing pipewire-systemd (1.6.12-r3)
+(308/377) Installing abseil-cpp-raw-logging-internal (20260817.0-r0)
+(309/377) Installing abseil-cpp-strings-internal (20260817.0-r0)
+(310/377) Installing abseil-cpp-throw-delegate (20260817.0-r0)
+(311/377) Installing abseil-cpp-strings (20260817.0-r0)
+(312/377) Installing webrtc-audio-processing-2 (2.1-r3)
+(313/377) Installing pipewire-webrtc (1.6.12-r3)
+(314/377) Installing nura-artwork-icons (26.12-r1)
+(315/377) Installing plymouth (26.134.222-r1)
+(316/377) Installing plymouth-lang (26.134.222-r1)
+(317/377) Installing plymouth-systemd (26.134.222-r1)
+(318/377) Installing plymouth-drm (26.134.222-r1)
+(319/377) Installing postmarketos-plymouth-themes (1.2.3-r0)
+(320/377) Installing postmarketos-bootsplash (3-r0)
+(321/377) Installing shadow (4.20.4-r1)
+(322/377) Installing util-linux (2.42.4-r4)
+(323/377) Installing dmesg (2.42.4-r4)
+(324/377) Installing hexdump (2.42.4-r4)
+(325/377) Installing uuidgen (2.42.4-r4)
+(326/377) Installing sfdisk (2.42.4-r4)
+(327/377) Installing mcookie (2.42.4-r4)
+(328/377) Installing agetty (2.42.4-r4)
+(329/377) Installing wipefs (2.42.4-r4)
+(330/377) Installing cfdisk (2.42.4-r4)
+(331/377) Installing lsblk (2.42.4-r4)
+(332/377) Installing setpriv (2.42.4-r4)
+(333/377) Installing lscpu (2.42.4-r4)
+(334/377) Installing logger (2.42.4-r4)
+(335/377) Installing partx (2.42.4-r4)
+(336/377) Installing fstrim (2.42.4-r4)
+(337/377) Installing findmnt (2.42.4-r4)
+(338/377) Installing wireless-regdb (2025.10.07-r0)
+(339/377) Installing libmagic (5.48-r0)
+(340/377) Installing file (5.48-r0)
+(341/377) Installing xprop (1.2.8-r0)
+(342/377) Installing libice (1.1.2-r0)
+(343/377) Installing libsm (1.2.6-r0)
+(344/377) Installing libxt (1.3.1-r0)
+(345/377) Installing libxmu (1.3.1-r0)
+(346/377) Installing xset (1.2.5-r1)
+(347/377) Installing xdg-utils (1.2.1-r1)
+(348/377) Installing pcsc-lite-libs (2.5.2-r0)
+(349/377) Installing wpa_supplicant (2.12.2-r0)
+  Executing wpa_supplicant-2.12.2-r0.pre-install
+(350/377) Installing wpa_supplicant-systemd (2.12.2-r0)
+(351/377) Installing postmarketos-base-ui-wifi-wpa_supplicant (71-r0)
+(352/377) Installing postmarketos-base-ui (71-r0)
+(353/377) Installing postmarketos-base-ui-udev (71-r0)
+(354/377) Installing postmarketos-base-ui-alsa-utils (71-r0)
+(355/377) Installing postmarketos-base-ui-iio-sensor-proxy-systemd (71-r0)
+(356/377) Installing systemd-logind (263_rc2-r0)
+(357/377) Installing postmarketos-base-ui-systemd (71-r0)
+(358/377) Installing postmarketos-base-ui-modemmanager (71-r0)
+(359/377) Installing postmarketos-base-ui-modemmanager-systemd (71-r0)
+(360/377) Installing dnsmasq-common (2.93-r0)
+(361/377) Installing dnsmasq (2.93-r0)
+  Executing dnsmasq-2.93-r0.pre-install
+(362/377) Installing dnsmasq-systemd (124-r0)
+(363/377) Installing slang (2.3.3-r3)
+(364/377) Installing newt (0.52.25-r1)
+(365/377) Installing newt-lang (0.52.25-r1)
+(366/377) Installing networkmanager-tui (99991.58.0-r2)
+(367/377) Installing iproute2-minimal (7.3.0-r0)
+(368/377) Installing libxtables (1.8.13-r0)
+(369/377) Installing iproute2-tc (7.3.0-r0)
+(370/377) Installing iproute2-ss (7.3.0-r0)
+(371/377) Installing iproute2 (7.3.0-r0)
+  Executing iproute2-7.3.0-r0.post-install
+(372/377) Installing routewrangler (0.3.1-r1)
+(373/377) Installing routewrangler-systemd (0.3.1-r1)
+(374/377) Installing postmarketos-base-ui-networkmanager (71-r0)
+(375/377) Installing wireless-tools-libs (30_pre9-r5)
+(376/377) Installing wireless-tools (30_pre9-r5)
+(377/377) Installing postmarketos-ui-console (1-r0)
+Executing busybox-1.38.0-r9.trigger
+Executing dbus-99991.16.4-r0.trigger
+Executing glib-2.90.2-r0.trigger
+Executing systemd-udevd-263_rc2-r0.trigger
+* Running udevadm control --reload...
+Executing fontconfig-2.18.4-r0.trigger
+Executing ca-certificates-20261020-r0.trigger
+Executing shared-mime-info-2.4-r8.trigger
+Executing gdk-pixbuf-2.44.8-r0.trigger
+Executing kmod-34.4-r0.trigger
+Executing postmarketos-mkinitfs-2.12.2-r1.trigger
+* mkinitfs: skipping (running in pmbootstrap)
+* mkinitfs: to force building a new initramfs, run 'mkinitfs'
+Executing systemd-263_rc2-r0.trigger
+* Running systemd-sysusers...
+* Creating group 'fwupd-refresh' with GID 990.
+* Creating user 'fwupd-refresh' (Firmware update daemon) with UID 990 and GID 990.
+* Creating group 'routewrangler' with GID 989.
+* Creating user 'routewrangler' (n/a) with UID 989 and GID 989.
+* Skipping other triggers because systemd isn't running
+Executing postmarketos-base-systemd-96-r0.trigger
+* Applying presets to new system units...
+* Created symlink '/etc/systemd/system/multi-user.target.wants/realme-wlan-board.service' → '/usr/lib/systemd/system/realme-wlan-board.service'.
+* Created symlink '/etc/systemd/system/dbus-org.freedesktop.Avahi.service' → '/usr/lib/systemd/system/avahi-daemon.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/avahi-daemon.service' → '/usr/lib/systemd/system/avahi-daemon.service'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/avahi-daemon.socket' → '/usr/lib/systemd/system/avahi-daemon.socket'.
+* Created symlink '/etc/systemd/system/dbus-org.bluez.service' → '/usr/lib/systemd/system/bluetooth.service'.
+* Created symlink '/etc/systemd/system/bluetooth.target.wants/bluetooth.service' → '/usr/lib/systemd/system/bluetooth.service'.
+* Created symlink '/etc/systemd/system/graphical.target.wants/cheip-shell.service' → '/usr/lib/systemd/system/cheip-shell.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/hexagonrpcd-adsp-rootpd.service' → '/usr/lib/systemd/system/hexagonrpcd-adsp-rootpd.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/hexagonrpcd-sdsp.service' → '/usr/lib/systemd/system/hexagonrpcd-sdsp.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/rmtfs.service' → '/usr/lib/systemd/system/rmtfs.service'.
+* Removed '/etc/systemd/system/sockets.target.wants/avahi-daemon.socket'.
+* Created symlink '/etc/systemd/system/sysinit.target.wants/nftables.service' → '/usr/lib/systemd/system/nftables.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/realme-usb-mode.service' → '/usr/lib/systemd/system/realme-usb-mode.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/cheip-sensors.service' → '/usr/lib/systemd/system/cheip-sensors.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/unudhcpd@usb0.service' → '/usr/lib/systemd/system/unudhcpd@.service'.
+* Created symlink '/etc/systemd/system/network-online.target.wants/NetworkManager-wait-online.service' → '/usr/lib/systemd/system/NetworkManager-wait-online.service'.
+* Created symlink '/etc/systemd/system/swap.target.wants/postmarketos-zram-swap.service' → '/usr/lib/systemd/system/postmarketos-zram-swap.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/cheip-cpu.service' → '/usr/lib/systemd/system/cheip-cpu.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/msm-firmware-loader-unpack.service' → '/usr/lib/systemd/system/msm-firmware-loader-unpack.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/sshd.service' → '/usr/lib/systemd/system/sshd.service'.
+* Created symlink '/etc/systemd/system/dbus-org.freedesktop.ModemManager1.service' → '/usr/lib/systemd/system/ModemManager.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/ModemManager.service' → '/usr/lib/systemd/system/ModemManager.service'.
+* Created symlink '/etc/systemd/system/sysinit.target.wants/cheip-rtc.service' → '/usr/lib/systemd/system/cheip-rtc.service'.
+* Created symlink '/etc/systemd/system/sysinit.target.wants/msm-firmware-loader.service' → '/usr/lib/systemd/system/msm-firmware-loader.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/NetworkManager.service' → '/usr/lib/systemd/system/NetworkManager.service'.
+* Created symlink '/etc/systemd/system/dbus-org.freedesktop.nm-dispatcher.service' → '/usr/lib/systemd/system/NetworkManager-dispatcher.service'.
+* Created symlink '/etc/systemd/system/sockets.target.wants/systemd-logind-metrics.socket' → '/usr/lib/systemd/system/systemd-logind-metrics.socket'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/cheip-modem.service' → '/usr/lib/systemd/system/cheip-modem.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/tqftpserv.service' → '/usr/lib/systemd/system/tqftpserv.service'.
+* Created symlink '/etc/systemd/system/timers.target.wants/cheip-rtc-save.timer' → '/usr/lib/systemd/system/cheip-rtc-save.timer'.
+* Created symlink '/etc/systemd/system/dbus-fi.w1.wpa_supplicant1.service' → '/usr/lib/systemd/system/wpa_supplicant.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/wpa_supplicant.service' → '/usr/lib/systemd/system/wpa_supplicant.service'.
+* Created symlink '/etc/systemd/system/sound.target.wants/alsa-restore.service' → '/usr/lib/systemd/system/alsa-restore.service'.
+* Removed '/etc/systemd/system/dbus-org.freedesktop.nm-dispatcher.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/hexagonrpcd-adsp-sensorspd.service' → '/usr/lib/systemd/system/hexagonrpcd-adsp-sensorspd.service'.
+* Created symlink '/etc/systemd/system/sound.target.wants/alsa-state.service' → '/usr/lib/systemd/system/alsa-state.service'.
+* Created symlink '/etc/systemd/system/multi-user.target.wants/routewrangler.service' → '/usr/lib/systemd/system/routewrangler.service'.
+* Applying presets to new user units...
+* Created symlink '/etc/systemd/user/pipewire-session-manager.service' → '/usr/lib/systemd/user/wireplumber.service'.
+* Created symlink '/etc/systemd/user/pipewire.service.wants/wireplumber.service' → '/usr/lib/systemd/user/wireplumber.service'.
+* Created symlink '/etc/systemd/user/sockets.target.wants/pipewire.socket' → '/usr/lib/systemd/user/pipewire.socket'.
+* Created symlink '/etc/systemd/user/sockets.target.wants/pipewire-pulse.socket' → '/usr/lib/systemd/user/pipewire-pulse.socket'.
+Executing postmarketos-base-83-r0.trigger
+* Configuring a getty on port ttyMSM0 with baud rate 115200
+OK: 766.4 MiB in 491 packages
+(082011) [18:27:07] % sudo /home/runner/.local/var/pmbootstrap/apk.static --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921 --arch aarch64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_aarch64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge add --no-interactive -u --virtual .pmbootstrap /home/runner/.local/var/pmbootstrap/packages/edge/aarch64/device-realme-rmx1921-1-r8.apk /home/runner/.local/var/pmbootstrap/packages/edge/aarch64/cheip-shell-rmx1921-0.6.34-r93.apk /home/runner/.local/var/pmbootstrap/packages/edge/aarch64/linux-postmarketos-qcom-sdm670-7.3.7-r102.apk
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/aarch64/APKINDEX.tar.gz: No such file or directory
+(1/1) Installing .pmbootstrap (20261217.182707)
+OK: 766.4 MiB in 492 packages
+(082011) [18:27:07] % sudo /home/runner/.local/var/pmbootstrap/apk.static --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921 --arch aarch64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_aarch64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge del .pmbootstrap
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/aarch64/APKINDEX.tar.gz: No such file or directory
+(1/1) Purging .pmbootstrap (20261217.182707)
+OK: 766.4 MiB in 491 packages
+(082011) [18:27:07] Attempting to build: postmarketos-mkinitfs
+(082011) [18:27:07] aarch64/postmarketos-mkinitfs: Generating dependency tree
+(082011) [18:27:07] postmarketos-mkinitfs: picked provider(s) with highest priority 999: postmarketos-mkinitfs
+(082011) [18:27:07] postmarketos-mkinitfs: picked provider(s) with highest priority 999: postmarketos-mkinitfs
+(082011) [18:27:07] /bin/sh: picked provider(s) with highest priority 100: busybox-binsh
+(082011) [18:27:07] (rootfs_realme-rmx1921) install postmarketos-mkinitfs
+(082011) [18:27:07] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:27:07] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:07] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:07] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:07] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921 --arch aarch64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_aarch64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge add --no-interactive postmarketos-mkinitfs ;
+(082011) [18:27:07] New background process: pid=91700, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/aarch64/APKINDEX.tar.gz: No such file or directory
+OK: 766.4 MiB in 491 packages
+(082011) [18:27:08] (rootfs_realme-rmx1921) mkinitfs
+(082011) [18:27:08] (rootfs_realme-rmx1921) % mkinitfs
+18:27:08.442103 Generating for kernel version: 7.3.7-sdm670
+18:27:08.444024 Output directory: /boot
+18:27:08.444211 Unknown or no compression format set, using zstd
+18:27:08.444276 == Generating initramfs ==
+18:27:08.444403 - Using compression format zstd with level "default"
+18:27:08.445815 - Searching for directories specified in /usr/share/mkinitfs/dirs
+18:27:08.446524 -- Creating directories from: /usr/share/mkinitfs/dirs/00-initramfs-base.dirs
+18:27:08.449448 - Searching for directories specified in /etc/mkinitfs/dirs
+18:27:08.449917 - Searching for file lists from /usr/share/mkinitfs/files
+18:27:08.450250 -- Including files from: /usr/share/mkinitfs/files/00-initramfs-base.files
+18:27:08.455042 --- Unable to find optional path, skipping...
+18:27:08.455235 --- Unable to find optional path, skipping...
+18:27:08.457739 -- Including files from: /usr/share/mkinitfs/files/10-wireless-regdb.files
+18:27:08.457878 -- Including files from: /usr/share/mkinitfs/files/postmarketos-base.files
+18:27:08.458030 - Searching for file lists from /etc/mkinitfs/files
+18:27:08.458124 - Searching for hook scripts from /usr/share/mkinitfs/hooks
+18:27:08.458204 - Searching for hook scripts from /etc/mkinitfs/hooks
+18:27:08.458238 - Searching for hook scripts from /usr/share/mkinitfs/hooks-cleanup
+18:27:08.458326 -- Unable to find dir, skipping...
+18:27:08.458345 - Searching for hook scripts from /etc/mkinitfs/hooks-cleanup
+18:27:08.458357 -- Unable to find dir, skipping...
+18:27:08.459324 - Searching for kernel modules from /usr/share/mkinitfs/modules
+18:27:08.459501 -- Including modules from: /usr/share/mkinitfs/modules/00-default.modules
+18:27:08.552769 - Searching for kernel modules from /etc/mkinitfs/modules
+18:27:08.555630 - Searching for file lists from /usr/share/mkinitfs/files-extra
+18:27:08.555768 -- Including files from: /usr/share/mkinitfs/files-extra/00-initramfs-extra-base.files
+18:27:08.572083 -- Including files from: /usr/share/mkinitfs/files-extra/01-initramfs-base-systemd.files
+18:27:08.572768 -- Including files from: /usr/share/mkinitfs/files-extra/30-postmarketos-bootsplash.files
+18:27:08.590891 - Searching for file lists from /etc/mkinitfs/files-extra
+18:27:08.591017 - Searching for hook scripts from /usr/share/mkinitfs/hooks-extra
+18:27:08.591064 - Searching for hook scripts from /etc/mkinitfs/hooks-extra
+18:27:08.591280 - Searching for kernel modules from /usr/share/mkinitfs/modules-extra
+18:27:08.591325 -- Including modules from: /usr/share/mkinitfs/modules-extra/00-default-extra.modules
+18:27:08.592240 - Searching for kernel modules from /etc/mkinitfs/modules-extra
+18:27:09.118001 initramfs completed in: 0.67s
+18:27:09.118834 == Using boot-deploy to finalize/install files ==
+==> Running hooks
+==> kernel: device-tree blob operations
+==> kernel: appending device-tree qcom/sdm710-realme-rmx1921
+==> initramfs: creating boot.img
+systemd-boot: systemd-boot EFI app or powervm-boot not found, skipping
+==> Checking free space at /boot
+... OK!
+==> Installing: /boot/initramfs
+==> Installing: /boot/sdm710-realme-rmx1921.dtb
+==> Installing: /boot/boot.img
+18:27:11.849094 boot-deploy completed in: 2.73s
+18:27:11.852583 mkinitfs completed in: 3.41s
+(082011) [18:27:11]  *** SET LOGIN PASSWORD FOR: 'user' ***
+(082011) [18:27:11] (rootfs_realme-rmx1921) % sh -c cat /tmp/pmbootstrap_chpasswd_in | chpasswd
+(082011) [18:27:12] (rootfs_realme-rmx1921) % grep ^root:!: /etc/shadow
+(082011) [18:27:12] (rootfs_realme-rmx1921) locking root
+(082011) [18:27:12] (rootfs_realme-rmx1921) % passwd -l root
+passwd: password changed.
+(082011) [18:27:12] DEBUG: No keymap specified for device
+(082011) [18:27:12] (rootfs_realme-rmx1921) % setup-timezone -i Etc/UTC
+(082011) [18:27:12] (rootfs_realme-rmx1921) % sh -c echo LANG=en_US.UTF-8 > /etc/locale.conf
+(082011) [18:27:12] (rootfs_realme-rmx1921) % sh -c echo cheip-rmx1921 > /etc/hostname
+(082011) [18:27:12] (rootfs_realme-rmx1921) % sed -i -e s/^127\.0\.0\.1.*/127.0.0.1\tcheip\-rmx1921 localhost.localdomain localhost/ /etc/hosts
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/dev
+(082011) [18:27:12] % sudo mount -t tmpfs -o size=1M,noexec,dev tmpfs /home/runner/.local/var/pmbootstrap/chroot_native/dev
+(082011) [18:27:12] % sudo ln -s /proc/self/fd/0 /home/runner/.local/var/pmbootstrap/chroot_native/dev/stdin
+(082011) [18:27:12] % sudo ln -s /proc/self/fd/1 /home/runner/.local/var/pmbootstrap/chroot_native/dev/stdout
+(082011) [18:27:12] % sudo ln -s /proc/self/fd/2 /home/runner/.local/var/pmbootstrap/chroot_native/dev/stderr
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/dev/pts /home/runner/.local/var/pmbootstrap/chroot_native/dev/shm
+(082011) [18:27:12] % sudo mount -t tmpfs -o nodev,nosuid,noexec tmpfs /home/runner/.local/var/pmbootstrap/chroot_native/dev/shm
+(082011) [18:27:12] % sudo mount -t devpts -o ptmxmode=0666 devpts /home/runner/.local/var/pmbootstrap/chroot_native/dev/pts
+(082011) [18:27:12] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_native/dev/null c 1 3
+(082011) [18:27:12] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_native/dev/null
+(082011) [18:27:12] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_native/dev/zero c 1 5
+(082011) [18:27:12] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_native/dev/zero
+(082011) [18:27:12] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_native/dev/full c 1 7
+(082011) [18:27:12] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_native/dev/full
+(082011) [18:27:12] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_native/dev/random c 1 8
+(082011) [18:27:12] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_native/dev/random
+(082011) [18:27:12] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_native/dev/urandom c 1 9
+(082011) [18:27:12] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_native/dev/urandom
+(082011) [18:27:12] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_native/dev/tty c 5 0
+(082011) [18:27:12] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_native/dev/tty
+(082011) [18:27:12] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_native/dev/ptmx c 5 2
+(082011) [18:27:12] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_native/dev/ptmx
+(082011) [18:27:12] % sudo ln -sf /proc/self/fd /home/runner/.local/var/pmbootstrap/chroot_native/dev/
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/proc
+(082011) [18:27:12] % sudo mount --bind /proc /home/runner/.local/var/pmbootstrap/chroot_native/proc
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/sys
+(082011) [18:27:12] % sudo mount --bind /sys /home/runner/.local/var/pmbootstrap/chroot_native/sys
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/var/cache/apk
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_apk_x86_64 /home/runner/.local/var/pmbootstrap/chroot_native/var/cache/apk
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/mnt/appstream-data
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_appstream/x86_64/edge /home/runner/.local/var/pmbootstrap/chroot_native/mnt/appstream-data
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/ccache
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_ccache_x86_64 /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/ccache
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/var/cache/distfiles
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_distfiles /home/runner/.local/var/pmbootstrap/chroot_native/var/cache/distfiles
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/git
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_git /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/git
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/go
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_go /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/go
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/rust
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_rust /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/rust
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/abuild-config
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/config_abuild /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/abuild-config
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/etc/apk/keys
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/config_apk_keys /home/runner/.local/var/pmbootstrap/chroot_native/etc/apk/keys
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/sccache
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_sccache /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/sccache
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/netboot
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/images_netboot /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/netboot
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/packages
+(082011) [18:27:12] % sudo mount --bind /home/runner/.local/var/pmbootstrap/packages /home/runner/.local/var/pmbootstrap/chroot_native/mnt/pmbootstrap/packages
+(082011) [18:27:12] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/in-pmbootstrap
+(082011) [18:27:12] sigfilename: sbin/apk.static.SIGN.RSA.sha256.alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub
+(082011) [18:27:12] sigkey: alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub
+(082011) [18:27:12] extracted: /tmp/pmbootstrap8jk3fzs7apk
+(082011) [18:27:12] extracted: /tmp/pmbootstrap7j82_s00sig
+(082011) [18:27:12] Verify apk.static signature with /home/runner/pmbootstrap/pmb/data/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub
+(082011) [18:27:12] % openssl dgst -sha256 -verify /home/runner/pmbootstrap/pmb/data/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub -signature /tmp/pmbootstrap7j82_s00sig /tmp/pmbootstrap8jk3fzs7apk
+Verified OK
+(082011) [18:27:12] Verify the version reported by the apk.static binary (must match the package version 3.0.12-r0)
+(082011) [18:27:12] % /tmp/pmbootstrap8jk3fzs7apk --version
+apk-tools 3.0.12-r0, compiled for x86_64.
+(082011) [18:27:12] (native) Creating chroot
+(082011) [18:27:12] % sudo cp /etc/resolv.conf /home/runner/.local/var/pmbootstrap/chroot_native/etc/resolv.conf
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/etc/apk
+(082011) [18:27:12] (chroot_native) update /etc/apk/repositories
+(082011) [18:27:12] % sudo sh -c echo http://mirror.nura.eco/postmarketos/extra-repos/systemd/main >> /home/runner/.local/var/pmbootstrap/chroot_native/etc/apk/repositories
+(082011) [18:27:12] % sudo sh -c echo http://mirror.nura.eco/postmarketos/main >> /home/runner/.local/var/pmbootstrap/chroot_native/etc/apk/repositories
+(082011) [18:27:12] % sudo sh -c echo http://cdn.alpinelinux.org/edge/main >> /home/runner/.local/var/pmbootstrap/chroot_native/etc/apk/repositories
+(082011) [18:27:12] % sudo sh -c echo http://cdn.alpinelinux.org/edge/community >> /home/runner/.local/var/pmbootstrap/chroot_native/etc/apk/repositories
+(082011) [18:27:12] % sudo sh -c echo http://cdn.alpinelinux.org/edge/testing >> /home/runner/.local/var/pmbootstrap/chroot_native/etc/apk/repositories
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/usr/bin /home/runner/.local/var/pmbootstrap/chroot_native/usr/sbin /home/runner/.local/var/pmbootstrap/chroot_native/usr/lib
+(082011) [18:27:12] % sudo ln -s usr/bin usr/sbin usr/lib /home/runner/.local/var/pmbootstrap/chroot_native/
+(082011) [18:27:12] % sudo rm -r /home/runner/.local/var/pmbootstrap/chroot_native/sbin /home/runner/.local/var/pmbootstrap/chroot_native/usr/sbin
+(082011) [18:27:12] % sudo ln -s usr/bin /home/runner/.local/var/pmbootstrap/chroot_native/sbin
+(082011) [18:27:12] % sudo ln -s bin /home/runner/.local/var/pmbootstrap/chroot_native/usr/sbin
+(082011) [18:27:12] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:27:12] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:12] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:12] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:12] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_native --arch x86_64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_x86_64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge --initdb add --no-interactive alpine-baselayout apk-tools busybox musl-utils ;
+(082011) [18:27:12] New background process: pid=92758, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/edge/x86_64/APKINDEX.tar.gz: No such file or directory
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/x86_64/APKINDEX.tar.gz: No such file or directory
+( 1/14) Installing alpine-baselayout-data (3.8.0-r0)
+( 2/14) Installing musl (1.2.6-r7)
+( 3/14) Installing busybox (1.38.0-r13)
+  Executing busybox-1.38.0-r13.post-install
+( 4/14) Installing busybox-binsh (1.38.0-r13)
+( 5/14) Installing alpine-baselayout (3.8.0-r0)
+  Executing alpine-baselayout-3.8.0-r0.pre-install
+  Executing alpine-baselayout-3.8.0-r0.post-install
+( 6/14) Installing libcrypto3 (3.5.10-r0)
+( 7/14) Installing libssl3 (3.5.10-r0)
+( 8/14) Installing ssl_client (1.38.0-r13)
+( 9/14) Installing zlib (1.4-r0)
+(10/14) Installing libapk (3.0.12-r0)
+(11/14) Installing ca-certificates-bundle (20261020-r0)
+(12/14) Installing apk-tools (3.0.12-r0)
+(13/14) Installing scanelf (1.3.11-r0)
+(14/14) Installing musl-utils (1.2.6-r7)
+Executing busybox-1.38.0-r13.trigger
+OK: 8231 KiB in 14 packages
+(082011) [18:27:12] (native) % adduser -D pmos -u 12345
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/abuild-config /home/pmos/.abuild ;
+(082011) [18:27:13] (native) % chown pmos:pmos /mnt/pmbootstrap/abuild-config
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/ccache /home/pmos/.ccache ;
+(082011) [18:27:13] (native) % chown pmos:pmos /mnt/pmbootstrap/ccache
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos mkdir -p /home/pmos/.cache ;
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/go/gocache /home/pmos/.cache/go-build ;
+(082011) [18:27:13] (native) % chown pmos:pmos /mnt/pmbootstrap/go/gocache
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos mkdir -p /home/pmos/go/pkg ;
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/go/gomodcache /home/pmos/go/pkg/mod ;
+(082011) [18:27:13] (native) % chown pmos:pmos /mnt/pmbootstrap/go/gomodcache
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos mkdir -p /home/pmos/.cargo/git ;
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/rust/git/db /home/pmos/.cargo/git/db ;
+(082011) [18:27:13] (native) % chown pmos:pmos /mnt/pmbootstrap/rust/git/db
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos mkdir -p /home/pmos/.cargo/registry ;
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/rust/registry/cache /home/pmos/.cargo/registry/cache ;
+(082011) [18:27:13] (native) % chown pmos:pmos /mnt/pmbootstrap/rust/registry/cache
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/rust/registry/index /home/pmos/.cargo/registry/index ;
+(082011) [18:27:13] (native) % chown pmos:pmos /mnt/pmbootstrap/rust/registry/index
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos ln -s /mnt/pmbootstrap/sccache /home/pmos/.cache/sccache ;
+(082011) [18:27:13] (native) % chown pmos:pmos /mnt/pmbootstrap/sccache
+(082011) [18:27:13] (native) install cryptsetup util-linux parted
+(082011) [18:27:13] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:27:13] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:13] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:13] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:13] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_native --arch x86_64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_x86_64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge add --no-interactive cryptsetup util-linux parted ;
+(082011) [18:27:13] New background process: pid=92850, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/edge/x86_64/APKINDEX.tar.gz: No such file or directory
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/x86_64/APKINDEX.tar.gz: No such file or directory
+( 1/43) Installing libeconf (0.8.8-r0)
+( 2/43) Installing libblkid (2.42.4-r4)
+( 3/43) Installing device-mapper-libs (2.03.44-r1)
+( 4/43) Installing json-c (0.19-r1)
+( 5/43) Installing libuuid (2.42.4-r4)
+( 6/43) Installing cryptsetup-libs (2.8.8-r0)
+( 7/43) Installing popt (1.19-r4)
+( 8/43) Installing cryptsetup (2.8.8-r0)
+( 9/43) Installing ncurses-terminfo-base (6.6_p20261212-r0)
+(10/43) Installing libncursesw (6.6_p20261212-r0)
+(11/43) Installing readline (8.3.3-r1)
+(12/43) Installing parted (3.8-r0)
+(13/43) Installing util-linux (2.42.4-r4)
+(14/43) Installing dmesg (2.42.4-r4)
+(15/43) Installing setarch (2.42.4-r4)
+(16/43) Installing libfdisk (2.42.4-r4)
+(17/43) Installing libmount (2.42.4-r4)
+(18/43) Installing libsmartcols (2.42.4-r4)
+(19/43) Installing skalibs-libs (2.16.0.0-r0)
+(20/43) Installing utmps-libs (0.1.3.4-r1)
+(21/43) Installing util-linux-misc (2.42.4-r4)
+(22/43) Installing linux-pam (1.7.3-r0)
+(23/43) Installing runuser (2.42.4-r4)
+(24/43) Installing mount (2.42.4-r4)
+(25/43) Installing losetup (2.42.4-r4)
+(26/43) Installing hexdump (2.42.4-r4)
+(27/43) Installing uuidgen (2.42.4-r4)
+(28/43) Installing blkid (2.42.4-r4)
+(29/43) Installing sfdisk (2.42.4-r4)
+(30/43) Installing mcookie (2.42.4-r4)
+(31/43) Installing agetty (2.42.4-r4)
+(32/43) Installing wipefs (2.42.4-r4)
+(33/43) Installing cfdisk (2.42.4-r4)
+(34/43) Installing umount (2.42.4-r4)
+(35/43) Installing flock (2.42.4-r4)
+(36/43) Installing lsblk (2.42.4-r4)
+(37/43) Installing libcap-ng (0.9.6-r0)
+(38/43) Installing setpriv (2.42.4-r4)
+(39/43) Installing lscpu (2.42.4-r4)
+(40/43) Installing logger (2.42.4-r4)
+(41/43) Installing partx (2.42.4-r4)
+(42/43) Installing fstrim (2.42.4-r4)
+(43/43) Installing findmnt (2.42.4-r4)
+Executing busybox-1.38.0-r13.trigger
+OK: 15.8 MiB in 57 packages
+(082011) [18:27:13] *** (3/4) PREPARE INSTALL BLOCKDEVICE ***
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/var/cache/distfiles
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/var/cache/apk
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/usr/bin/qemu-aarch64-static
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/sys
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/proc
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/sccache
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/rust
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/packages
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/netboot
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/go
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/git
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/ccache
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/abuild-config
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/appstream-data
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/etc/apk/keys
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/shm
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/pts
+(082011) [18:27:13] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev
+(082011) [18:27:13] % sudo du -ks /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921
+878500	/home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921
+(082011) [18:27:13] (native) % busybox su pmos -c HOME=/home/pmos mkdir -p /home/pmos/rootfs ;
+(082011) [18:27:13] (native) create realme-rmx1921.img (1591M)
+(082011) [18:27:13] (native) % truncate -s 1591M /home/pmos/rootfs/realme-rmx1921.img
+(082011) [18:27:13] (native) mount /dev/install (realme-rmx1921.img)
+(082011) [18:27:13] (native) mount /home/pmos/rootfs/realme-rmx1921.img (loop)
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop7
+(082011) [18:27:13] % sudo mount --bind /dev/loop7 /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop7
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop6
+(082011) [18:27:13] % sudo mount --bind /dev/loop6 /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop6
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop5
+(082011) [18:27:13] % sudo mount --bind /dev/loop5 /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop5
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop4
+(082011) [18:27:13] % sudo mount --bind /dev/loop4 /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop4
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop3
+(082011) [18:27:13] % sudo mount --bind /dev/loop3 /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop3
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop2
+(082011) [18:27:13] % sudo mount --bind /dev/loop2 /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop2
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop1
+(082011) [18:27:13] % sudo mount --bind /dev/loop1 /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop1
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop0
+(082011) [18:27:13] % sudo mount --bind /dev/loop0 /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop0
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop-control
+(082011) [18:27:13] % sudo mount --bind /dev/loop-control /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop-control
+(082011) [18:27:13] (native) % losetup -f -P /home/pmos/rootfs/realme-rmx1921.img -b 4096
+(082011) [18:27:13] (native) % losetup --json --list
+{
+   "loopdevices": [
+      {
+         "name": "/dev/loop1",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": true,
+         "ro": true,
+         "back-file": "/var/lib/snapd/snaps/snapd_28332.snap",
+         "dio": false,
+         "log-sec": 512
+      },{
+         "name": "/dev/loop2",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": false,
+         "ro": false,
+         "back-file": "/home/pmos/rootfs/realme-rmx1921.img",
+         "dio": false,
+         "log-sec": 4096
+      },{
+         "name": "/dev/loop0",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": true,
+         "ro": true,
+         "back-file": "/var/lib/snapd/snaps/core22_3129.snap",
+         "dio": false,
+         "log-sec": 512
+      }
+   ]
+}
+(082011) [18:27:13] (native) % losetup --json --list
+{
+   "loopdevices": [
+      {
+         "name": "/dev/loop1",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": true,
+         "ro": true,
+         "back-file": "/var/lib/snapd/snaps/snapd_28332.snap",
+         "dio": false,
+         "log-sec": 512
+      },{
+         "name": "/dev/loop2",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": false,
+         "ro": false,
+         "back-file": "/home/pmos/rootfs/realme-rmx1921.img",
+         "dio": false,
+         "log-sec": 4096
+      },{
+         "name": "/dev/loop0",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": true,
+         "ro": true,
+         "back-file": "/var/lib/snapd/snaps/core22_3129.snap",
+         "dio": false,
+         "log-sec": 512
+      }
+   ]
+}
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/install
+(082011) [18:27:13] % sudo mount --bind /dev/loop2 /home/runner/.local/var/pmbootstrap/chroot_native/dev/install
+(082011) [18:27:13] (native) partition /dev/install (boot: 512M)
+(082011) [18:27:13] (native) % parted -s /dev/install mktable gpt
+(082011) [18:27:13] (native) % parted -s /dev/install mkpart primary ext2 2048s 512M
+(082011) [18:27:13] (native) % parted -s /dev/install mkpart primary 512M 100%
+(082011) [18:27:13] (native) % parted -s /dev/install type 2 b921b045-1df0-41c3-af44-4c6f280d3fae
+(082011) [18:27:13] (native) % parted -s /dev/install set 1 esp on
+(082011) [18:27:13] (native) % parted -s /dev/install type 1 c12a7328-f81f-11d2-ba4b-00a0c93ec93b
+(082011) [18:27:13] (native) % partprobe /dev/install
+(082011) [18:27:13] (native) % losetup --json --list
+{
+   "loopdevices": [
+      {
+         "name": "/dev/loop1",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": true,
+         "ro": true,
+         "back-file": "/var/lib/snapd/snaps/snapd_28332.snap",
+         "dio": false,
+         "log-sec": 512
+      },{
+         "name": "/dev/loop2",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": false,
+         "ro": false,
+         "back-file": "/home/pmos/rootfs/realme-rmx1921.img",
+         "dio": false,
+         "log-sec": 4096
+      },{
+         "name": "/dev/loop0",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": true,
+         "ro": true,
+         "back-file": "/var/lib/snapd/snaps/core22_3129.snap",
+         "dio": false,
+         "log-sec": 512
+      }
+   ]
+}
+(082011) [18:27:13] Mounting partitions of /dev/loop2 inside the chroot
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/installp2
+(082011) [18:27:13] % sudo mount --bind /dev/loop2p2 /home/runner/.local/var/pmbootstrap/chroot_native/dev/installp2
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop2p2
+(082011) [18:27:13] % sudo mount --bind /dev/loop2p2 /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop2p2
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/installp1
+(082011) [18:27:13] % sudo mount --bind /dev/loop2p1 /home/runner/.local/var/pmbootstrap/chroot_native/dev/installp1
+(082011) [18:27:13] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop2p1
+(082011) [18:27:13] % sudo mount --bind /dev/loop2p1 /home/runner/.local/var/pmbootstrap/chroot_native/dev/loop2p1
+(082011) [18:27:13] Attempting to build: e2fsprogs
+(082011) [18:27:13] (native) install e2fsprogs
+(082011) [18:27:13] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:27:13] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:13] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:13] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:13] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_native --arch x86_64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_x86_64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge add --no-interactive e2fsprogs ;
+(082011) [18:27:13] New background process: pid=93052, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/edge/x86_64/APKINDEX.tar.gz: No such file or directory
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/x86_64/APKINDEX.tar.gz: No such file or directory
+(1/3) Installing libcom_err (1.47.4-r0)
+(2/3) Installing e2fsprogs-libs (1.47.4-r0)
+(3/3) Installing e2fsprogs (1.47.4-r0)
+Executing busybox-1.38.0-r13.trigger
+OK: 16.6 MiB in 60 packages
+(082011) [18:27:14] (native) format /dev/installp2 (pmOS_root, ext4)
+(082011) [18:27:14] (native) % mkfs.ext4 -F -q -L pmOS_root -i 8192 /dev/installp2
+(082011) [18:27:14] (native) mount /dev/installp2 to /mnt/install
+(082011) [18:27:14] (native) % mkdir -p /mnt/install
+(082011) [18:27:14] (native) % mount /dev/installp2 /mnt/install
+(082011) [18:27:14] Attempting to build: e2fsprogs
+(082011) [18:27:14] (native) install e2fsprogs
+(082011) [18:27:14] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:27:14] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:14] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:14] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:14] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_native --arch x86_64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_x86_64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge add --no-interactive e2fsprogs ;
+(082011) [18:27:14] New background process: pid=93078, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/edge/x86_64/APKINDEX.tar.gz: No such file or directory
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/x86_64/APKINDEX.tar.gz: No such file or directory
+OK: 16.6 MiB in 60 packages
+(082011) [18:27:14] (native) format /dev/installp1 (pmOS_boot, ext2)
+(082011) [18:27:14] (native) % mkfs.ext2 -F -q -L pmOS_boot /dev/installp1
+(082011) [18:27:14] (native) % mkdir -p /mnt/install/boot
+(082011) [18:27:14] (native) % mount /dev/installp1 /mnt/install/boot
+(082011) [18:27:14] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev
+(082011) [18:27:14] % sudo mount -t tmpfs -o size=1M,noexec,dev tmpfs /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev
+(082011) [18:27:14] % sudo ln -s /proc/self/fd/0 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/stdin
+(082011) [18:27:14] % sudo ln -s /proc/self/fd/1 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/stdout
+(082011) [18:27:14] % sudo ln -s /proc/self/fd/2 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/stderr
+(082011) [18:27:14] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/pts /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/shm
+(082011) [18:27:14] % sudo mount -t tmpfs -o nodev,nosuid,noexec tmpfs /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/shm
+(082011) [18:27:14] % sudo mount -t devpts -o ptmxmode=0666 devpts /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/pts
+(082011) [18:27:14] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/null c 1 3
+(082011) [18:27:14] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/null
+(082011) [18:27:14] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/zero c 1 5
+(082011) [18:27:14] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/zero
+(082011) [18:27:14] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/full c 1 7
+(082011) [18:27:14] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/full
+(082011) [18:27:14] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/random c 1 8
+(082011) [18:27:14] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/random
+(082011) [18:27:14] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/urandom c 1 9
+(082011) [18:27:14] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/urandom
+(082011) [18:27:14] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/tty c 5 0
+(082011) [18:27:14] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/tty
+(082011) [18:27:14] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/ptmx c 5 2
+(082011) [18:27:14] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/ptmx
+(082011) [18:27:14] % sudo ln -sf /proc/self/fd /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/
+(082011) [18:27:14] % sudo mount --bind /proc /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/proc
+(082011) [18:27:14] % sudo mount --bind /sys /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/sys
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_apk_aarch64 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/var/cache/apk
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_appstream/aarch64/edge /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/appstream-data
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_ccache_aarch64 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/ccache
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_distfiles /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/var/cache/distfiles
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_git /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/git
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_go /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/go
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_rust /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/rust
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/config_abuild /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/abuild-config
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/config_apk_keys /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/etc/apk/keys
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_sccache /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/sccache
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/images_netboot /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/netboot
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/packages /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/packages
+(082011) [18:27:14] Attempting to build: qemu-aarch64
+(082011) [18:27:14] (native) install qemu-aarch64
+(082011) [18:27:14] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:27:14] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:14] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:14] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:14] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_native --arch x86_64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_x86_64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge add --no-interactive qemu-aarch64 ;
+(082011) [18:27:14] New background process: pid=93174, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/edge/x86_64/APKINDEX.tar.gz: No such file or directory
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/x86_64/APKINDEX.tar.gz: No such file or directory
+(1/1) Installing qemu-aarch64 (11.1.4-r1)
+Executing busybox-1.38.0-r13.trigger
+OK: 23.1 MiB in 61 packages
+(082011) [18:27:14] % sudo mount --bind /home/runner/.local/var/pmbootstrap/chroot_native/usr/bin/qemu-aarch64 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/usr/bin/qemu-aarch64-static
+(082011) [18:27:15] (native) create /etc/fstab
+(082011) [18:27:15] (native) % blkid -s UUID -o value /dev/installp2
+e5103fc1-9d8a-4f7f-b477-9022914c589b
+(082011) [18:27:15] (native) % blkid -s UUID -o value /dev/installp1
+d9a451dc-ce6f-4b07-9951-1bf1d58b9acf
+(082011) [18:27:15] (rootfs_realme-rmx1921) % mv /tmp/fstab /etc/fstab
+(082011) [18:27:15] (rootfs_realme-rmx1921) mkinitfs
+(082011) [18:27:15] (rootfs_realme-rmx1921) % mkinitfs
+18:27:15.166096 Generating for kernel version: 7.3.7-sdm670
+18:27:15.169033 Output directory: /boot
+18:27:15.169224 Unknown or no compression format set, using zstd
+18:27:15.169278 == Generating initramfs ==
+18:27:15.169416 - Using compression format zstd with level "default"
+18:27:15.171021 - Searching for directories specified in /usr/share/mkinitfs/dirs
+18:27:15.171734 -- Creating directories from: /usr/share/mkinitfs/dirs/00-initramfs-base.dirs
+18:27:15.173598 - Searching for directories specified in /etc/mkinitfs/dirs
+18:27:15.174049 - Searching for file lists from /usr/share/mkinitfs/files
+18:27:15.174363 -- Including files from: /usr/share/mkinitfs/files/00-initramfs-base.files
+18:27:15.179077 --- Unable to find optional path, skipping...
+18:27:15.179265 --- Unable to find optional path, skipping...
+18:27:15.181576 -- Including files from: /usr/share/mkinitfs/files/10-wireless-regdb.files
+18:27:15.181728 -- Including files from: /usr/share/mkinitfs/files/postmarketos-base.files
+18:27:15.181903 - Searching for file lists from /etc/mkinitfs/files
+18:27:15.181983 - Searching for hook scripts from /usr/share/mkinitfs/hooks
+18:27:15.182062 - Searching for hook scripts from /etc/mkinitfs/hooks
+18:27:15.182087 - Searching for hook scripts from /usr/share/mkinitfs/hooks-cleanup
+18:27:15.182194 -- Unable to find dir, skipping...
+18:27:15.182217 - Searching for hook scripts from /etc/mkinitfs/hooks-cleanup
+18:27:15.182241 -- Unable to find dir, skipping...
+18:27:15.183173 - Searching for kernel modules from /usr/share/mkinitfs/modules
+18:27:15.183416 -- Including modules from: /usr/share/mkinitfs/modules/00-default.modules
+18:27:15.275362 - Searching for kernel modules from /etc/mkinitfs/modules
+18:27:15.278137 - Searching for file lists from /usr/share/mkinitfs/files-extra
+18:27:15.278228 -- Including files from: /usr/share/mkinitfs/files-extra/00-initramfs-extra-base.files
+18:27:15.294714 -- Including files from: /usr/share/mkinitfs/files-extra/01-initramfs-base-systemd.files
+18:27:15.295314 -- Including files from: /usr/share/mkinitfs/files-extra/30-postmarketos-bootsplash.files
+18:27:15.321009 - Searching for file lists from /etc/mkinitfs/files-extra
+18:27:15.321128 - Searching for hook scripts from /usr/share/mkinitfs/hooks-extra
+18:27:15.321161 - Searching for hook scripts from /etc/mkinitfs/hooks-extra
+18:27:15.321362 - Searching for kernel modules from /usr/share/mkinitfs/modules-extra
+18:27:15.321412 -- Including modules from: /usr/share/mkinitfs/modules-extra/00-default-extra.modules
+18:27:15.322383 - Searching for kernel modules from /etc/mkinitfs/modules-extra
+18:27:15.833519 initramfs completed in: 0.66s
+18:27:15.834312 == Using boot-deploy to finalize/install files ==
+==> Running hooks
+==> kernel: device-tree blob operations
+==> kernel: appending device-tree qcom/sdm710-realme-rmx1921
+==> initramfs: creating boot.img
+systemd-boot: systemd-boot EFI app or powervm-boot not found, skipping
+==> Checking free space at /boot
+... OK!
+==> Installing: /boot/initramfs
+==> Installing: /boot/sdm710-realme-rmx1921.dtb
+==> Installing: /boot/boot.img
+18:27:19.036341 boot-deploy completed in: 3.20s
+18:27:19.040299 mkinitfs completed in: 3.88s
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/var/cache/distfiles
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/var/cache/apk
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/usr/bin/qemu-aarch64-static
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/sys
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/proc
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/sccache
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/rust
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/packages
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/netboot
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/go
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/git
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/ccache
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/abuild-config
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/appstream-data
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/etc/apk/keys
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/shm
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/pts
+(082011) [18:27:19] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev
+(082011) [18:27:19] % sudo rm /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/in-pmbootstrap
+(082011) [18:27:19] % sudo rmdir /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/git
+(082011) [18:27:19] % sudo rmdir /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/packages
+(082011) [18:27:19] % sudo rmdir /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/rust
+(082011) [18:27:19] % sudo rmdir /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/go
+(082011) [18:27:19] % sudo rmdir /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/ccache
+(082011) [18:27:19] % sudo rmdir /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/sccache
+(082011) [18:27:19] % sudo rmdir /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/netboot
+(082011) [18:27:19] % sudo rmdir /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/abuild-config
+(082011) [18:27:19] % sudo rmdir /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap
+(082011) [18:27:19] *** (4/4) FILL INSTALL BLOCKDEVICE ***
+(082011) [18:27:19] (native) copy rootfs_realme-rmx1921 to /mnt/install/
+(082011) [18:27:19] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_native/mnt/rootfs_realme-rmx1921
+(082011) [18:27:19] % sudo mount --bind /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921 /home/runner/.local/var/pmbootstrap/chroot_native/mnt/rootfs_realme-rmx1921
+(082011) [18:27:19] % sudo rm /home/runner/.local/var/pmbootstrap/chroot_native/mnt/rootfs_realme-rmx1921/usr/bin/qemu-aarch64-static
+(082011) [18:27:19] (native) % cd /mnt/rootfs_realme-rmx1921; cp -a usr run sys proc dev media var opt bin srv root mnt sbin boot lib etc tmp /mnt/install/
+(082011) [18:27:19] (native) % busybox su pmos -c HOME=/home/pmos df -h /mnt/install ;
+Filesystem                Size      Used Available Use% Mounted on
+/dev/installp2            1.0G    744.5M    217.2M  77% /mnt/install
+(082011) [18:27:19] (native) % busybox su pmos -c HOME=/home/pmos df -i /mnt/install ;
+Filesystem              Inodes      Used Available Use% Mounted on
+/dev/installp2          141120     13937    127183  10% /mnt/install
+(082011) [18:27:19] % sudo mkdir /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/home
+(082011) [18:27:19] % sudo mkdir /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/home/user
+(082011) [18:27:19] % sudo chown -R 10000 /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/home/user
+(082011) [18:27:19] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-616a9724.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:19] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-616ac3bc.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:19] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-5e69ca50.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:19] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/build.postmarketos.org.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:19] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-60ac2099.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:19] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-58cbb476.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:19] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:19] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-616adfeb.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:19] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-616ae350.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:19] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:19] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-5243ef4b.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-524d27bb.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-616abc23.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/pmos@local-6b242803.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-58199dcc.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-61666e3f.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-58e4f17d.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-616db30d.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-66ba20fe.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/config_apk_keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/etc/apk/keys
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/cache_apk_aarch64/APKINDEX.c3f49d33.tar.gz /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/var/cache/apk
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/cache_apk_aarch64/APKINDEX.67f1764b.tar.gz /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/var/cache/apk
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/cache_apk_aarch64/APKINDEX.7dd86a2d.tar.gz /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/var/cache/apk
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/cache_apk_aarch64/APKINDEX.ce92e58f.tar.gz /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/var/cache/apk
+(082011) [18:27:20] % sudo cp /home/runner/.local/var/pmbootstrap/cache_apk_aarch64/APKINDEX.90c97a0e.tar.gz /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/var/cache/apk
+(082011) [18:27:20] (native) % sed -i /\/mnt\/pmbootstrap\/packages/d /mnt/install/etc/apk/repositories
+(082011) [18:27:20] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install/boot
+(082011) [18:27:21] % sudo umount /home/runner/.local/var/pmbootstrap/chroot_native/mnt/install
+(082011) [18:27:23] % sudo losetup --json --list
+{
+   "loopdevices": [
+      {
+         "name": "/dev/loop1",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": true,
+         "ro": true,
+         "back-file": "/var/lib/snapd/snaps/snapd_28332.snap",
+         "dio": false,
+         "log-sec": 512
+      },{
+         "name": "/dev/loop2",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": false,
+         "ro": false,
+         "back-file": "/home/runner/.local/var/pmbootstrap/chroot_native/home/pmos/rootfs/realme-rmx1921.img",
+         "dio": false,
+         "log-sec": 4096
+      },{
+         "name": "/dev/loop0",
+         "sizelimit": 0,
+         "offset": 0,
+         "autoclear": true,
+         "ro": true,
+         "back-file": "/var/lib/snapd/snaps/core22_3129.snap",
+         "dio": false,
+         "log-sec": 512
+      }
+   ]
+}
+(082011) [18:27:23] % sudo kpartx -d /dev/loop2
+(082011) [18:27:23] % sudo losetup -d /dev/loop2
+(082011) [18:27:23] % sudo rm /home/runner/.local/var/pmbootstrap/chroot_native/in-pmbootstrap
+(082011) [18:27:23] (native) make sparse rootfs
+(082011) [18:27:23] Attempting to build: android-tools-img2simg
+(082011) [18:27:23] libssl3: picked provider(s) with highest priority 100: libssl3
+(082011) [18:27:23] libcrypto3: picked provider(s) with highest priority 100: libcrypto3
+(082011) [18:27:23] (native) install android-tools-img2simg
+(082011) [18:27:23] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(082011) [18:27:23] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:23] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:23] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(082011) [18:27:23] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_native --arch x86_64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_x86_64 --repository /home/runner/.local/var/pmbootstrap/packages/edge --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge add --no-interactive android-tools-img2simg ;
+(082011) [18:27:23] New background process: pid=94402, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/edge/x86_64/APKINDEX.tar.gz: No such file or directory
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/x86_64/APKINDEX.tar.gz: No such file or directory
+( 1/14) Installing libexpat (2.11.0-r0)
+( 2/14) Installing libbz2 (1.0.8-r6)
+( 3/14) Installing libffi (3.8.3-r0)
+( 4/14) Installing xz-libs (5.8.5-r0)
+( 5/14) Installing libgcc (15.2.0-r9)
+( 6/14) Installing libstdc++ (15.2.0-r9)
+( 7/14) Installing mpdecimal (4.0.1-r0)
+( 8/14) Installing libpanelw (6.6_p20261212-r0)
+( 9/14) Installing sqlite-libs (3.55.0-r0)
+(10/14) Installing python3 (3.14.11-r0)
+(11/14) Installing python3-pycache-pyc0 (3.14.11-r0)
+(12/14) Installing pyc (3.14.11-r0)
+(13/14) Installing python3-pyc (3.14.11-r0)
+(14/14) Installing android-tools-img2simg (37.0.1-r0)
+Executing busybox-1.38.0-r13.trigger
+OK: 62.8 MiB in 75 packages
+(082011) [18:27:23] (native) % cd /home/pmos/rootfs; busybox su pmos -c HOME=/home/pmos img2simg realme-rmx1921.img realme-rmx1921-sparse.img ;
+(082011) [18:27:24] (native) % cd /home/pmos/rootfs; busybox su pmos -c HOME=/home/pmos mv -f realme-rmx1921-sparse.img realme-rmx1921.img ;
+(082011) [18:27:27] 
+(082011) [18:27:27] *** FLASHING INFORMATION ***
+(082011) [18:27:27] Run the following to flash your installation to the target device:
+(082011) [18:27:27] * pmbootstrap flasher flash_rootfs
+(082011) [18:27:27]   Flashes the generated rootfs image to your device:
+(082011) [18:27:27]   /home/runner/.local/var/pmbootstrap/chroot_native/home/pmos/rootfs/realme-rmx1921.img
+(082011) [18:27:27]   (NOTE: This file has a partition table, which contains /boot and / subpartitions. That way we don't need to change the partition layout on your device.)
+(082011) [18:27:27] * pmbootstrap flasher flash_kernel
+(082011) [18:27:27]   Flashes the kernel + initramfs to your device:
+(082011) [18:27:27]   /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/boot
+(082011) [18:27:27]   (NOTE: fastboot also supports booting the kernel/initramfs directly without flashing. Use 'pmbootstrap flasher boot' to do that.)
+(082011) [18:27:27] * If the above steps do not work, you can also create symlinks to the generated files with 'pmbootstrap export' and flash outside of pmbootstrap.
+(082011) [18:27:27] 
+(082011) [18:27:27] *** SSH DAEMON INFORMATION ***
+(082011) [18:27:27] SSH daemon is enabled (disable with --no-sshd).
+(082011) [18:27:27] Login as 'user' with the password given during installation.
+(082011) [18:27:27] 
+(082011) [18:27:27] *** FIREWALL INFORMATION ***
+(082011) [18:27:27] Firewall is enabled, but may not work (couldn't determine if kernel supports nftables).
+(082011) [18:27:27] For more information: https://nura.eco/firewall
+(082011) [18:27:27] 
+(082011) [18:27:27] NOTE: chroot is still active (use 'pmbootstrap shutdown' as necessary)
+(082011) [18:27:27] DONE!
+
+
+(094416) [18:27:27] $ /home/runner/.local/bin/pmbootstrap export /tmp/pmos-export
+(094416) [18:27:27] pmbootstrap v3.13.0 (Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0])
+(094416) [18:27:27] NOTE: Timeout enabled, commands will be killed after 900 seconds of not writing any output. Reason: running in CI based on autodetection (environment variable 'CI' set)
+(094416) [18:27:27] % cd /home/runner/.local/var/pmbootstrap/cache_git/pmaports; git remote -v
+(094416) [18:27:27] % cd /home/runner/.local/var/pmbootstrap/cache_git/pmaports; git show origin/main:channels.cfg
+(094416) [18:27:27] % mkdir -p /tmp/pmos-export
+(094416) [18:27:27] Attempting to build: postmarketos-mkinitfs
+(094416) [18:27:27] aarch64/postmarketos-mkinitfs: Generating dependency tree
+(094416) [18:27:28] postmarketos-mkinitfs: picked provider(s) with highest priority 999: postmarketos-mkinitfs
+(094416) [18:27:28] postmarketos-mkinitfs: picked provider(s) with highest priority 999: postmarketos-mkinitfs
+(094416) [18:27:28] /bin/sh: picked provider(s) with highest priority 100: busybox-binsh
+(094416) [18:27:28] (rootfs_realme-rmx1921) install postmarketos-mkinitfs
+(094416) [18:27:28] (rootfs_realme-rmx1921) chroot not initialized! This is a bug! Please report it.
+(094416) [18:27:28] (rootfs_realme-rmx1921) initializing the chroot for you...
+  File "/home/runner/.local/bin/pmbootstrap", line 13, in <module>
+    sys.exit(pmb.main())
+  File "/home/runner/pmbootstrap/pmb/__init__.py", line 113, in main
+    run_command(args)
+  File "/home/runner/pmbootstrap/pmb/commands/__init__.py", line 118, in run_command
+    export(args.export_folder, args.autoinstall, args.odin_flashable_tar)
+  File "/home/runner/pmbootstrap/pmb/commands/export.py", line 210, in export
+    pmb.chroot.initfs.build(Chroot(ChrootType.ROOTFS, config.device))
+  File "/home/runner/pmbootstrap/pmb/chroot/initfs.py", line 18, in build
+    pmb.chroot.apk.install(["postmarketos-mkinitfs"], chroot)
+  File "/home/runner/pmbootstrap/pmb/chroot/apk.py", line 233, in install
+    install_run_apk(to_add, to_add_local, to_del, chroot)
+  File "/home/runner/pmbootstrap/pmb/chroot/apk.py", line 157, in install_run_apk
+    traceback.print_stack(file=logging.logfd)
+(094416) [18:27:28] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev
+(094416) [18:27:28] % sudo mount -t tmpfs -o size=1M,noexec,dev tmpfs /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev
+(094416) [18:27:28] % sudo ln -s /proc/self/fd/0 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/stdin
+(094416) [18:27:28] % sudo ln -s /proc/self/fd/1 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/stdout
+(094416) [18:27:28] % sudo ln -s /proc/self/fd/2 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/stderr
+(094416) [18:27:28] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/pts /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/shm
+(094416) [18:27:28] % sudo mount -t tmpfs -o nodev,nosuid,noexec tmpfs /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/shm
+(094416) [18:27:28] % sudo mount -t devpts -o ptmxmode=0666 devpts /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/pts
+(094416) [18:27:28] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/null c 1 3
+(094416) [18:27:28] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/null
+(094416) [18:27:28] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/zero c 1 5
+(094416) [18:27:28] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/zero
+(094416) [18:27:28] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/full c 1 7
+(094416) [18:27:28] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/full
+(094416) [18:27:28] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/random c 1 8
+(094416) [18:27:28] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/random
+(094416) [18:27:28] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/urandom c 1 9
+(094416) [18:27:28] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/urandom
+(094416) [18:27:28] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/tty c 5 0
+(094416) [18:27:28] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/tty
+(094416) [18:27:28] % sudo mknod /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/ptmx c 5 2
+(094416) [18:27:28] % sudo chmod 666 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/ptmx
+(094416) [18:27:28] % sudo ln -sf /proc/self/fd /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/dev/
+(094416) [18:27:28] % sudo mount --bind /proc /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/proc
+(094416) [18:27:28] % sudo mount --bind /sys /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/sys
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_apk_aarch64 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/var/cache/apk
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_appstream/aarch64/edge /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/appstream-data
+(094416) [18:27:28] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/ccache
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_ccache_aarch64 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/ccache
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_distfiles /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/var/cache/distfiles
+(094416) [18:27:28] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/git
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_git /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/git
+(094416) [18:27:28] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/go
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_go /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/go
+(094416) [18:27:28] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/rust
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_rust /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/rust
+(094416) [18:27:28] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/abuild-config
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/config_abuild /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/abuild-config
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/config_apk_keys /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/etc/apk/keys
+(094416) [18:27:28] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/sccache
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/cache_sccache /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/sccache
+(094416) [18:27:28] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/netboot
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/images_netboot /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/netboot
+(094416) [18:27:28] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/packages
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/packages /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/mnt/pmbootstrap/packages
+(094416) [18:27:28] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/usr/bin/qemu-aarch64-static
+(094416) [18:27:28] % sudo mount --bind /home/runner/.local/var/pmbootstrap/chroot_native/usr/bin/qemu-aarch64 /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/usr/bin/qemu-aarch64-static
+(094416) [18:27:28] % sudo touch /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/in-pmbootstrap
+(094416) [18:27:28] % sudo mkdir -p /home/runner/.local/var/pmbootstrap/tmp
+(094416) [18:27:28] % sudo rm -f /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(094416) [18:27:28] % sudo mkfifo /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(094416) [18:27:28] % sudo cat /home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo
+(094416) [18:27:28] % sudo sh -c exec 3>/home/runner/.local/var/pmbootstrap/tmp/apk_progress_fifo; /home/runner/.local/var/pmbootstrap/apk.static --progress-fd 3 --no-progress --root /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921 --arch aarch64 --cache-dir /home/runner/.local/var/pmbootstrap/cache_apk_aarch64 --repository /home/runner/.local/var/pmbootstrap/packages/systemd-edge --repository /home/runner/.local/var/pmbootstrap/packages/edge add --no-interactive postmarketos-mkinitfs ;
+(094416) [18:27:28] New background process: pid=94524, output=background
+WARNING: opening /home/runner/.local/var/pmbootstrap/packages/systemd-edge/aarch64/APKINDEX.tar.gz: No such file or directory
+OK: 766.4 MiB in 491 packages
+(094416) [18:27:29] (rootfs_realme-rmx1921) mkinitfs
+(094416) [18:27:29] (rootfs_realme-rmx1921) % mkinitfs
+18:27:29.356737 Generating for kernel version: 7.3.7-sdm670
+18:27:29.359604 Output directory: /boot
+18:27:29.359800 Unknown or no compression format set, using zstd
+18:27:29.359864 == Generating initramfs ==
+18:27:29.360000 - Using compression format zstd with level "default"
+18:27:29.361402 - Searching for directories specified in /usr/share/mkinitfs/dirs
+18:27:29.362147 -- Creating directories from: /usr/share/mkinitfs/dirs/00-initramfs-base.dirs
+18:27:29.364112 - Searching for directories specified in /etc/mkinitfs/dirs
+18:27:29.365161 - Searching for file lists from /usr/share/mkinitfs/files
+18:27:29.365538 -- Including files from: /usr/share/mkinitfs/files/00-initramfs-base.files
+18:27:29.370397 --- Unable to find optional path, skipping...
+18:27:29.370602 --- Unable to find optional path, skipping...
+18:27:29.372947 -- Including files from: /usr/share/mkinitfs/files/10-wireless-regdb.files
+18:27:29.373068 -- Including files from: /usr/share/mkinitfs/files/postmarketos-base.files
+18:27:29.374900 - Searching for file lists from /etc/mkinitfs/files
+18:27:29.375031 - Searching for hook scripts from /usr/share/mkinitfs/hooks
+18:27:29.375121 - Searching for hook scripts from /etc/mkinitfs/hooks
+18:27:29.375147 - Searching for hook scripts from /usr/share/mkinitfs/hooks-cleanup
+18:27:29.375256 -- Unable to find dir, skipping...
+18:27:29.375276 - Searching for hook scripts from /etc/mkinitfs/hooks-cleanup
+18:27:29.375286 -- Unable to find dir, skipping...
+18:27:29.376241 - Searching for kernel modules from /usr/share/mkinitfs/modules
+18:27:29.376392 -- Including modules from: /usr/share/mkinitfs/modules/00-default.modules
+18:27:29.470833 - Searching for kernel modules from /etc/mkinitfs/modules
+18:27:29.473408 - Searching for file lists from /usr/share/mkinitfs/files-extra
+18:27:29.473532 -- Including files from: /usr/share/mkinitfs/files-extra/00-initramfs-extra-base.files
+18:27:29.489710 -- Including files from: /usr/share/mkinitfs/files-extra/01-initramfs-base-systemd.files
+18:27:29.490381 -- Including files from: /usr/share/mkinitfs/files-extra/30-postmarketos-bootsplash.files
+18:27:29.508938 - Searching for file lists from /etc/mkinitfs/files-extra
+18:27:29.509022 - Searching for hook scripts from /usr/share/mkinitfs/hooks-extra
+18:27:29.509069 - Searching for hook scripts from /etc/mkinitfs/hooks-extra
+18:27:29.509244 - Searching for kernel modules from /usr/share/mkinitfs/modules-extra
+18:27:29.509282 -- Including modules from: /usr/share/mkinitfs/modules-extra/00-default-extra.modules
+18:27:29.510294 - Searching for kernel modules from /etc/mkinitfs/modules-extra
+18:27:30.068307 initramfs completed in: 0.71s
+18:27:30.069252 == Using boot-deploy to finalize/install files ==
+==> Running hooks
+==> kernel: device-tree blob operations
+==> kernel: appending device-tree qcom/sdm710-realme-rmx1921
+==> initramfs: creating boot.img
+systemd-boot: systemd-boot EFI app or powervm-boot not found, skipping
+==> Checking free space at /boot
+... OK!
+==> Installing: /boot/initramfs
+==> Installing: /boot/sdm710-realme-rmx1921.dtb
+==> Installing: /boot/boot.img
+18:27:33.287227 boot-deploy completed in: 3.22s
+18:27:33.290937 mkinitfs completed in: 3.94s
+(094416) [18:27:33] Export symlinks to: /tmp/pmos-export
+(094416) [18:27:33]  * boot.img (Fastboot compatible boot.img file, contains initramfs with bootimg header <=2 and kernel)
+(094416) [18:27:33] % ln -s /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/boot/boot.img /tmp/pmos-export/boot.img
+(094416) [18:27:33]  * realme-rmx1921.img (Rootfs with subpartitions for /boot and /)
+(094416) [18:27:33] % ln -s /home/runner/.local/var/pmbootstrap/chroot_native/home/pmos/rootfs/realme-rmx1921.img /tmp/pmos-export/realme-rmx1921.img
+(094416) [18:27:33]  * initramfs (Initramfs)
+(094416) [18:27:33] % ln -s /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/boot/initramfs /tmp/pmos-export/initramfs
+(094416) [18:27:33]  * vmlinuz (Linux kernel)
+(094416) [18:27:33] % ln -s /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/boot/vmlinuz /tmp/pmos-export/vmlinuz
+(094416) [18:27:33]  * dtbs/ (Device tree blobs)
+(094416) [18:27:33] % ln -s /home/runner/.local/var/pmbootstrap/chroot_rootfs_realme-rmx1921/boot/sdm710-realme-rmx1921.dtb /tmp/pmos-export/dtbs/sdm710-realme-rmx1921.dtb
+(094416) [18:27:33] NOTE: chroot is still active (use 'pmbootstrap shutdown' as necessary)
+(094416) [18:27:33] DONE!
+
+
+(095684) [18:29:00] $ /home/runner/.local/bin/pmbootstrap config work
+(095684) [18:29:00] pmbootstrap v3.13.0 (Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0])
+(095684) [18:29:00] NOTE: Timeout enabled, commands will be killed after 900 seconds of not writing any output. Reason: running in CI based on autodetection (environment variable 'CI' set)

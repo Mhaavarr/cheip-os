@@ -1,0 +1,232 @@
+### /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/community/linux-postmarketos-qcom-sdm670/APKBUILD
+# Stable Linux kernel with patches for SDM670 devices
+# Kernel config based on: arch/arm64/configs/{defconfig,sdm{670,845}.config}
+maintainer="Richard Acayan <mailingradian@gmail.com>"
+_flavor="postmarketos-qcom-sdm670"
+pkgname=linux-$_flavor
+pkgver=7.3.7
+pkgrel=2
+pkgdesc="Mainline Kernel fork for SDM670/SDM710 devices"
+arch="aarch64"
+_carch="arm64"
+url="https://gitlab.com/sdm670-mainline/linux"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps
+	pmb:cross-native
+	pmb:kconfigcheck-community
+	pmb:kconfigcheck-uefi
+"
+makedepends="
+	bison
+	clang
+	elfutils-dev
+	findutils
+	flex
+	installkernel
+	linux-headers
+	lld
+	llvm
+	openssl-dev
+	pahole
+	perl
+	python3
+	rust
+	rust-bindgen
+	rust-src
+	rustfmt
+	zstd
+"
+
+_config="config-$_flavor.$arch"
+_tag="sdm670-v$pkgver"
+
+# Source
+source="
+	https://gitlab.com/sdm670-mainline/linux/-/archive/$_tag/linux-$_tag.tar.gz
+	$_config
+	0001-arm64-dts-qcom-pyxis-Correct-the-board-compatible.patch
+"
+builddir="$srcdir/linux-$_tag"
+
+prepare() {
+	default_prepare
+	cp "$srcdir/config-$_flavor.$arch" .config
+}
+
+build() {
+	unset LDFLAGS
+	make ARCH="$_carch" LLVM=1 \
+		KBUILD_BUILD_VERSION="$((pkgrel + 1 ))-$_flavor"
+}
+
+package() {
+	# ZBOOT EFI decompressor for EFI booting
+	install -Dm644 "$builddir/arch/$_carch/boot/vmlinuz.efi" \
+		"$pkgdir/boot/linux.efi"
+
+	# Old GZIP'd kernel image for boot.img compatibility
+	install -Dm644 "$builddir/arch/$_carch/boot/vmlinuz" \
+		"$pkgdir/boot/vmlinuz"
+
+	make modules_install dtbs_install \
+		ARCH="$_carch" \
+		LLVM=1 \
+		INSTALL_PATH="$pkgdir"/boot/ \
+		INSTALL_MOD_PATH="$pkgdir"/usr \
+		INSTALL_MOD_STRIP=1 \
+		INSTALL_DTBS_PATH="$pkgdir"/boot/dtbs
+	rm -f "$pkgdir"/usr/lib/modules/*/build "$pkgdir"/usr/lib/modules/*/source
+
+	install -D "$builddir"/include/config/kernel.release \
+		"$pkgdir"/usr/share/kernel/$_flavor/kernel.release
+}
+
+sha512sums="
+85d9f8babe39d242b2150bd95bddc51f70c90eec5fda80bad804fc915563ed5a7ecb9428ea93a682268cacd7cffa1a0291b12c1427c43675f03ce33983667d4f  linux-sdm670-v7.3.7.tar.gz
+9d718d536d367ef2097ce393130f50990b2920794546db703dac346da0761e38e53a44933febe6db4bad59636589747c69a4e213be10bb240f8b335b6910e7ef  config-postmarketos-qcom-sdm670.aarch64
+32230508dfdd76c79ce73195df465ebfebfe450890658605cf221bce5ebce04bbdc07a410b6f040e129973e6aac7bed74c07c0a91fc478084904a1722d17f542  0001-arm64-dts-qcom-pyxis-Correct-the-board-compatible.patch
+"
+
+### /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/community/device-google-sargo/deviceinfo
+# Reference: <https://postmarketos.org/deviceinfo>
+# Please use double quotes only. You can source this file in shell
+# scripts.
+
+deviceinfo_format_version="0"
+deviceinfo_name="Google Pixel 3a"
+deviceinfo_manufacturer="Google"
+deviceinfo_codename="google-sargo"
+deviceinfo_dtb="qcom/sdm670-google-sargo"
+deviceinfo_append_dtb="true"
+deviceinfo_year="2019"
+deviceinfo_arch="aarch64"
+
+# Device related
+deviceinfo_chassis="handset"
+deviceinfo_screen_width="1080"
+deviceinfo_screen_height="2220"
+
+# Bootloader related
+deviceinfo_flash_method="fastboot"
+deviceinfo_generate_bootimg="true"
+deviceinfo_flash_pagesize="4096"
+deviceinfo_flash_offset_base="0x00000000"
+deviceinfo_flash_offset_kernel="0x00008000"
+deviceinfo_flash_offset_ramdisk="0x01000000"
+deviceinfo_flash_offset_second="0x00000000"
+deviceinfo_flash_offset_tags="0x00000100"
+deviceinfo_flash_sparse="true"
+deviceinfo_boot_filesystem="fat32"
+
+# Reported to be necessary to boot sometimes on Android 9 bootloaders
+deviceinfo_flash_fastboot_partition_vbmeta="vbmeta"
+
+# Google Inc. Nexus/Pixel Device (tether)
+deviceinfo_usb_idVendor="0x18d1"
+deviceinfo_usb_idProduct="0x4ee3"
+
+# Additional features
+deviceinfo_flash_kernel_on_update="true"
+deviceinfo_drm="true"
+deviceinfo_super_partitions="/dev/mmcblk0p68 /dev/mmcblk0p69"
+
+### /home/runner/.local/var/pmbootstrap/cache_git/pmaports/device/community/device-google-sargo/APKBUILD
+# Reference: <https://postmarketos.org/devicepkg>
+# Co-Maintainer: FileX <filex.stuff@proton.me>
+maintainer="Richard Acayan <mailingradian@gmail.com>"
+pkgname=device-google-sargo
+pkgdesc="Google Pixel 3a"
+pkgver=22
+pkgrel=0
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="
+	alsa-ucm-conf-qcom-sdm670
+	firmware-google-sargo
+	hexagonrpcd
+	linux-firmware-ath10k
+	linux-firmware-qca
+	linux-firmware-qcom
+	linux-postmarketos-qcom-sdm670
+	make-dynpart-mappings
+	mkbootimg
+	postmarketos-base
+	soc-qcom
+	soc-qcom-modem
+	soc-qcom-qbootctl
+	systemd-boot
+	unl0kr-fbforcerefresh
+"
+makedepends="devicepkg-dev"
+replaces="device-google-sargo-nonfree-firmware"
+install="$pkgname-openrc.post-install"
+source="
+	81-libssc-google-sargo.rules
+	deviceinfo
+	hexagonrpcd.confd
+	modules-initfs
+	no-hexagonrpcd-on-suspend.sh
+	plasmacamerarc
+	q6voiced.conf
+	reload-rmi-touch.service
+	reload-rmi-touch.sh
+"
+subpackages="
+	$pkgname-openrc
+	$pkgname-plasma-camera:plasma_camera
+	$pkgname-systemd
+"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+
+	# Sensors depend on ADSP firmware and the sensors registry served over FastRPC.
+	install -Dm644 "$srcdir"/hexagonrpcd.confd \
+		"$pkgdir"/usr/share/hexagonrpcd/hexagonrpcd-adsp-sensorspd.conf
+	install -Dm644 "$srcdir"/81-libssc-google-sargo.rules \
+		"$pkgdir"/usr/lib/udev/rules.d/81-libssc-google-sargo.rules
+
+	# The q6voiced configuration can only be used if the ADSP is brought up
+	# via non-free firmware.
+	install -Dm644 "$srcdir"/q6voiced.conf \
+		-t "$pkgdir"/usr/share/q6voiced/
+
+	install -Dm755 "$srcdir"/reload-rmi-touch.sh \
+		"$pkgdir"/usr/lib/$pkgname/reload-rmi-touch
+
+	install -Dm644 "$srcdir"/reload-rmi-touch.service \
+		-t "$pkgdir"/usr/lib/systemd/system
+}
+
+openrc() {
+	install_if="$pkgname=$pkgver-r$pkgrel openrc"
+	depends="hexagonrpcd-openrc openrc"
+
+	# The FastRPC service is only enabled when non-free firmware is installed.
+	install -Dm755 "$srcdir"/no-hexagonrpcd-on-suspend.sh \
+		-t "$subpkgdir"/usr/libexec/elogind/system-sleep
+}
+
+plasma_camera() {
+	install_if="$pkgname=$pkgver-r$pkgrel plasma-camera"
+
+	install -Dm644 "$srcdir"/plasmacamerarc "$subpkgdir"/etc/xdg/plasmacamerarc
+}
+
+sha512sums="
+e358f0565b95cd5d39dd5bc07645c6e0f94679c93b120b72bd2b6082b7f919e990a6a78e03edc0db045f8fc5e3363377c69fb8e42107298868ec319740c29210  81-libssc-google-sargo.rules
+6625f41b5348bd45e47f56dc3b4a8aa07430939ae76e082d645397db6680182a7174a1b897ad8b7019e6211220a8f3712eeac6eb2e9b55c4e1434e964729de97  deviceinfo
+b6208c254b6e44ac4f6d748a38cc6b05da0db2c90235ada2011b138b82ccc3372687df2f5ad97e885e9eea135216a3c52266a08a7f4eb323e62e799f6f82ec7b  hexagonrpcd.confd
+d1e8cf69a76c34d5ce72b0c3d35ef11912e2937880d7097f08fa2e64aa283d177549cfdd64bdade9acedd32858002df85556812b2d90322e7d7e3a83ddf6ac37  modules-initfs
+2972005a9cf6ca57061965075593dddfa8ee479bc6c21cd41851b1a14768cb1cddbd31a17975ae17adc36d40d294ccbc6bf83defbd69fc7b363f638d8564fbbc  no-hexagonrpcd-on-suspend.sh
+53bec3338d875ecedf2ae981cf9a0f9066e276f09570b3bd06217414461126a76942b70e01c3bb18831fbefeb188621dd5a341ab2604e8fb0c6de8a3025177e2  plasmacamerarc
+3a4a9322839d4b3ef9d79668a37840a9f444954759ae3c512e694051d2f9a2573db42ad6c4c1a5c75eeb861232a27ba1a8cef9b503decd54ead25a96e3dd6f98  q6voiced.conf
+20b932e853ea65f9e61bee775af8efec4846766f69f04b73cd104b3aa889d5b8570f26dbcf971d3abff75b3c057c9b585687af5846cb2be8d694f9bca35981b2  reload-rmi-touch.service
+d04653b5d22a43c6b694608b507d792c03842b77865003cecf291a83bef3762531765227b88275036b24f1307ba5a798f225d68915e4d0773ec36fc6d1650702  reload-rmi-touch.sh
+"

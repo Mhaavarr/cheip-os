@@ -170,6 +170,7 @@ pub fn push_threads(ui: &AppWindow, st: &State) {
             || (!digits.is_empty() && number.chars().filter(|c| c.is_ascii_digit()).collect::<String>().contains(&digits))
             || st.store.data.messages.iter().any(|x| crate::store::same_number(&x.number, number) && x.text.to_lowercase().contains(&q))
     };
+    crate::ctl_tiles::refresh(ui, st);
     m.set_threads(model(
         st.store
             .threads()

@@ -1,0 +1,442 @@
+import { Theme } from "theme.slint";
+import { Sys, Shell, Style, Clock, Weather, Audio, Cal, Notes, Phone, Msg, TilesG, TileItem } from "data.slint";
+import { Icon, Icons, AppIcon, RoundButton, PillButton, Field, BottomSheet } from "components.slint";
+import { Wallpaper } from "screens.slint";
+
+// Tiles home: live tiles in place of the app icons. A tap does the job on
+// the tile itself (answer, play, start the timer); the app opens only for
+// more. Hold a tile to move, resize or remove it; sideways changes layout.
+
+component Round inherits Rectangle {
+    in property <string> glyph;
+    in property <bool> active: true;
+    in property <bool> strong: true;
+    in property <bool> inverse: false;
+    in property <length> size: 46px;
+    callback tap();
+    width: self.size; height: self.size; border-radius: self.size / 2;
+    property <color> base: root.inverse ? Theme.on-primary : root.strong ? Theme.primary : Theme.secondary-container;
+    background: ta.pressed ? root.base.darker(0.12) : root.base;
+    animate background { duration: Theme.fast; }
+    Icon { d: root.glyph; size: root.size * 0.48; tint: root.inverse ? Theme.primary : root.strong ? Theme.on-primary : Theme.on-secondary-container; }
+    ta := TouchArea { enabled: root.active; clicked => { Shell.haptic(); root.tap(); } }
+}
+
+component Line inherits Text {
+    in property <bool> strong: false;
+    color: Theme.on-surface;
+    font-family: Theme.body; font-size: self.strong ? 15px : 13px; font-weight: self.strong ? 700 : 500;
+    overflow: elide;
+}
+
+component TileFace inherits Rectangle {
+    in property <TileItem> t;
+    in property <bool> edit: false;
+    property <string> k: root.t.kind;
+    property <bool> one: root.t.w == 1;
+    property <bool> wide: root.t.w == 4;
+    property <bool> pill: root.t.w == 2 && root.t.h == 1;
+    property <bool> music: root.k == "music";
+    property <bool> has-note: Notes.notes.length > 0;
+    property <bool> has-call: Phone.recents.length > 0;
+    property <string> note-title: root.has-note ? (Notes.notes[0].title != "" ? Notes.notes[0].title : Notes.notes[0].body) : @tr("No notes");
+    // on: the torch, Battery Saver, a running timer
+    property <bool> lit: (root.k == "torch" && Sys.torch-on) || (root.k == "battery" && Sys.eco-on) || (root.k == "timer" && Clock.timer-state == 1);
+    property <color> ink: root.lit || root.k == "clock" ? Theme.on-primary : Theme.on-surface;
+    property <string> glyph: root.k == "weather" ? (Weather.glyph != "" ? Weather.glyph : Icons.sun-f)
+        : root.k == "battery" ? (Sys.charging ? Icons.bolt-f : Icons.battery-f)
+        : root.music ? (Audio.active ? (Audio.playing ? Icons.pause-f : Icons.play-f) : Icons.music-f)
+        : root.k == "timer" ? (Clock.timer-state == 1 ? Icons.pause-f : Clock.timer-state == 0 ? Icons.timer-f : Icons.play-f)
+        : root.t.glyph;
+    property <string> title: root.k == "weather" ? (Weather.temp != "" ? Weather.temp : "--")
+        : root.k == "battery" ? (Sys.has-battery ? Sys.battery + "%" : "--")
+        : root.music ? (Audio.active ? Audio.title : @tr("Music"))
+        : root.k == "calls" ? (root.has-call ? Phone.recents[0].name : @tr("Calls"))
+        : root.k == "event" ? TilesG.ev-title
+        : root.k == "timer" ? (Clock.timer-state == 0 ? "5:00" : Clock.timer-label)
+        : root.k == "memory" ? Sys.mem-used + " MB"
+        : root.t.label;
+    property <string> detail: root.k == "weather" ? Weather.desc
+        : root.k == "battery" ? (Sys.eco-on ? @tr("Saver on") : Sys.charging ? @tr("Charging") : @tr("Battery"))
+        : root.k == "torch" ? (Sys.torch-on ? @tr("On") : @tr("Off"))
+        : root.k == "messages" ? (TilesG.waiting > 0 ? @tr("{} to answer", TilesG.waiting) : @tr("All read"))
+        : root.music ? (Audio.active ? Audio.sub : @tr("Nothing playing"))
+        : root.k == "notes" ? root.note-title
+        : root.k == "calls" ? (root.has-call ? Phone.recents[0].when : @tr("No calls"))
+        : root.k == "event" ? TilesG.ev-when
+        : root.k == "timer" ? (Clock.timer-state == 0 ? @tr("Tap to start") : Clock.timer-state == 1 ? @tr("Running") : Clock.timer-state == 2 ? @tr("Paused") : @tr("Time is up"))
+        : root.k == "memory" ? @tr("of {} MB", Sys.mem-total) : "";
+    background: root.lit || root.k == "clock" ? Theme.primary : Theme.surface.with-alpha(0.86);
+    animate background { duration: Theme.fast; }
+    border-radius: root.t.h == 1 || root.k == "clock" ? self.height / 2 : 28px;
+    clip: true;
+
+    // ---------- one cell ----------
+    if root.one && root.k != "clock": VerticalLayout {
+        alignment: center; spacing: 2px;
+        Rectangle { height: 24px; Icon { d: root.glyph; size: 23px; tint: root.lit ? root.ink : Theme.primary; } }
+        Line { text: root.k == "battery" || root.k == "memory" ? root.title : root.t.label; color: root.ink; font-size: 12px; font-weight: 600; horizontal-alignment: center; }
+    }
+    // ---------- a pill: two lines and what it does ----------
+    if root.pill: Rectangle {
+        property <bool> plain: root.k == "event";
+        VerticalLayout {
+            x: 20px; width: parent.width - (parent.plain ? 36px : 78px); alignment: center; spacing: 1px;
+            Line { strong: true; text: root.title; color: root.ink; font-size: root.k == "timer" || root.k == "weather" ? 20px : 15px; }
+            if root.detail != "": Line { text: root.detail; color: root.ink.with-alpha(0.8); }
+        }
+        if !self.plain: Round {
+            x: parent.width - self.width - 14px; glyph: root.glyph; inverse: root.lit;
+            // the tile itself does the job for these; here music and calls
+            active: !root.edit && ((root.music && Audio.active) || (root.k == "calls" && root.has-call));
+            tap => { if (root.music) { Audio.toggle(); } else { Phone.call(Phone.recents[0].number); } }
+        }
+    }
+    // ---------- clock ----------
+    if root.k == "clock": face := Rectangle {
+        property <float> m: Sys.minutes.to-float();
+        property <float> h: Sys.hours.to-float();
+        property <length> r: self.height / 2;
+        if !root.one: Rectangle {
+            for i in 12: Rectangle {
+                property <length> d: mod(i, 3) == 0 ? 6px : 4px;
+                x: face.r + sin(i * 30deg) * (face.r - 13px) - self.d / 2;
+                y: face.r - cos(i * 30deg) * (face.r - 13px) - self.d / 2;
+                width: self.d; height: self.d; border-radius: self.d / 2;
+                background: Theme.on-primary.with-alpha(mod(i, 3) == 0 ? 0.95 : 0.5);
+            }
+        }
+        for hand in [{ turn: (mod(face.h, 12) + face.m / 60) * 30, len: 0.46, thick: 0.13 }, { turn: face.m * 6, len: 0.7, thick: 0.065 }]: Path {
+            width: face.width; height: face.height;
+            viewbox-width: 2; viewbox-height: 2;
+            stroke: Theme.on-primary; stroke-width: face.r * hand.thick; stroke-line-cap: round;
+            MoveTo { x: 1; y: 1; }
+            LineTo { x: 1 + sin(hand.turn * 1deg) * hand.len; y: 1 - cos(hand.turn * 1deg) * hand.len; }
+        }
+    }
+    // ---------- weather ----------
+    if root.k == "weather" && root.t.h == 2: Rectangle {
+        property <length> d: root.wide ? 128px : 84px;
+        Rectangle {
+            x: parent.width - self.width * (root.wide ? 0.9 : 0.8); y: root.wide ? -14px : -10px;
+            width: parent.d; height: parent.d; border-radius: self.width / 2;
+            background: Theme.tertiary-container;
+            Icon { x: parent.width * 0.2; y: parent.height * 0.26; d: root.glyph; size: parent.width * 0.5; tint: Theme.on-tertiary-container; }
+        }
+        Text { x: 18px; y: 12px; text: root.title; color: Theme.on-surface; font-family: Theme.display; font-weight: 600; font-size: root.wide ? 56px : 40px; letter-spacing: -1px; }
+        VerticalLayout {
+            x: 18px; y: parent.height - self.height - 14px; width: parent.width - 36px; height: self.preferred-height; spacing: 1px;
+            Line { strong: true; text: Weather.desc != "" ? Weather.desc : @tr("No forecast yet"); }
+            if Weather.place != "": Line { text: Weather.place + (root.wide && Weather.feels != "" ? "  ·  " + Weather.feels : ""); color: Theme.on-surface-variant; }
+        }
+    }
+    // ---------- the week ----------
+    if root.k == "days": HorizontalLayout {
+        padding: 6px; spacing: 2px;
+        for d[i] in TilesG.days: Rectangle {
+            border-radius: self.height / 2;
+            background: TilesG.day == i ? Theme.primary : transparent;
+            animate background { duration: Theme.fast; }
+            VerticalLayout {
+                alignment: center;
+                Line { text: d.name; font-size: 12px; horizontal-alignment: center; color: TilesG.day == i ? Theme.on-primary : Theme.on-surface-variant; }
+                Line { strong: true; text: d.n; font-size: 18px; horizontal-alignment: center; color: TilesG.day == i ? Theme.on-primary : Theme.on-surface; }
+            }
+            if d.has: Rectangle { y: parent.height - 9px; width: 5px; height: 5px; border-radius: 2.5px; background: TilesG.day == i ? Theme.on-primary : Theme.tertiary; }
+            TouchArea { enabled: !root.edit; clicked => { Shell.haptic(); TilesG.pick-day(i); } }
+        }
+    }
+    // ---------- messages: answer from the tile ----------
+    if root.k == "messages" && root.t.h == 2: Rectangle {
+        if TilesG.waiting == 0: VerticalLayout {
+            padding: 18px; spacing: 8px; alignment: space-between;
+            HorizontalLayout { alignment: start; Round { glyph: Icons.message-f; active: false; } }
+            VerticalLayout {
+                Line { strong: true; text: @tr("All read"); font-size: 17px; }
+                Line { text: @tr("New messages show up here"); color: Theme.on-surface-variant; }
+            }
+        }
+        if TilesG.waiting > 0: Rectangle {
+            Rectangle {
+                x: 16px; y: 14px; width: 44px; height: 44px; border-radius: 22px; background: Theme.tertiary-container;
+                Text { text: TilesG.msg-initial; color: Theme.on-tertiary-container; font-family: Theme.display; font-weight: 700; font-size: 18px; }
+            }
+            Line { x: 70px; y: root.wide ? 13px : 27px; width: parent.width - 84px - (root.wide && TilesG.waiting > 1 ? 56px : 0px); strong: true; text: TilesG.msg-name; font-size: 16px; }
+            if root.wide && TilesG.waiting > 1: Line { x: parent.width - self.width - 18px; y: 15px; text: @tr("+{} more", TilesG.waiting - 1); color: Theme.on-surface-variant; }
+            Line {
+                x: root.wide ? 70px : 16px; y: root.wide ? 34px : 66px;
+                width: parent.width - self.x - 16px; height: root.wide ? 42px : parent.height - 78px;
+                text: TilesG.msg-text; wrap: word-wrap; font-size: 15px;
+            }
+            if root.wide: HorizontalLayout {
+                x: 12px; y: parent.height - 56px; width: parent.width - 24px; height: 44px; spacing: 8px;
+                for q in [@tr("OK"), @tr("On my way"), @tr("Call you later")]: Rectangle {
+                    border-radius: 22px;
+                    background: qt.pressed ? Theme.secondary-container.darker(0.12) : Theme.secondary-container;
+                    animate background { duration: Theme.fast; }
+                    Text { width: parent.width - 8px; text: q; color: Theme.on-secondary-container; font-family: Theme.body; font-size: 13px; font-weight: 600; horizontal-alignment: center; overflow: elide; }
+                    qt := TouchArea { enabled: !root.edit; clicked => { Shell.haptic(); TilesG.reply(q); } }
+                }
+            }
+        }
+    }
+    // ---------- music ----------
+    if root.music && root.t.w == 4: mus := Rectangle {
+        property <bool> tall: root.t.h == 2;
+        Round { x: mus.tall ? parent.width - 64px : 14px; y: mus.tall ? 14px : (parent.height - self.height) / 2; size: 48px; glyph: root.glyph; active: !root.edit && Audio.active; tap => { Audio.toggle(); } }
+        if mus.tall && Audio.active && !Audio.live: Round { x: parent.width - 120px; y: 14px; size: 48px; strong: false; glyph: Icons.next-f; active: !root.edit; tap => { Audio.next(); } }
+        VerticalLayout {
+            x: mus.tall ? 18px : 74px; y: mus.tall ? 16px : 0px; alignment: center;
+            width: mus.tall ? parent.width - 146px : 108px; height: mus.tall ? 44px : parent.height;
+            Line { strong: true; text: root.title; font-size: mus.tall ? 17px : 15px; }
+            Line { text: root.detail; color: Theme.on-surface-variant; }
+        }
+        // how far the track is, as a row of bars: touch to jump
+        bars := Rectangle {
+            x: mus.tall ? 18px : 192px; y: mus.tall ? 74px : 18px;
+            width: parent.width - self.x - 22px; height: parent.height - self.y * (mus.tall ? 1 : 2) - (mus.tall ? 18px : 0px);
+            property <int> n: mus.tall ? 32 : 12;
+            property <length> step: self.width / self.n;
+            for i in bars.n: Rectangle {
+                x: i * bars.step; width: bars.step * 0.56; height: bars.height * (0.28 + 0.72 * abs(sin(i * 97deg)));
+                y: (bars.height - self.height) / 2; border-radius: self.width / 2;
+                background: Audio.active && i < Audio.progress * bars.n ? Theme.primary : Theme.on-surface.with-alpha(0.2);
+            }
+            st := TouchArea { enabled: !root.edit && Audio.active && !Audio.live; clicked => { Audio.seek(max(0, min(1, st.mouse-x / st.width))); } }
+        }
+    }
+    // ---------- notes ----------
+    if root.k == "notes" && root.t.h == 2: Rectangle {
+        Line { x: 18px; y: 16px; width: parent.width - 36px; strong: true; text: root.note-title; font-size: 16px; }
+        if root.has-note && Notes.notes[0].checklist: Rectangle {
+            x: 14px; y: 44px; width: parent.width - 28px; height: parent.height - 54px; clip: true;
+            for c[i] in Notes.notes[0].preview: Rectangle {
+                y: i * 28px; height: 28px;
+                Rectangle {
+                    x: 4px; y: 6px; width: 16px; height: 16px; border-radius: 5px;
+                    background: c.done ? Theme.primary : transparent; border-width: c.done ? 0px : 2px; border-color: Theme.outline;
+                    if c.done: Icon { d: Icons.check; size: 13px; tint: Theme.on-primary; }
+                }
+                Line { x: 28px; width: parent.width - 30px; height: 28px; vertical-alignment: center; text: c.text; font-size: 14px; color: c.done ? Theme.on-surface-variant : Theme.on-surface; }
+                TouchArea { enabled: !root.edit; clicked => { Shell.haptic(); Notes.toggle-item(Notes.notes[0].id, c.idx); } }
+            }
+        }
+        if root.has-note && !Notes.notes[0].checklist: Line { x: 18px; y: 42px; width: parent.width - 36px; height: parent.height - 56px; text: Notes.notes[0].body; wrap: word-wrap; font-size: 14px; }
+    }
+    // ---------- next event, timer: two by two ----------
+    if (root.k == "event" || root.k == "timer") && root.t.h == 2: VerticalLayout {
+        padding: 16px; alignment: space-between;
+        HorizontalLayout { alignment: start; Round { glyph: root.glyph; active: false; inverse: root.lit; } }
+        VerticalLayout {
+            Line { strong: true; text: root.title; color: root.ink; font-size: root.k == "timer" ? 32px : 17px; }
+            Line { text: root.detail; color: root.ink.with-alpha(0.8); }
+        }
+    }
+}
+
+export component TilesHome inherits Rectangle {
+    in property <length> inset: 0px;
+    in property <bool> shown: true;
+    property <bool> land: root.width > root.height;
+    property <int> cols: root.land ? 8 : 4;
+    changed cols => { TilesG.set-cols(root.cols); }
+    init => { TilesG.set-cols(root.cols); }
+    property <length> gap: 8px;
+    property <length> side: 14px;
+    // a tablet held upright: tiles grow up to a point, then the grid is centred
+    property <length> gw: min(root.width - 2 * root.side, root.land ? 1120px : 620px);
+    property <length> gx: (root.width - root.gw) / 2;
+    property <length> cell: (root.gw - (root.cols - 1) * root.gap) / root.cols;
+    property <length> step: root.cell + root.gap;
+    property <length> top: root.land ? 36px : 92px;
+    property <length> bar-y: root.height - root.inset - 84px;
+
+    // a tile in the hand, and the finger on the grid
+    property <int> drag: -1;
+    property <length> fx; property <length> fy;
+    property <length> grab-x; property <length> grab-y;
+    property <duration> swapped: 0ms;
+    // the finger goes sideways: the next layout
+    property <length> swipe: 0px;
+    function swipe-end() {
+        if (root.swipe < -60px && TilesG.mode < 2) { TilesG.set-mode(TilesG.mode + 1); }
+        else if (root.swipe > 60px && TilesG.mode > 0) { TilesG.set-mode(TilesG.mode - 1); }
+        root.swipe = 0px;
+    }
+    function open(id: string, x: length, y: length, s: length) { Shell.open-app(id, x, y, s); }
+    // the job of each tile; what has no job here opens its app
+    function act(k: string, x: length, y: length, s: length) {
+        Shell.haptic();
+        if (k == "torch") { Sys.toggle("torcia"); }
+        else if (k == "battery") { Sys.toggle("eco"); }
+        else if (k == "timer") {
+            if (Clock.timer-state == 0) { Clock.timer-input = "500"; Clock.timer-start(); }
+            else if (Clock.timer-state == 1) { Clock.timer-pause(); }
+            else if (Clock.timer-state == 2) { Clock.timer-resume(); }
+            else { Clock.timer-reset(); }
+        }
+        else if (k == "messages" && TilesG.waiting > 0) { root.open("messages", x, y, s); Msg.open-thread(TilesG.msg-number); }
+        else if (k == "calls") { root.open("phone", x, y, s); }
+        else if (k == "days" || k == "event") { root.open("calendar", x, y, s); }
+        else if (k == "memory") { Shell.widget-open("ram"); }
+        else { root.open(TilesG.app-of(k), x, y, s); }
+    }
+
+    Wallpaper { dim: TilesG.edit ? 0.3 : (Theme.dark ? 0.12 : 0); }
+
+    // hold an empty spot: edit; sideways: another layout
+    bg := TouchArea {
+        property <bool> fired: false;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) { self.fired = false; }
+            if (e.kind == PointerEventKind.up) { root.swipe-end(); }
+            if (e.kind == PointerEventKind.cancel) { root.swipe = 0px; }
+        }
+        moved => { if (!TilesG.edit && abs(self.mouse-x - self.pressed-x) > 14px) { root.swipe = self.mouse-x - self.pressed-x; } }
+        clicked => { if (TilesG.edit && !self.fired) { TilesG.edit = false; } }
+    }
+    Timer {
+        interval: 450ms; running: bg.pressed && !TilesG.edit && root.swipe == 0px;
+        triggered => { bg.fired = true; Shell.haptic(); TilesG.edit = true; }
+    }
+
+    if !root.land: Rectangle {
+        x: root.gx; y: 40px; width: root.gw; height: 48px;
+        Text { x: 4px; width: parent.width - 108px; height: parent.height; text: Sys.date; color: Style.wp-ink; font-family: Theme.display; font-size: 18px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+        RoundButton { x: parent.width - 96px; y: 2px; icon: TilesG.edit ? Icons.check : Icons.edit-f; icon-size: 21px; fill: Theme.surface.with-alpha(0.86); tint: Theme.on-surface; clicked => { TilesG.edit = !TilesG.edit; } }
+        RoundButton { x: parent.width - 44px; y: 2px; icon: Icons.gear-f; icon-size: 21px; fill: Theme.surface.with-alpha(0.86); tint: Theme.on-surface; clicked => { root.open("settings", self.absolute-position.x, self.absolute-position.y, 44px); } }
+    }
+
+    flick := Flickable {
+        x: 0; y: root.top; width: root.width; height: root.height - self.y;
+        content-width: self.width;
+        content-height: max(self.height, TilesG.rows * root.step + 16px + root.inset + 100px);
+        interactive: !TilesG.edit && root.swipe == 0px;
+        grid := Rectangle {
+            x: root.gx + root.swipe * 0.5; y: 6px; width: root.gw; height: TilesG.rows * root.step;
+            animate x { duration: root.swipe == 0px ? 260ms : 0ms; easing: Theme.decel; }
+            for t[i] in TilesG.tiles: spot := Rectangle {
+                width: t.w * root.step - root.gap; height: t.h * root.step - root.gap;
+                x: t.col * root.step; y: t.row * root.step;
+                animate x, y { duration: TilesG.edit ? 260ms : 0ms; easing: Theme.ease; }
+                // in the hand: drawn above the others, below; here its place waits
+                opacity: root.drag == i ? 0.25 : 1;
+                ta := TouchArea {
+                    property <bool> fired: false;
+                    pointer-event(e) => {
+                        if (e.kind == PointerEventKind.down) { self.fired = false; }
+                        if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                            if (root.drag >= 0) { root.drag = -1; self.fired = true; TilesG.moved(); }
+                            if (root.swipe != 0px) { self.fired = true; if (e.kind == PointerEventKind.up) { root.swipe-end(); } else { root.swipe = 0px; } }
+                        }
+                    }
+                    moved => {
+                        let dx = self.mouse-x - self.pressed-x;
+                        let dy = self.mouse-y - self.pressed-y;
+                        if (!TilesG.edit) {
+                            if (root.swipe != 0px || (abs(dx) > 14px && abs(dx) > abs(dy) * 1.5)) { root.swipe = dx == 0px ? 1px : dx; }
+                        } else {
+                            if (root.drag < 0 && max(abs(dx), abs(dy)) > 8px) { root.drag = i; root.grab-x = self.pressed-x; root.grab-y = self.pressed-y; Shell.haptic(); }
+                            if (root.drag == i) {
+                                root.fx = spot.x + self.mouse-x; root.fy = spot.y + self.mouse-y;
+                                // near an edge the page scrolls under the tile
+                                let sy = root.fy + flick.content-y;
+                                if (sy > flick.height - root.inset - 130px) { flick.content-y = max(flick.height - flick.content-height, flick.content-y - 8px); }
+                                else if (sy < 20px) { flick.content-y = min(0px, flick.content-y + 8px); }
+                                if (animation-tick() - root.swapped > 280ms) {
+                                    let o = TilesG.at(root.fx / root.step, root.fy / root.step);
+                                    if (o >= 0 && o != i) { root.swapped = animation-tick(); TilesG.move-tile(i, o); }
+                                }
+                            }
+                        }
+                    }
+                    clicked => { if (!self.fired && !TilesG.edit) { root.act(t.kind, spot.absolute-position.x, spot.absolute-position.y, min(spot.width, spot.height)); } }
+                }
+                Timer {
+                    interval: 450ms;
+                    running: ta.pressed && !TilesG.edit && root.swipe == 0px && abs(ta.mouse-x - ta.pressed-x) < 10px && abs(ta.mouse-y - ta.pressed-y) < 10px;
+                    triggered => { ta.fired = true; Shell.haptic(); TilesG.edit = true; }
+                }
+                TileFace {
+                    t: t; edit: TilesG.edit; width: parent.width; height: parent.height;
+                    transform-scale: ta.pressed && !TilesG.edit ? 0.97 : TilesG.edit ? 0.94 : 1;
+                    animate transform-scale { duration: 180ms; easing: Theme.ease; }
+                }
+                if TilesG.edit && root.drag < 0: RoundButton { x: -4px; y: -4px; size: 30px; icon: Icons.close; icon-size: 17px; fill: Theme.tertiary; tint: Theme.on-tertiary; clicked => { TilesG.remove(i); } }
+                if TilesG.edit && root.drag < 0 && t.kind != "days": RoundButton { x: parent.width - 26px; y: parent.height - 26px; size: 30px; icon: Icons.tune; icon-size: 17px; fill: Theme.primary; tint: Theme.on-primary; clicked => { TilesG.resize(i); } }
+            }
+            if root.drag >= 0: TileFace {
+                t: TilesG.tiles[root.drag]; edit: true;
+                width: self.t.w * root.step - root.gap; height: self.t.h * root.step - root.gap;
+                x: root.fx - root.grab-x; y: root.fy - root.grab-y;
+            }
+        }
+    }
+
+    // the three layouts and every app
+    Rectangle {
+        property <length> w: min(root.gw, 440px);
+        x: (root.width - self.w) / 2; width: self.w; y: root.bar-y; height: 56px;
+        visible: !TilesG.edit;
+        Rectangle {
+            x: 0; width: parent.width - 64px; border-radius: 28px; background: Theme.surface.with-alpha(0.94);
+            property <length> sw: (self.width - 10px) / 3;
+            Rectangle { x: 5px + TilesG.mode * parent.sw; y: 5px; width: parent.sw; height: 46px; border-radius: 23px; background: Theme.primary; animate x { duration: 260ms; easing: Theme.ease; } }
+            for m[i] in [@tr("Morning"), @tr("Work"), @tr("Night")]: Rectangle {
+                x: 5px + i * parent.sw; width: parent.sw;
+                Text { width: parent.width - 6px; text: m; color: TilesG.mode == i ? Theme.on-primary : Theme.on-surface; font-family: Theme.body; font-size: 14px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
+                TouchArea { clicked => { Shell.haptic(); TilesG.set-mode(i); } }
+            }
+        }
+        RoundButton { x: parent.width - 56px; size: 56px; icon: Icons.apps-f; icon-size: 25px; fill: Theme.surface.with-alpha(0.94); tint: Theme.on-surface; clicked => { TilesG.find(""); TilesG.apps-open = true; } }
+    }
+    if TilesG.edit: Rectangle {
+        property <length> w: min(root.gw, 440px);
+        x: (root.width - self.w) / 2; width: self.w; y: root.bar-y; height: 56px; border-radius: 28px; background: Theme.surface;
+        HorizontalLayout {
+            padding: 8px; alignment: space-between;
+            PillButton { label: @tr("Add tile"); icon: Icons.plus; active: true; clicked => { TilesG.adding = true; } }
+            PillButton { label: @tr("Reset"); clicked => { TilesG.reset(); } }
+            PillButton { label: @tr("Done"); solid: true; clicked => { TilesG.edit = false; } }
+        }
+    }
+
+    BottomSheet {
+        property <int> per: root.land ? 6 : 4;
+        open: TilesG.adding && TilesG.edit; sheet-height: 84px + ceil(max(1, TilesG.more.length) / self.per) * 88px + root.inset + 24px;
+        closed => { TilesG.adding = false; }
+        Text { x: 24px; y: 28px; text: TilesG.more.length > 0 ? @tr("Add a tile") : @tr("Every tile is already here"); color: Theme.on-surface; font-family: Theme.display; font-size: 22px; font-weight: 600; }
+        for t[i] in TilesG.more: Rectangle {
+            property <length> cw: (root.width - 24px) / (root.land ? 6 : 4);
+            property <int> per: root.land ? 6 : 4;
+            x: 12px + mod(i, self.per) * self.cw; y: 72px + floor(i / self.per) * 88px; width: self.cw; height: 84px;
+            Round { y: 4px; size: 52px; strong: false; glyph: t.glyph; active: false; }
+            Text { y: 60px; width: parent.width - 6px; text: t.label; color: Theme.on-surface; font-family: Theme.body; font-size: 12px; font-weight: 600; horizontal-alignment: center; overflow: elide; }
+            TouchArea { clicked => { Shell.haptic(); TilesG.adding = false; TilesG.add(t.kind); } }
+        }
+    }
+
+    // every app, with a search: the normal apps are never lost
+    Rectangle {
+        y: TilesG.apps-open ? 0px : root.height + 4px; height: root.height;
+        animate y { duration: TilesG.apps-open ? 320ms : 220ms; easing: TilesG.apps-open ? Theme.decel : Theme.accel; }
+        visible: self.y < root.height;
+        background: Theme.surface;
+        TouchArea { }
+        Text { x: 20px; y: 44px; text: @tr("All apps"); color: Theme.on-surface; font-family: Theme.display; font-size: 26px; font-weight: 600; }
+        RoundButton { x: parent.width - 58px; y: 38px; icon: Icons.close; fill: Theme.container-high; tint: Theme.on-surface; clicked => { q.clear(); TilesG.apps-open = false; } }
+        q := Field { x: 16px; y: 92px; width: parent.width - 32px; placeholder: @tr("Search apps"); edited(t) => { TilesG.find(t); } }
+        if TilesG.apps.length == 0: Text { y: 190px; text: @tr("No app with this name"); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 15px; }
+        al := Flickable {
+            property <int> per: max(4, floor(root.width / 110px));
+            property <length> cw: (self.width - 16px) / self.per;
+            y: 156px; width: parent.width; height: parent.height - self.y - root.inset;
+            content-height: max(self.height, ceil(TilesG.apps.length / self.per) * 96px + 40px);
+            for a[i] in TilesG.apps: Rectangle {
+                x: 8px + mod(i, al.per) * al.cw; y: 4px + floor(i / al.per) * 96px; width: al.cw; height: 92px;
+                AppIcon { y: 4px; app: a; size: 56px; activated(x, y, s) => { q.clear(); TilesG.apps-open = false; root.open(a.id, x, y, s); } }
+                Text { y: 66px; width: parent.width - 4px; text: a.name; color: Theme.on-surface; font-family: Theme.body; font-size: 12px; horizontal-alignment: center; overflow: elide; }
+            }
+        }
+    }
+}

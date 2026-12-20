@@ -29,7 +29,7 @@ pub fn apply_from(ui: &AppWindow, st: &State) {
     g.set_icon_pack(c.icon_pack);
 }
 
-fn sync_dark_toggle(ui: &AppWindow, st: &mut State) {
+pub(crate) fn sync_dark_toggle(ui: &AppWindow, st: &mut State) {
     let dark = is_dark(st.store.data.style.theme_mode) || st.store.data.style.scheme == crate::style::AMOLED;
     if let Some(t) = st.toggles.iter_mut().find(|t| t.id == "dark") {
         t.on = dark;

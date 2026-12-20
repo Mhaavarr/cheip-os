@@ -1939,7 +1939,7 @@ fn badge_for(st: &State, id: &str) -> i32 {
     }
 }
 
-fn entry(ui: &AppWindow, st: &State, id: &str, name: &str, android: bool, icon: Option<PathBuf>) -> AppEntry {
+pub(crate) fn entry(ui: &AppWindow, st: &State, id: &str, name: &str, android: bool, icon: Option<PathBuf>) -> AppEntry {
     if id.starts_with("folder.") {
         let cat = catalog();
         let f = live_folders(st, &cat).into_iter().find(|f| f.id == id).unwrap_or_default();
@@ -2282,6 +2282,7 @@ fn push_calendar(ui: &AppWindow, st: &State) {
     c.set_on_today(y == st.today.year() && m == st.today.month() && sel == st.today.day());
     let def = st.store.data.prefs.get("cal_remind").and_then(|v| v.parse().ok()).unwrap_or(1);
     c.set_default_remind(def);
+    crate::ctl_tiles::refresh(ui, st);
 }
 
 /// Reminder choices, in minutes (0: none)
@@ -3869,6 +3870,7 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
     crate::ctl_style::wire(ui, &st);
     crate::ctl_clock::wire(ui, &st);
     crate::ctl_detox::wire(ui, &st);
+    crate::ctl_tiles::wire(ui, &st);
     crate::ctl_games::wire(ui, &st);
     crate::ctl_appopts::wire(ui, &st);
     crate::ctl_weather::wire(ui, &st);

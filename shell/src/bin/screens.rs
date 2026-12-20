@@ -201,6 +201,93 @@ fn main() {
     let shell = ui.global::<Shell>();
     let set = ui.global::<Settings>();
     let open = |id: &str| shell.invoke_open_app(id.into(), 152.0, 300.0, 56.0);
+    // CHEIP_ONLY=tiles: the tiles home, its three layouts, editing, the apps
+    if std::env::var("CHEIP_ONLY").map(|v| v == "tiles").unwrap_or(false) {
+        use slint::platform::PointerEventButton;
+        let t = ui.global::<cheip_shell::TilesG>();
+        let pos = slint::LogicalPosition::new;
+        let down = |x: f32, y: f32| window.dispatch_event(WindowEvent::PointerPressed { position: pos(x, y), button: PointerEventButton::Left });
+        let to = |x: f32, y: f32| window.dispatch_event(WindowEvent::PointerMoved { position: pos(x, y) });
+        let up = |x: f32, y: f32| window.dispatch_event(WindowEvent::PointerReleased { position: pos(x, y), button: PointerEventButton::Left });
+        let w = ui.global::<Weather>();
+        w.set_temp("18°".into());
+        w.set_place("Sesto Calende".into());
+        w.set_desc("Mostly sunny".into());
+        let au = ui.global::<cheip_shell::Audio>();
+        au.set_active(true);
+        au.set_playing(true);
+        au.set_title("Night Drive".into());
+        au.set_sub("Second Dream".into());
+        au.set_progress(0.42);
+        t.invoke_set_auto(false);
+        t.invoke_set_on(true);
+        ctx.advance(1500);
+        ctx.shot("tiles-lock");
+        shell.invoke_unlock();
+        ctx.advance(900);
+        t.invoke_set_mode(0);
+        ctx.advance(700);
+        ctx.shot("tiles-morning");
+        t.invoke_set_mode(1);
+        ctx.advance(700);
+        ctx.shot("tiles-work");
+        t.invoke_set_mode(2);
+        ctx.advance(700);
+        ctx.shot("tiles-night");
+        if w_px() > h_px() { return; }
+        // a finger to the right: back to Work
+        down(120.0, 250.0);
+        for k in 1..=10 { ctx.advance(16); to(120.0 + k as f32 * 14.0, 250.0); }
+        up(260.0, 250.0);
+        ctx.advance(700);
+        println!("TILES swipe: mode {}", t.get_mode());
+        t.invoke_set_mode(0);
+        ctx.advance(700);
+        // held: edit; then the clock dragged over the weather
+        down(80.0, 340.0);
+        ctx.advance(700);
+        up(80.0, 340.0);
+        ctx.advance(400);
+        println!("TILES hold: edit {}", t.get_edit());
+        ctx.shot("tiles-edit");
+        down(80.0, 340.0);
+        for k in 1..=12 { ctx.advance(40); to(80.0 + k as f32 * 6.0, 340.0 - k as f32 * 15.0); }
+        ctx.shot("tiles-drag");
+        up(152.0, 160.0);
+        ctx.advance(600);
+        ctx.shot("tiles-moved");
+        t.set_adding(true);
+        ctx.advance(700);
+        ctx.shot("tiles-add");
+        t.set_edit(false);
+        ctx.advance(400);
+        println!("TILES waiting before {}", t.get_waiting());
+        t.invoke_reply("On my way".into());
+        ctx.advance(3200);
+        println!("TILES waiting after {}", t.get_waiting());
+        t.invoke_find("".into());
+        t.set_apps_open(true);
+        ctx.advance(700);
+        ctx.shot("tiles-apps");
+        t.set_apps_open(false);
+        ctx.advance(500);
+        shell.set_controls_open(true);
+        ctx.advance(800);
+        ctx.shot("tiles-controls");
+        shell.set_controls_open(false);
+        ctx.advance(500);
+        open("settings");
+        ctx.advance(700);
+        set.set_page("style".into());
+        ctx.advance(500);
+        ctx.shot("tiles-settings");
+        shell.invoke_close_app();
+        ctx.advance(700);
+        t.invoke_set_on(false);
+        ctx.advance(700);
+        ctx.shot("tiles-off");
+        return;
+    }
 
     // CHEIP_ONLY=mail: just the Mail app (setup, list, folders, reading, writing)
     if std::env::var("CHEIP_ONLY").map(|v| v == "mail").unwrap_or(false) {

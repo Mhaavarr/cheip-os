@@ -1041,6 +1041,55 @@ export global Setup {
 // Cheip Store: Android apps (F-Droid, curated), Linux apps, Cheip apps
 export struct StoreItem { id: string, glyph: string, name: string, summary: string, category: string, version: string, size: string, icon: image, has-icon: bool, action: string, busy: bool, progress: float, fixed: bool }
 // Detox: a quiet phone. A big clock, two or three apps, nothing else
+// Tiles home: a tile, its size and place in cells
+export struct TileItem { kind: string, label: string, glyph: string, w: int, h: int, col: int, row: int }
+export struct TileDay { name: string, n: int, has: bool }
+export global TilesG {
+    in-out property <bool> on: false;
+    // 0 Morning, 1 Work, 2 Night; auto: by the time of day
+    in-out property <int> mode: 0;
+    in-out property <bool> auto: true;
+    in-out property <bool> edit: false;
+    in-out property <bool> adding: false;
+    in-out property <bool> apps-open: false;
+    in-out property <[TileItem]> tiles;
+    // the tiles that can still be added
+    in property <[TileItem]> more;
+    in property <int> rows: 0;
+    in property <[AppEntry]> apps;
+    in property <[TileDay]> days;
+    in-out property <int> day: 0;
+    in property <string> ev-title: "";
+    in property <string> ev-when: "";
+    // conversations not read yet, and the latest of them
+    in property <int> waiting: 0;
+    in property <string> msg-name: "";
+    in property <string> msg-initial: "";
+    in property <string> msg-text: "";
+    in property <string> msg-number: "";
+    callback set-on(bool);
+    callback set-auto(bool);
+    callback set-mode(int);
+    callback set-cols(int);
+    callback pick-day(int);
+    // the tile on a place of the grid (in cells), -1 if none
+    callback at(float, float) -> int;
+    callback move-tile(int, int);
+    callback moved();
+    callback resize(int);
+    callback remove(int);
+    callback add(string);
+    callback reset();
+    callback find(string);
+    callback reply(string);
+    changed edit => { if (!self.edit) { self.adding = false; } }
+    // the app behind a tile
+    public pure function app-of(kind: string) -> string {
+        return kind == "app:camera" ? "camera" : kind == "app:browser" ? "browser" : kind == "app:maps" ? "maps" : kind == "app:files" ? "files"
+            : kind == "app:calculator" ? "calculator" : kind == "app:mail" ? "mail" : kind == "app:calendar" ? "calendar" : kind == "app:settings" ? "settings" : kind;
+    }
+}
+
 export global DetoxG {
     in-out property <bool> active: false;
     in-out property <int> style: 0;

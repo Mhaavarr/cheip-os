@@ -308,6 +308,18 @@ fn main() {
         t.set_apps_open(true);
         ctx.advance(700);
         ctx.shot("tiles-apps");
+        // every Collage theme, morning layout, light and dark
+        if std::env::var("CHEIP_THEMES").is_ok() {
+            t.set_apps_open(false);
+            t.invoke_set_mode(0);
+            ctx.advance(500);
+            for th in 0..16 {
+                t.invoke_set_style("theme".into(), th);
+                ctx.advance(300);
+                ctx.shot(&format!("tiles-theme-{th:02}"));
+            }
+            t.invoke_set_style("theme".into(), 0);
+        }
         t.set_apps_open(false);
         ctx.advance(500);
         shell.set_controls_open(true);

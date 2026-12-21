@@ -433,7 +433,8 @@ fn tick(ui: &AppWindow) {
 
 pub fn wire(ui: &AppWindow, _st: &Shared) {
     let g = ui.global::<TilesG>();
-    g.set_on(pref("tiles_on").as_deref() == Some("1"));
+    // the Tiles home is on unless it was switched off
+    g.set_on(pref("tiles_on").as_deref() != Some("0"));
     g.set_auto(pref("tiles_auto").as_deref() != Some("0"));
     let style = |k: &str, d: i32| pref(&format!("tiles_{k}")).and_then(|v| v.parse().ok()).unwrap_or(d).clamp(0, 2);
     g.set_shape(style("shape", 0));
@@ -441,6 +442,7 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
     g.set_glass(style("glass", 1));
     g.set_face(style("face", 0));
     g.set_look(style("look", 1).min(1));
+    g.set_theme(style("theme", 0).min(15));
     g.on_set_style(|k, v| {
         let Some(ui) = controller::ui_handle() else { return };
         let g = ui.global::<TilesG>();
@@ -450,6 +452,7 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
             "glass" => g.set_glass(v),
             "face" => g.set_face(v),
             "look" => g.set_look(v.clamp(0, 1)),
+            "theme" => g.set_theme(v.clamp(0, 15)),
             _ => return,
         }
         save(&format!("tiles_{k}"), v.to_string());

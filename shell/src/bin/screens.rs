@@ -259,6 +259,45 @@ fn main() {
         t.set_adding(true);
         ctx.advance(700);
         ctx.shot("tiles-add");
+        t.set_adding(false);
+        ctx.advance(400);
+        t.set_styling(true);
+        ctx.advance(700);
+        ctx.shot("tiles-style");
+        t.set_styling(false);
+        t.set_edit(false);
+        ctx.advance(400);
+        // the other tiles, on an empty Work layout, in three looks
+        let day = |d: &str, g: slint::SharedString, lo: i32, hi: i32| cheip_shell::WxDay { day: d.into(), glyph: g, lo, hi, rain: "".into(), desc: "".into() };
+        let ic = ui.global::<cheip_shell::Icons>();
+        w.set_days(slint::ModelRc::new(slint::VecModel::from(vec![day("Today", ic.get_sun_f(), 9, 18), day("Thu", ic.get_cloud_f(), 8, 15), day("Fri", ic.get_rain_f(), 7, 12), day("Sat", ic.get_cloud_f(), 6, 14), day("Sun", ic.get_sun_f(), 8, 17)])));
+        t.invoke_set_mode(1);
+        ctx.advance(600);
+        for set in [["clock", "photo", "forecast", "controls", "people", "alarm", "stopwatch"], ["search", "sliders", "world", "storage", "memory", "app:com.whatsapp", "app:camera"]] {
+            while t.get_tiles().row_count() > 0 {
+                t.invoke_remove(0);
+                ctx.advance(48);
+            }
+            for k in set {
+                t.invoke_add(k.into());
+                ctx.advance(48);
+            }
+            std::thread::sleep(Duration::from_millis(400));
+            ctx.advance(400);
+            ctx.shot("tiles-new");
+            for (n, (shape, tint, glass, face)) in [(1, 1, 2, 1), (2, 2, 1, 2), (0, 2, 2, 1)].into_iter().enumerate() {
+                for (k, v) in [("shape", shape), ("tint", tint), ("glass", glass), ("face", face)] { t.invoke_set_style(k.into(), v); }
+                ctx.advance(400);
+                ctx.shot(&format!("tiles-look-{n}"));
+            }
+            for (k, v) in [("shape", 0), ("tint", 0), ("glass", 1), ("face", 0)] { t.invoke_set_style(k.into(), v); }
+        }
+        // every other size of them
+        for i in 0..t.get_tiles().row_count() { t.invoke_resize(i as i32); }
+        ctx.advance(500);
+        ctx.shot("tiles-sizes");
+        t.invoke_reset();
+        ctx.advance(300);
         t.set_edit(false);
         ctx.advance(400);
         println!("TILES waiting before {}", t.get_waiting());

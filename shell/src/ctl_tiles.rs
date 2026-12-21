@@ -8,7 +8,7 @@ use chrono::{Datelike, Duration, Local, Timelike};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
 use crate::controller::{self, Shared, State};
-use crate::{AppWindow, Icons, Msg, Shell, TileDay, TileItem, TilesG};
+use crate::{AppWindow, Icons, Msg, Shell, TileDay, TileItem, TilePerson, TilesG};
 
 /// A tile: what it shows and its size in cells
 #[derive(Clone, Debug, PartialEq)]
@@ -35,15 +35,13 @@ thread_local! {
 
 const DEFAULTS: [&str; 3] = [
     "weather:4:2,clock:2:2,event:2:1,battery:1:1,torch:1:1,messages:4:2,music:2:1,notes:2:1",
-    "days:4:1,messages:4:2,clock:2:2,calls:2:1,timer:2:1,notes:2:2,event:2:1,battery:1:1,torch:1:1",
-    "clock:2:2,weather:2:2,music:4:2,timer:2:1,torch:1:1,battery:1:1,messages:2:1,notes:2:1",
+    "days:4:1,messages:4:2,clock:2:2,calls:2:1,timer:2:1,notes:2:2,event:2:1,battery:1:1,torch:1:1,people:4:1",
+    "clock:2:2,weather:2:2,music:4:2,controls:4:1,timer:2:1,torch:1:1,battery:1:1,messages:2:1,notes:2:1",
 ];
 /// wallpaper, palette, theme (0 dark, 1 light) of each layout until changed
 const LOOKS: [&str; 3] = ["9:0:1", "7:0:1", "5:0:0"];
 
-/// The apps that can be a tile too (any other is in the app list)
-const APPS: [&str; 8] = ["camera", "browser", "maps", "files", "calculator", "mail", "calendar", "settings"];
-const KINDS: [(&str, &str); 12] = [
+const KINDS: [(&str, &str); 22] = [
     ("weather", "Weather"),
     ("clock", "Clock"),
     ("days", "Week"),
@@ -56,19 +54,33 @@ const KINDS: [(&str, &str); 12] = [
     ("event", "Next event"),
     ("timer", "Timer"),
     ("memory", "Memory"),
+    ("forecast", "Forecast"),
+    ("controls", "Switches"),
+    ("sliders", "Sliders"),
+    ("people", "People"),
+    ("photo", "Photo"),
+    ("alarm", "Alarm"),
+    ("stopwatch", "Stopwatch"),
+    ("world", "World clock"),
+    ("storage", "Storage"),
+    ("search", "Search"),
 ];
 
 /// The sizes a tile can have, the first is the one it starts with
 pub fn sizes(kind: &str) -> &'static [(i32, i32)] {
     match kind {
         "weather" => &[(4, 2), (2, 2), (2, 1)],
-        "clock" => &[(2, 2), (1, 1)],
-        "days" => &[(4, 1)],
+        "clock" => &[(2, 2), (4, 2), (1, 1)],
+        "days" | "search" => &[(4, 1)],
+        "forecast" | "sliders" => &[(4, 2)],
+        "controls" | "people" => &[(4, 1), (2, 2)],
+        "photo" => &[(2, 2), (4, 2)],
+        "world" => &[(2, 2), (4, 1)],
         "messages" => &[(4, 2), (2, 2), (2, 1)],
         "music" => &[(4, 2), (4, 1), (2, 1)],
         "notes" => &[(2, 2), (4, 2), (2, 1)],
-        "event" | "timer" => &[(2, 1), (2, 2)],
-        "battery" | "torch" | "memory" => &[(1, 1), (2, 1)],
+        "event" | "timer" | "alarm" | "stopwatch" => &[(2, 1), (2, 2)],
+        "battery" | "torch" | "memory" | "storage" => &[(1, 1), (2, 1)],
         k if k == "calls" || k.starts_with("app:") => &[(2, 1), (1, 1)],
         _ => &[],
     }
@@ -150,6 +162,16 @@ fn kind_glyph(ui: &AppWindow, kind: &str) -> slint::SharedString {
         "torch" => i.get_torch_f(),
         "timer" => i.get_timer_f(),
         "memory" => i.get_chip_f(),
+        "forecast" => i.get_sun_f(),
+        "controls" => i.get_wifi_f(),
+        "sliders" => i.get_tune_f(),
+        "people" => i.get_users_f(),
+        "photo" => i.get_picture_f(),
+        "alarm" => i.get_alarm_f(),
+        "stopwatch" => i.get_stopwatch_f(),
+        "world" => i.get_world_f(),
+        "storage" => i.get_storage_f(),
+        "search" => i.get_search_f(),
         "calls" => i.get_phone_f(),
         "days" | "event" => i.get_calendar_f(),
         "weather" => i.get_sun_f(),
@@ -165,6 +187,20 @@ fn kind_label(kind: &str) -> String {
     KINDS.iter().find(|k| k.0 == kind).map(|k| k.1.to_string()).unwrap_or_default()
 }
 
+/// A tile for the screen: an app brings its own icon along
+fn item(ui: &AppWindow, t: &Tile, cat: &[(String, String, bool, Option<std::path::PathBuf>)]) -> TileItem {
+    let mut out = TileItem { label: kind_label(&t.kind).into(), glyph: kind_glyph(ui, &t.kind), kind: t.kind.as_str().into(), w: t.w, h: t.h, ..Default::default() };
+    if let Some(id) = t.kind.strip_prefix("app:") {
+        out.is_app = true;
+        if let (Some((id, n, a, icon)), Some(st)) = (cat.iter().find(|c| c.0 == id).cloned(), controller::shared()) {
+            if let Ok(s) = st.try_borrow() {
+                out.app = controller::entry(ui, &s, &id, &n, a, icon);
+            }
+        }
+    }
+    out
+}
+
 /// Places the tiles again. `rebuild`: tiles came or went, a new model;
 /// otherwise only the rows change, so the tile under the finger stays itself
 fn place(ui: &AppWindow, rebuild: bool) {
@@ -172,11 +208,8 @@ fn place(ui: &AppWindow, rebuild: bool) {
     BOARD.with(|b| {
         let b = b.borrow();
         let (at, rows) = pack(&b.order.iter().map(|&i| (b.tiles[i].w, b.tiles[i].h)).collect::<Vec<_>>(), b.cols);
-        let mut items: Vec<TileItem> = b
-            .tiles
-            .iter()
-            .map(|t| TileItem { kind: t.kind.as_str().into(), label: kind_label(&t.kind).into(), glyph: kind_glyph(ui, &t.kind), w: t.w, h: t.h, col: 0, row: 0 })
-            .collect();
+        let cat = controller::catalog();
+        let mut items: Vec<TileItem> = b.tiles.iter().map(|t| item(ui, t, &cat)).collect();
         for (n, &i) in b.order.iter().enumerate() {
             (items[i].col, items[i].row) = at[n];
         }
@@ -185,13 +218,10 @@ fn place(ui: &AppWindow, rebuild: bool) {
         if rebuild || m.row_count() != items.len() {
             g.set_tiles(ModelRc::new(VecModel::from(items)));
             let mut more: Vec<String> = KINDS.iter().map(|k| k.0.to_string()).collect();
-            let cat = controller::catalog();
-            more.extend(APPS.iter().filter(|a| cat.iter().any(|c| c.0 == **a)).map(|a| format!("app:{a}")));
-            let more: Vec<TileItem> = more
-                .into_iter()
-                .filter(|k| !b.tiles.iter().any(|t| &t.kind == k))
-                .map(|k| TileItem { label: kind_label(&k).into(), glyph: kind_glyph(ui, &k), kind: k.into(), w: 1, h: 1, col: 0, row: 0 })
-                .collect();
+            // then every app that has no tile of its own
+            let own = ["phone", "messages", "clock", "weather", "music", "notes"];
+            more.extend(cat.iter().filter(|a| !own.contains(&a.0.as_str())).map(|a| format!("app:{}", a.0)));
+            let more: Vec<TileItem> = more.into_iter().filter(|k| !b.tiles.iter().any(|t| &t.kind == k)).map(|kind| item(ui, &Tile { kind, w: 1, h: 1 }, &cat)).collect();
             g.set_more(ModelRc::new(VecModel::from(more)));
         } else {
             for (i, t) in items.into_iter().enumerate() {
@@ -210,6 +240,21 @@ fn load(ui: &AppWindow, mode: i32) {
         b.tiles = tiles;
     });
     place(ui, true);
+    fill(ui);
+}
+
+/// What a tile just put on the home shows, without waiting for the next tick
+fn fill(ui: &AppWindow) {
+    if has("photo") {
+        photo();
+    }
+    if has("world") {
+        if let Some(st) = controller::shared() {
+            if let Ok(s) = st.try_borrow() {
+                crate::ctl_clock::push_cities(ui, &s.store.data.cities);
+            }
+        }
+    }
 }
 
 fn keep(ui: &AppWindow) {
@@ -295,6 +340,19 @@ pub fn refresh(ui: &AppWindow, st: &State) {
         g.set_msg_text(last.text.as_str().into());
         g.set_msg_number(number.as_str().into());
     }
+    // starred contacts; with none, the last different ones called
+    let one = |name: String, number: &str| TilePerson { initial: controller::initial(&name), name: name.split_whitespace().next().unwrap_or(&name).into(), number: number.into() };
+    let mut people: Vec<TilePerson> = st.store.data.contacts.iter().filter(|c| c.favorite).map(|c| one(c.name.clone(), &c.number)).collect();
+    let mut calls: Vec<_> = st.store.data.calls.iter().collect();
+    calls.sort_by_key(|c| -c.ts);
+    for c in calls {
+        let p = one(st.store.contact_name(&c.number).unwrap_or_else(|| c.number.clone()), &c.number);
+        if !people.iter().any(|x| x.name == p.name) {
+            people.push(p);
+        }
+    }
+    people.truncate(4);
+    g.set_people(ModelRc::new(VecModel::from(people)));
     let sel = g.get_day();
     let days: Vec<TileDay> = (0..6)
         .map(|n| {
@@ -315,6 +373,38 @@ pub fn refresh(ui: &AppWindow, st: &State) {
     g.set_days(ModelRc::new(VecModel::from(days)));
 }
 
+thread_local! {
+    /// the photo on the tile (its file), so it is read once
+    static PHOTO: RefCell<Option<std::path::PathBuf>> = const { RefCell::new(None) };
+}
+
+fn has(kind: &str) -> bool {
+    BOARD.with(|b| b.borrow().tiles.iter().any(|t| t.kind == kind))
+}
+
+/// The newest photo, made small away from the interface thread
+fn photo() {
+    let old = PHOTO.with(|p| p.borrow().clone());
+    crate::bg(move || {
+        let newest = crate::media::scan(&crate::files::home().join("Pictures")).into_iter().find(|e| e.kind == crate::files::Kind::Image).map(|e| e.path);
+        if newest == old {
+            return;
+        }
+        let small = newest.as_ref().and_then(|src| {
+            let dst = crate::media::thumb_path(src).with_extension("tile.png");
+            (dst.exists() || crate::media::image_thumb(src, &dst, 640)).then_some(dst)
+        });
+        let _ = slint::invoke_from_event_loop(move || {
+            let Some(ui) = controller::ui_handle() else { return };
+            let g = ui.global::<TilesG>();
+            let img = small.and_then(|p| slint::Image::load_from_path(&p).ok());
+            g.set_has_photo(img.is_some());
+            g.set_photo(img.unwrap_or_default());
+            PHOTO.with(|p| *p.borrow_mut() = newest);
+        });
+    });
+}
+
 /// Twice a minute, only while the tiles are the home: the layout for the
 /// time of day and the event that comes next
 fn tick(ui: &AppWindow) {
@@ -325,7 +415,13 @@ fn tick(ui: &AppWindow) {
     if let Some(st) = controller::shared() {
         if let Ok(s) = st.try_borrow() {
             refresh(ui, &s);
+            if has("world") {
+                crate::ctl_clock::push_cities(ui, &s.store.data.cities);
+            }
         }
+    }
+    if has("photo") {
+        photo();
     }
     let want = mode_at(Local::now().hour());
     let last = BOARD.with(|b| std::mem::replace(&mut b.borrow_mut().auto_last, want));
@@ -339,6 +435,27 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
     let g = ui.global::<TilesG>();
     g.set_on(pref("tiles_on").as_deref() == Some("1"));
     g.set_auto(pref("tiles_auto").as_deref() != Some("0"));
+    let style = |k: &str, d: i32| pref(&format!("tiles_{k}")).and_then(|v| v.parse().ok()).unwrap_or(d).clamp(0, 2);
+    g.set_shape(style("shape", 0));
+    g.set_tint(style("tint", 0));
+    g.set_glass(style("glass", 1));
+    g.set_face(style("face", 0));
+    g.set_look(style("look", 1).min(1));
+    g.on_set_style(|k, v| {
+        let Some(ui) = controller::ui_handle() else { return };
+        let g = ui.global::<TilesG>();
+        match k.as_str() {
+            "shape" => g.set_shape(v),
+            "tint" => g.set_tint(v),
+            "glass" => g.set_glass(v),
+            "face" => g.set_face(v),
+            "look" => g.set_look(v.clamp(0, 1)),
+            _ => return,
+        }
+        save(&format!("tiles_{k}"), v.to_string());
+    });
+    g.on_app_of(|k| if k == "photo" { "files".into() } else if k == "forecast" { "weather".into() } else if k == "alarm" || k == "world" { "clock".into() } else { k.strip_prefix("app:").unwrap_or(&k).into() });
+    g.on_sizes_of(|k| sizes(&k).len() as i32);
     let mode = pref("tiles_mode").and_then(|v| v.parse().ok()).unwrap_or(0).clamp(0, 2);
     g.set_mode(mode);
     load(ui, mode);
@@ -440,6 +557,7 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
                 }
             });
             place(&ui, true);
+            fill(&ui);
             keep(&ui);
         });
     });
@@ -496,7 +614,7 @@ mod tests {
 
     #[test]
     fn the_layouts_fill_their_rows() {
-        for (d, rows) in DEFAULTS.iter().zip([7, 7, 6]) {
+        for (d, rows) in DEFAULTS.iter().zip([7, 8, 7]) {
             let v = parse(d);
             assert_eq!(write(&v), *d);
             let s: Vec<_> = v.iter().map(|t| (t.w, t.h)).collect();
@@ -504,6 +622,15 @@ mod tests {
             assert_eq!(r, rows);
             assert_eq!(s.iter().map(|(w, h)| w * h).sum::<i32>(), rows * 4, "no holes in {d}");
         }
+    }
+
+    #[test]
+    fn every_kind_has_a_size_and_a_name() {
+        for (k, _) in KINDS {
+            assert!(!sizes(k).is_empty(), "{k}");
+            assert!(sizes(k).iter().all(|(w, h)| (1..=4).contains(w) && (1..=2).contains(h)));
+        }
+        assert_eq!(parse("app:com.whatsapp:1:1")[0].kind, "app:com.whatsapp");
     }
 
     #[test]

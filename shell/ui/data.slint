@@ -1042,7 +1042,8 @@ export global Setup {
 export struct StoreItem { id: string, glyph: string, name: string, summary: string, category: string, version: string, size: string, icon: image, has-icon: bool, action: string, busy: bool, progress: float, fixed: bool }
 // Detox: a quiet phone. A big clock, two or three apps, nothing else
 // Tiles home: a tile, its size and place in cells
-export struct TileItem { kind: string, label: string, glyph: string, w: int, h: int, col: int, row: int }
+export struct TileItem { kind: string, label: string, glyph: string, w: int, h: int, col: int, row: int, is-app: bool, app: AppEntry }
+export struct TilePerson { name: string, initial: string, number: string }
 export struct TileDay { name: string, n: int, has: bool }
 export global TilesG {
     in-out property <bool> on: false;
@@ -1051,7 +1052,23 @@ export global TilesG {
     in-out property <bool> auto: true;
     in-out property <bool> edit: false;
     in-out property <bool> adding: false;
+    in-out property <bool> styling: false;
     in-out property <bool> apps-open: false;
+    // the look of every tile: corners 0 round, 1 soft, 2 square; background
+    // 0 clear, 1 frosted, 2 solid; colour 0 calm, 1 tinted, 2 colourful;
+    // clock 0 hands, 1 digits, 2 words
+    in-out property <int> shape: 0;
+    in-out property <int> glass: 1;
+    in-out property <int> tint: 0;
+    in-out property <int> face: 0;
+    // 1 Collage: solid colour tiles, thin type, a label over a big value
+    in-out property <int> look: 1;
+    callback set-style(string, int);
+    // starred contacts, or the last ones called
+    in property <[TilePerson]> people;
+    // the newest photo on the phone
+    in property <image> photo;
+    in property <bool> has-photo: false;
     in-out property <[TileItem]> tiles;
     // the tiles that can still be added
     in property <[TileItem]> more;
@@ -1082,12 +1099,11 @@ export global TilesG {
     callback reset();
     callback find(string);
     callback reply(string);
-    changed edit => { if (!self.edit) { self.adding = false; } }
+    changed edit => { if (!self.edit) { self.adding = false; self.styling = false; } }
     // the app behind a tile
-    public pure function app-of(kind: string) -> string {
-        return kind == "app:camera" ? "camera" : kind == "app:browser" ? "browser" : kind == "app:maps" ? "maps" : kind == "app:files" ? "files"
-            : kind == "app:calculator" ? "calculator" : kind == "app:mail" ? "mail" : kind == "app:calendar" ? "calendar" : kind == "app:settings" ? "settings" : kind;
-    }
+    pure callback app-of(string) -> string;
+    // how many sizes a tile can take
+    pure callback sizes-of(string) -> int;
 }
 
 export global DetoxG {

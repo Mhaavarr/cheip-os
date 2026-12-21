@@ -25,7 +25,7 @@ import { Keyboard, Kbd } from "keyboard.slint";
 import { PickSheet } from "picker.slint";
 import { SimPinScreen } from "sim.slint";
 
-export { SimG, Pick, PickEntry, StoreG, StoreItem, WlLayer, DetoxG, DetoxItem, TilesG, TileItem, TileDay, WebG, WebTab, Games, TileCell, TowerBlock, Weather, WxHour, WxDay, WxPlace, Audio, Music, Radio, MediaRow, AppOpts, OptRow, MailG, MailRow, MailBox, MailAtt, CamShot } from "data.slint";
+export { SimG, Pick, PickEntry, StoreG, StoreItem, WlLayer, DetoxG, DetoxItem, TilesG, TileItem, TileDay, TilePerson, WebG, WebTab, Games, TileCell, TowerBlock, Weather, WxHour, WxDay, WxPlace, Audio, Music, Radio, MediaRow, AppOpts, OptRow, MailG, MailRow, MailBox, MailAtt, CamShot } from "data.slint";
 export { Setup, Calc, Kbd, Theme, Icons, Style, Clock, Sys, Shell, Cal, Notes, Cam, Phone, Msg, Web, Files, Settings, ScreenId, AppEntry, NotifItem, ToggleItem, RecentItem, DayCell, EventItem, NoteItem, CallRow, ContactRow, ThreadRow, Bubble, WebBlock, TabRow, FileRow, WifiRow, CatRow, AlarmRow, CityRow, LapRow, SRow, Swatch }
 
 // System log: what the phone is doing (cores, clock, charger, USB, network, input)
@@ -422,7 +422,7 @@ export component AppWindow inherits Window {
             return;
         }
         if (Shell.screen == ScreenId.switcher) { Shell.screen = ScreenId.home; return; }
-        if (TilesG.adding) { TilesG.adding = false; return; }
+        if (TilesG.adding || TilesG.styling) { TilesG.adding = false; TilesG.styling = false; return; }
         if (TilesG.edit || TilesG.apps-open) { TilesG.edit = false; TilesG.apps-open = false; return; }
         if (Shell.searching || Shell.edit-mode) { Shell.searching = false; Shell.edit-mode = false; return; }
         Shell.screen = ScreenId.home;

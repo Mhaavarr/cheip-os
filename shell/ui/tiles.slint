@@ -1,11 +1,19 @@
 import { Theme } from "theme.slint";
-import { Sys, Shell, Style, Clock, Weather, Audio, Cal, Notes, Phone, Msg, TilesG, TileItem } from "data.slint";
-import { Icon, Icons, AppIcon, RoundButton, PillButton, Field, BottomSheet } from "components.slint";
+import { Sys, Shell, Style, Clock, Weather, Audio, Cal, Notes, Phone, Msg, DetoxG, TilesG, TileItem } from "data.slint";
+import { Icon, Icons, AppIcon, RoundButton, PillButton, Field, BottomSheet, Slider, Segmented } from "components.slint";
 import { Wallpaper } from "screens.slint";
 
 // Tiles home: live tiles in place of the app icons. A tap does the job on
 // the tile itself (answer, play, start the timer); the app opens only for
 // more. Hold a tile to move, resize or remove it; sideways changes layout.
+
+// Collage: the five colours and the thin type
+global Cg {
+    out property <[color]> pal: [#161617, #ff6543, #ffffff, #b9c4ff, #d8f06a];
+    out property <string> font: "Inter Tight";
+    out property <color> back: Theme.dark ? #0c0c0d : #e3e3e6;
+    out property <color> back-ink: Theme.dark ? #ffffff : #101010;
+}
 
 component Round inherits Rectangle {
     in property <string> glyph;
@@ -13,19 +21,29 @@ component Round inherits Rectangle {
     in property <bool> strong: true;
     in property <bool> inverse: false;
     in property <length> size: 46px;
+    // Collage: the tile's own ink and paper, so the button is black on light tiles, white on dark
+    in property <color> ink: transparent;
+    in property <color> paper: transparent;
+    property <bool> cg: TilesG.look == 1 && root.ink != transparent;
     callback tap();
     width: self.size; height: self.size; border-radius: self.size / 2;
-    property <color> base: root.inverse ? Theme.on-primary : root.strong ? Theme.primary : Theme.secondary-container;
+    property <color> base: root.cg ? (root.strong ? root.ink : root.ink.with-alpha(0.12)) : root.inverse ? Theme.on-primary : root.strong ? Theme.primary : Theme.secondary-container;
     background: ta.pressed ? root.base.darker(0.12) : root.base;
     animate background { duration: Theme.fast; }
-    Icon { d: root.glyph; size: root.size * 0.48; tint: root.inverse ? Theme.primary : root.strong ? Theme.on-primary : Theme.on-secondary-container; }
+    Icon { d: root.glyph; size: root.size * 0.46; tint: root.cg ? (root.strong ? root.paper : root.ink) : root.inverse ? Theme.primary : root.strong ? Theme.on-primary : Theme.on-secondary-container; }
     ta := TouchArea { enabled: root.active; clicked => { Shell.haptic(); root.tap(); } }
 }
 
 component Line inherits Text {
     in property <bool> strong: false;
     color: Theme.on-surface;
-    font-family: Theme.body; font-size: self.strong ? 15px : 13px; font-weight: self.strong ? 700 : 500;
+    font-family: TilesG.look == 1 ? Cg.font : Theme.body; font-size: self.strong ? 15px : 13px; font-weight: TilesG.look == 1 ? (self.strong ? 400 : 400) : self.strong ? 700 : 500;
+    overflow: elide;
+}
+
+// Collage: thin and large, for the value of a tile
+component Big inherits Text {
+    font-family: Cg.font; font-weight: 300; letter-spacing: -0.045 * self.font-size;
     overflow: elide;
 }
 
@@ -38,14 +56,25 @@ component TileFace inherits Rectangle {
     property <bool> pill: root.t.w == 2 && root.t.h == 1;
     property <bool> music: root.k == "music";
     property <bool> has-note: Notes.notes.length > 0;
+    property <bool> has-alarm: Clock.alarms.length > 0;
     property <bool> has-call: Phone.recents.length > 0;
     property <string> note-title: root.has-note ? (Notes.notes[0].title != "" ? Notes.notes[0].title : Notes.notes[0].body) : @tr("No notes");
     // on: the torch, Battery Saver, a running timer
-    property <bool> lit: (root.k == "torch" && Sys.torch-on) || (root.k == "battery" && Sys.eco-on) || (root.k == "timer" && Clock.timer-state == 1);
-    property <color> ink: root.lit || root.k == "clock" ? Theme.on-primary : Theme.on-surface;
+    property <bool> lit: (root.k == "torch" && Sys.torch-on) || (root.k == "battery" && Sys.eco-on) || (root.k == "timer" && Clock.timer-state == 1) || (root.k == "stopwatch" && Clock.sw-running);
+    in property <int> idx: 0;
+    // colourful: each tile its own tone, in turn
+    property <int> tone: TilesG.tint == 0 ? 3 : TilesG.tint == 1 ? 1 : mod(root.idx, 4);
+    property <bool> cg: TilesG.look == 1;
+    property <color> paper: Cg.pal[mod(root.idx * 3 + 1, 5)];
+    property <color> base: root.cg ? root.paper : root.tone == 0 ? Theme.primary-container : root.tone == 1 ? Theme.secondary-container : root.tone == 2 ? Theme.tertiary-container : Theme.surface;
+    property <bool> full: root.lit || root.k == "clock";
+    property <color> ink: root.cg ? (root.paper == #161617 ? #ffffff : #101010) : root.full ? Theme.on-primary : root.tone == 0 ? Theme.on-primary-container : root.tone == 1 ? Theme.on-secondary-container : root.tone == 2 ? Theme.on-tertiary-container : Theme.on-surface;
+    property <color> ink2: root.ink.with-alpha(0.8);
+    property <length> corner: root.cg ? 16px : TilesG.shape == 0 ? (root.t.h == 1 ? self.height / 2 : 28px) : TilesG.shape == 1 ? 20px : 8px;
     property <string> glyph: root.k == "weather" ? (Weather.glyph != "" ? Weather.glyph : Icons.sun-f)
         : root.k == "battery" ? (Sys.charging ? Icons.bolt-f : Icons.battery-f)
         : root.music ? (Audio.active ? (Audio.playing ? Icons.pause-f : Icons.play-f) : Icons.music-f)
+        : root.k == "stopwatch" ? (Clock.sw-running ? Icons.pause-f : Icons.play-f)
         : root.k == "timer" ? (Clock.timer-state == 1 ? Icons.pause-f : Clock.timer-state == 0 ? Icons.timer-f : Icons.play-f)
         : root.t.glyph;
     property <string> title: root.k == "weather" ? (Weather.temp != "" ? Weather.temp : "--")
@@ -55,6 +84,9 @@ component TileFace inherits Rectangle {
         : root.k == "event" ? TilesG.ev-title
         : root.k == "timer" ? (Clock.timer-state == 0 ? "5:00" : Clock.timer-label)
         : root.k == "memory" ? Sys.mem-used + " MB"
+        : root.k == "storage" ? (root.one ? round(Sys.disk-frac * 100) + "%" : Sys.disk-used)
+        : root.k == "alarm" ? (root.has-alarm ? Clock.alarms[0].time : @tr("No alarm"))
+        : root.k == "stopwatch" ? Clock.sw-label
         : root.t.label;
     property <string> detail: root.k == "weather" ? Weather.desc
         : root.k == "battery" ? (Sys.eco-on ? @tr("Saver on") : Sys.charging ? @tr("Charging") : @tr("Battery"))
@@ -65,35 +97,67 @@ component TileFace inherits Rectangle {
         : root.k == "calls" ? (root.has-call ? Phone.recents[0].when : @tr("No calls"))
         : root.k == "event" ? TilesG.ev-when
         : root.k == "timer" ? (Clock.timer-state == 0 ? @tr("Tap to start") : Clock.timer-state == 1 ? @tr("Running") : Clock.timer-state == 2 ? @tr("Paused") : @tr("Time is up"))
-        : root.k == "memory" ? @tr("of {} MB", Sys.mem-total) : "";
-    background: root.lit || root.k == "clock" ? Theme.primary : Theme.surface.with-alpha(0.86);
+        : root.k == "memory" ? @tr("of {} MB", Sys.mem-total)
+        : root.k == "storage" ? @tr("{}% used", round(Sys.disk-frac * 100))
+        : root.k == "alarm" ? (!root.has-alarm ? @tr("Tap to add one") : Clock.alarms[0].on ? Clock.alarms[0].next : @tr("Off"))
+        : root.k == "stopwatch" ? (Clock.sw-running ? @tr("Running") : @tr("Stopwatch"))
+        : root.k == "search" ? @tr("Apps on this phone") : "";
+    background: root.cg ? (root.k == "clock" && root.wide ? #161617 : root.lit ? #d8f06a : root.base) : root.full ? Theme.primary : root.base.with-alpha(TilesG.glass == 0 ? 0.62 : TilesG.glass == 1 ? 0.86 : 1);
     animate background { duration: Theme.fast; }
-    border-radius: root.t.h == 1 || root.k == "clock" ? self.height / 2 : 28px;
+    border-radius: !root.cg && root.k == "clock" && TilesG.shape == 0 && !root.wide ? self.height / 2 : root.corner;
     clip: true;
 
+    property <bool> cg-own: root.cg && (root.one || root.pill || root.k == "search" || root.t.is-app || root.k == "clock" || root.k == "weather" || root.k == "event" || root.k == "timer" || root.k == "alarm" || root.k == "notes" || root.k == "messages" || root.k == "stopwatch");
     // ---------- one cell ----------
-    if root.one && root.k != "clock": VerticalLayout {
+    if !root.cg-own && (root.one && root.k != "clock" && !root.t.is-app): VerticalLayout {
         alignment: center; spacing: 2px;
         Rectangle { height: 24px; Icon { d: root.glyph; size: 23px; tint: root.lit ? root.ink : Theme.primary; } }
-        Line { text: root.k == "battery" || root.k == "memory" ? root.title : root.t.label; color: root.ink; font-size: 12px; font-weight: 600; horizontal-alignment: center; }
+        Line { text: root.k == "battery" || root.k == "memory" || root.k == "storage" ? root.title : root.t.label; color: root.ink; font-size: 12px; font-weight: 600; horizontal-alignment: center; }
+    }
+    // ---------- an app: its own icon ----------
+    if !root.cg-own && (root.t.is-app): Rectangle {
+        AppIcon { x: root.one ? (parent.width - self.width) / 2 : 14px; y: root.one ? 8px : (parent.height - self.height) / 2; app: root.t.app; size: root.one ? 42px : 48px; interactive: false; }
+        if root.one: Line { y: 53px; width: parent.width - 16px; x: 8px; text: root.t.label; color: root.ink; font-size: 11px; font-weight: 600; horizontal-alignment: center; }
+        if !root.one: Line { strong: true; x: 72px; width: parent.width - 86px; text: root.t.label; color: root.ink; }
     }
     // ---------- a pill: two lines and what it does ----------
-    if root.pill: Rectangle {
+    if !root.cg-own && ((root.pill || root.k == "search") && !root.t.is-app && root.k != "clock"): Rectangle {
         property <bool> plain: root.k == "event";
         VerticalLayout {
             x: 20px; width: parent.width - (parent.plain ? 36px : 78px); alignment: center; spacing: 1px;
-            Line { strong: true; text: root.title; color: root.ink; font-size: root.k == "timer" || root.k == "weather" ? 20px : 15px; }
-            if root.detail != "": Line { text: root.detail; color: root.ink.with-alpha(0.8); }
+            Line { strong: true; text: root.title; color: root.ink; font-size: root.k == "timer" || root.k == "weather" || root.k == "alarm" ? 20px : root.k == "stopwatch" ? 17px : 15px; }
+            if root.detail != "": Line { text: root.detail; color: root.ink2; }
         }
-        if !self.plain: Round {
+        if !self.plain: Round { ink: root.ink; paper: root.cg ? (root.k == "clock" && root.wide ? #161617 : root.lit ? #d8f06a : root.base) : transparent;
             x: parent.width - self.width - 14px; glyph: root.glyph; inverse: root.lit;
             // the tile itself does the job for these; here music and calls
-            active: !root.edit && ((root.music && Audio.active) || (root.k == "calls" && root.has-call));
-            tap => { if (root.music) { Audio.toggle(); } else { Phone.call(Phone.recents[0].number); } }
+            active: !root.edit && ((root.music && Audio.active) || (root.k == "calls" && root.has-call) || (root.k == "alarm" && root.has-alarm));
+            strong: root.k != "alarm" || (root.has-alarm && Clock.alarms[0].on);
+            tap => { if (root.music) { Audio.toggle(); } else if (root.k == "alarm") { Clock.alarm-toggle(Clock.alarms[0].id, !Clock.alarms[0].on); } else { Phone.call(Phone.recents[0].number); } }
         }
     }
     // ---------- clock ----------
-    if root.k == "clock": face := Rectangle {
+    if !root.cg-own && (root.k == "clock" && root.wide): VerticalLayout {
+        x: TilesG.face == 0 ? parent.height + 4px : parent.width * 0.6; width: parent.width - self.x - 14px; alignment: center; spacing: 2px;
+        Line { strong: true; text: Sys.date; color: root.ink; font-size: 17px; wrap: word-wrap; }
+        Line { text: Clock.next-alarm != "" ? @tr("Alarm {}", Clock.next-alarm) : @tr("No alarm set"); color: root.ink2; wrap: word-wrap; }
+    }
+    // digits: hours over minutes, side by side when wide, or very small
+    if !root.cg-own && (root.k == "clock" && TilesG.face == 1): Rectangle {
+        width: root.wide ? root.width * 0.6 : root.width;
+        property <length> fs: root.one ? 24px : 68px;
+        if !root.wide && !root.one: Text { y: parent.height * 0.5 - 70px; height: 70px; width: parent.width; text: Sys.hours; color: root.ink; font-family: Theme.display; font-weight: 700; font-size: parent.fs; horizontal-alignment: center; vertical-alignment: center; }
+        if !root.wide && !root.one: Text { y: parent.height * 0.5 - 8px; height: 70px; width: parent.width; text: Sys.minutes; color: Theme.primary-container; font-family: Theme.display; font-weight: 700; font-size: parent.fs; horizontal-alignment: center; vertical-alignment: center; }
+        if root.wide || root.one: Text { width: parent.width; height: parent.height; text: Sys.hours + ":" + Sys.minutes; color: root.ink; font-family: Theme.display; font-weight: 700; font-size: parent.fs; horizontal-alignment: center; vertical-alignment: center; }
+    }
+    // words: the time to the nearest five minutes
+    if !root.cg-own && (root.k == "clock" && TilesG.face == 2): VerticalLayout {
+        x: root.one ? 6px : 18px; width: (root.wide ? root.width * 0.6 : root.width) - 2 * self.x; alignment: center;
+        Text { text: DetoxG.words-a; color: root.ink2; font-family: Theme.display; font-weight: 600; font-size: root.one ? 10px : root.wide ? 24px : 20px; wrap: word-wrap; horizontal-alignment: root.wide ? left : center; }
+        Text { text: DetoxG.words-b; color: root.ink; font-family: Theme.display; font-weight: 700; font-size: root.one ? 13px : root.wide ? 40px : 32px; wrap: word-wrap; horizontal-alignment: root.wide ? left : center; }
+    }
+    if !root.cg-own && (root.k == "clock" && TilesG.face == 0) : face := Rectangle {
+        x: 0; width: self.height;
         property <float> m: Sys.minutes.to-float();
         property <float> h: Sys.hours.to-float();
         property <length> r: self.height / 2;
@@ -115,7 +179,7 @@ component TileFace inherits Rectangle {
         }
     }
     // ---------- weather ----------
-    if root.k == "weather" && root.t.h == 2: Rectangle {
+    if !root.cg-own && (root.k == "weather" && root.t.h == 2): Rectangle {
         property <length> d: root.wide ? 128px : 84px;
         Rectangle {
             x: parent.width - self.width * (root.wide ? 0.9 : 0.8); y: root.wide ? -14px : -10px;
@@ -123,11 +187,11 @@ component TileFace inherits Rectangle {
             background: Theme.tertiary-container;
             Icon { x: parent.width * 0.2; y: parent.height * 0.26; d: root.glyph; size: parent.width * 0.5; tint: Theme.on-tertiary-container; }
         }
-        Text { x: 18px; y: 12px; text: root.title; color: Theme.on-surface; font-family: Theme.display; font-weight: 600; font-size: root.wide ? 56px : 40px; letter-spacing: -1px; }
+        Text { x: 18px; y: 12px; text: root.title; color: root.ink; font-family: Theme.display; font-weight: 600; font-size: root.wide ? 56px : 40px; letter-spacing: -1px; }
         VerticalLayout {
             x: 18px; y: parent.height - self.height - 14px; width: parent.width - 36px; height: self.preferred-height; spacing: 1px;
-            Line { strong: true; text: Weather.desc != "" ? Weather.desc : @tr("No forecast yet"); }
-            if Weather.place != "": Line { text: Weather.place + (root.wide && Weather.feels != "" ? "  ·  " + Weather.feels : ""); color: Theme.on-surface-variant; }
+            Line { color: root.ink; strong: true; text: Weather.desc != "" ? Weather.desc : @tr("No forecast yet"); }
+            if Weather.place != "": Line { text: Weather.place + (root.wide && Weather.feels != "" ? "  ·  " + Weather.feels : ""); color: root.ink2; }
         }
     }
     // ---------- the week ----------
@@ -135,25 +199,25 @@ component TileFace inherits Rectangle {
         padding: 6px; spacing: 2px;
         for d[i] in TilesG.days: Rectangle {
             border-radius: self.height / 2;
-            background: TilesG.day == i ? Theme.primary : transparent;
+            background: TilesG.day == i ? (root.cg ? root.ink : Theme.primary) : transparent;
             animate background { duration: Theme.fast; }
             VerticalLayout {
                 alignment: center;
-                Line { text: d.name; font-size: 12px; horizontal-alignment: center; color: TilesG.day == i ? Theme.on-primary : Theme.on-surface-variant; }
-                Line { strong: true; text: d.n; font-size: 18px; horizontal-alignment: center; color: TilesG.day == i ? Theme.on-primary : Theme.on-surface; }
+                Line { text: d.name; font-size: 12px; horizontal-alignment: center; color: TilesG.day == i ? (root.cg ? root.base : Theme.on-primary) : root.ink2; }
+                Line { strong: true; text: d.n; font-size: 18px; horizontal-alignment: center; color: TilesG.day == i ? (root.cg ? root.base : Theme.on-primary) : root.ink; }
             }
             if d.has: Rectangle { y: parent.height - 9px; width: 5px; height: 5px; border-radius: 2.5px; background: TilesG.day == i ? Theme.on-primary : Theme.tertiary; }
             TouchArea { enabled: !root.edit; clicked => { Shell.haptic(); TilesG.pick-day(i); } }
         }
     }
     // ---------- messages: answer from the tile ----------
-    if root.k == "messages" && root.t.h == 2: Rectangle {
+    if !root.cg-own && (root.k == "messages" && root.t.h == 2): Rectangle {
         if TilesG.waiting == 0: VerticalLayout {
             padding: 18px; spacing: 8px; alignment: space-between;
-            HorizontalLayout { alignment: start; Round { glyph: Icons.message-f; active: false; } }
+            HorizontalLayout { alignment: start; Round { ink: root.ink; paper: root.cg ? (root.k == "clock" && root.wide ? #161617 : root.lit ? #d8f06a : root.base) : transparent; glyph: Icons.message-f; active: false; } }
             VerticalLayout {
-                Line { strong: true; text: @tr("All read"); font-size: 17px; }
-                Line { text: @tr("New messages show up here"); color: Theme.on-surface-variant; }
+                Line { color: root.ink; strong: true; text: @tr("All read"); font-size: 17px; }
+                Line { text: @tr("New messages show up here"); color: root.ink2; }
             }
         }
         if TilesG.waiting > 0: Rectangle {
@@ -161,9 +225,9 @@ component TileFace inherits Rectangle {
                 x: 16px; y: 14px; width: 44px; height: 44px; border-radius: 22px; background: Theme.tertiary-container;
                 Text { text: TilesG.msg-initial; color: Theme.on-tertiary-container; font-family: Theme.display; font-weight: 700; font-size: 18px; }
             }
-            Line { x: 70px; y: root.wide ? 13px : 27px; width: parent.width - 84px - (root.wide && TilesG.waiting > 1 ? 56px : 0px); strong: true; text: TilesG.msg-name; font-size: 16px; }
-            if root.wide && TilesG.waiting > 1: Line { x: parent.width - self.width - 18px; y: 15px; text: @tr("+{} more", TilesG.waiting - 1); color: Theme.on-surface-variant; }
-            Line {
+            Line { color: root.ink; x: 70px; y: root.wide ? 13px : 27px; width: parent.width - 84px - (root.wide && TilesG.waiting > 1 ? 56px : 0px); strong: true; text: TilesG.msg-name; font-size: 16px; }
+            if root.wide && TilesG.waiting > 1: Line {  x: parent.width - self.width - 18px; y: 15px; text: @tr("+{} more", TilesG.waiting - 1); color: root.ink2; }
+            Line { color: root.ink;
                 x: root.wide ? 70px : 16px; y: root.wide ? 34px : 66px;
                 width: parent.width - self.x - 16px; height: root.wide ? 42px : parent.height - 78px;
                 text: TilesG.msg-text; wrap: word-wrap; font-size: 15px;
@@ -171,10 +235,10 @@ component TileFace inherits Rectangle {
             if root.wide: HorizontalLayout {
                 x: 12px; y: parent.height - 56px; width: parent.width - 24px; height: 44px; spacing: 8px;
                 for q in [@tr("OK"), @tr("On my way"), @tr("Call you later")]: Rectangle {
-                    border-radius: 22px;
-                    background: qt.pressed ? Theme.secondary-container.darker(0.12) : Theme.secondary-container;
+                    border-radius: TilesG.shape == 0 ? 22px : TilesG.shape == 1 ? 14px : 6px;
+                    background: root.tone == 3 ? (qt.pressed ? Theme.secondary-container.darker(0.12) : Theme.secondary-container) : root.ink.with-alpha(qt.pressed ? 0.24 : 0.12);
                     animate background { duration: Theme.fast; }
-                    Text { width: parent.width - 8px; text: q; color: Theme.on-secondary-container; font-family: Theme.body; font-size: 13px; font-weight: 600; horizontal-alignment: center; overflow: elide; }
+                    Text { width: parent.width - 8px; text: q; color: root.tone == 3 ? Theme.on-secondary-container : root.ink; font-family: Theme.body; font-size: 13px; font-weight: 600; horizontal-alignment: center; overflow: elide; }
                     qt := TouchArea { enabled: !root.edit; clicked => { Shell.haptic(); TilesG.reply(q); } }
                 }
             }
@@ -183,13 +247,13 @@ component TileFace inherits Rectangle {
     // ---------- music ----------
     if root.music && root.t.w == 4: mus := Rectangle {
         property <bool> tall: root.t.h == 2;
-        Round { x: mus.tall ? parent.width - 64px : 14px; y: mus.tall ? 14px : (parent.height - self.height) / 2; size: 48px; glyph: root.glyph; active: !root.edit && Audio.active; tap => { Audio.toggle(); } }
-        if mus.tall && Audio.active && !Audio.live: Round { x: parent.width - 120px; y: 14px; size: 48px; strong: false; glyph: Icons.next-f; active: !root.edit; tap => { Audio.next(); } }
+        Round { ink: root.ink; paper: root.cg ? (root.k == "clock" && root.wide ? #161617 : root.lit ? #d8f06a : root.base) : transparent; x: mus.tall ? parent.width - 64px : 14px; y: mus.tall ? 14px : (parent.height - self.height) / 2; size: 48px; glyph: root.glyph; active: !root.edit && Audio.active; tap => { Audio.toggle(); } }
+        if mus.tall && Audio.active && !Audio.live: Round { ink: root.ink; paper: root.cg ? (root.k == "clock" && root.wide ? #161617 : root.lit ? #d8f06a : root.base) : transparent; x: parent.width - 120px; y: 14px; size: 48px; strong: false; glyph: Icons.next-f; active: !root.edit; tap => { Audio.next(); } }
         VerticalLayout {
             x: mus.tall ? 18px : 74px; y: mus.tall ? 16px : 0px; alignment: center;
             width: mus.tall ? parent.width - 146px : 108px; height: mus.tall ? 44px : parent.height;
-            Line { strong: true; text: root.title; font-size: mus.tall ? 17px : 15px; }
-            Line { text: root.detail; color: Theme.on-surface-variant; }
+            Line { color: root.ink; strong: true; text: root.title; font-size: mus.tall ? 17px : 15px; }
+            Line { text: root.detail; color: root.ink2; }
         }
         // how far the track is, as a row of bars: touch to jump
         bars := Rectangle {
@@ -200,14 +264,14 @@ component TileFace inherits Rectangle {
             for i in bars.n: Rectangle {
                 x: i * bars.step; width: bars.step * 0.56; height: bars.height * (0.28 + 0.72 * abs(sin(i * 97deg)));
                 y: (bars.height - self.height) / 2; border-radius: self.width / 2;
-                background: Audio.active && i < Audio.progress * bars.n ? Theme.primary : Theme.on-surface.with-alpha(0.2);
+                background: Audio.active && i < Audio.progress * bars.n ? (root.cg ? root.ink : Theme.primary) : root.ink.with-alpha(0.2);
             }
             st := TouchArea { enabled: !root.edit && Audio.active && !Audio.live; clicked => { Audio.seek(max(0, min(1, st.mouse-x / st.width))); } }
         }
     }
     // ---------- notes ----------
-    if root.k == "notes" && root.t.h == 2: Rectangle {
-        Line { x: 18px; y: 16px; width: parent.width - 36px; strong: true; text: root.note-title; font-size: 16px; }
+    if !root.cg-own && (root.k == "notes" && root.t.h == 2): Rectangle {
+        Line { color: root.ink; x: 18px; y: 16px; width: parent.width - 36px; strong: true; text: root.note-title; font-size: 16px; }
         if root.has-note && Notes.notes[0].checklist: Rectangle {
             x: 14px; y: 44px; width: parent.width - 28px; height: parent.height - 54px; clip: true;
             for c[i] in Notes.notes[0].preview: Rectangle {
@@ -217,19 +281,186 @@ component TileFace inherits Rectangle {
                     background: c.done ? Theme.primary : transparent; border-width: c.done ? 0px : 2px; border-color: Theme.outline;
                     if c.done: Icon { d: Icons.check; size: 13px; tint: Theme.on-primary; }
                 }
-                Line { x: 28px; width: parent.width - 30px; height: 28px; vertical-alignment: center; text: c.text; font-size: 14px; color: c.done ? Theme.on-surface-variant : Theme.on-surface; }
+                Line { x: 28px; width: parent.width - 30px; height: 28px; vertical-alignment: center; text: c.text; font-size: 14px; color: c.done ? root.ink2 : root.ink; }
                 TouchArea { enabled: !root.edit; clicked => { Shell.haptic(); Notes.toggle-item(Notes.notes[0].id, c.idx); } }
             }
         }
-        if root.has-note && !Notes.notes[0].checklist: Line { x: 18px; y: 42px; width: parent.width - 36px; height: parent.height - 56px; text: Notes.notes[0].body; wrap: word-wrap; font-size: 14px; }
+        if root.has-note && !Notes.notes[0].checklist: Line { color: root.ink; x: 18px; y: 42px; width: parent.width - 36px; height: parent.height - 56px; text: Notes.notes[0].body; wrap: word-wrap; font-size: 14px; }
     }
     // ---------- next event, timer: two by two ----------
-    if (root.k == "event" || root.k == "timer") && root.t.h == 2: VerticalLayout {
+    if !root.cg-own && ((root.k == "event" || root.k == "timer" || root.k == "alarm") && root.t.h == 2): VerticalLayout {
         padding: 16px; alignment: space-between;
-        HorizontalLayout { alignment: start; Round { glyph: root.glyph; active: false; inverse: root.lit; } }
+        HorizontalLayout { alignment: start; Round { ink: root.ink; paper: root.cg ? (root.k == "clock" && root.wide ? #161617 : root.lit ? #d8f06a : root.base) : transparent; glyph: root.glyph; active: false; inverse: root.lit; } }
         VerticalLayout {
-            Line { strong: true; text: root.title; color: root.ink; font-size: root.k == "timer" ? 32px : 17px; }
-            Line { text: root.detail; color: root.ink.with-alpha(0.8); }
+            Line { strong: true; text: root.title; color: root.ink; font-size: root.k == "timer" || root.k == "alarm" ? 32px : 17px; }
+            Line { text: root.detail; color: root.ink2; }
+        }
+    }
+    // ---------- stopwatch, two by two ----------
+    if !root.cg-own && (root.k == "stopwatch" && root.t.h == 2): Rectangle {
+        Line { x: 16px; y: 18px; text: @tr("Stopwatch"); color: root.ink2; }
+        Text { x: 16px; y: 40px; width: parent.width - 24px; text: Clock.sw-label; color: root.ink; font-family: Theme.display; font-weight: 700; font-size: 27px; }
+        Round { ink: root.ink; paper: root.cg ? (root.k == "clock" && root.wide ? #161617 : root.lit ? #d8f06a : root.base) : transparent; x: 14px; y: parent.height - 62px; size: 48px; glyph: root.glyph; inverse: root.lit; active: !root.edit; tap => { Clock.sw-toggle(); } }
+        Round { ink: root.ink; paper: root.cg ? (root.k == "clock" && root.wide ? #161617 : root.lit ? #d8f06a : root.base) : transparent; x: 72px; y: parent.height - 62px; size: 48px; glyph: Icons.replay-f; strong: false; active: !root.edit; tap => { Clock.sw-reset(); } }
+    }
+    // ---------- five days ----------
+    if root.k == "forecast": Rectangle {
+        if Weather.days.length == 0: VerticalLayout {
+            alignment: center; spacing: 6px;
+            Rectangle { height: 30px; Icon { d: Icons.sun-f; size: 28px; tint: Theme.primary; } }
+            Line { text: @tr("No forecast yet"); color: root.ink2; horizontal-alignment: center; }
+        }
+        for i in min(5, Weather.days.length): Rectangle {
+            property <length> cw: (parent.width - 20px) / 5;
+            x: 10px + i * self.cw; width: self.cw;
+            Line { y: 18px; width: parent.width; text: Weather.days[i].day; color: root.ink2; horizontal-alignment: center; }
+            Rectangle {
+                y: 42px; width: 46px; height: 46px; border-radius: 23px; background: i == 0 ? (root.cg ? root.ink : Theme.primary) : root.ink.with-alpha(0.1);
+                Icon { d: Weather.days[i].glyph; size: 25px; tint: i == 0 ? Theme.on-primary : root.ink; }
+            }
+            Line { y: 96px; width: parent.width; strong: true; text: Weather.days[i].hi + "°"; color: root.ink; font-size: 17px; horizontal-alignment: center; }
+            Line { y: 120px; width: parent.width; text: Weather.days[i].lo + "°"; color: root.ink2; horizontal-alignment: center; }
+        }
+    }
+    // ---------- switches ----------
+    if root.k == "controls": ctl := Rectangle {
+        property <int> per: root.wide ? 4 : 2;
+        property <length> cw: (self.width - 16px) / self.per;
+        property <length> ch: root.wide ? self.height : (self.height - 16px) / 2;
+        for c[i] in [
+            { id: "wifi", g: Icons.wifi-f, on: Sys.wifi-on },
+            { id: "bt", g: Icons.bluetooth-f, on: Sys.bt-on },
+            { id: "dati", g: Icons.data-f, on: Sys.data-on },
+            { id: "dnd", g: Icons.dnd-f, on: Sys.dnd-on }]: Rectangle {
+            x: 8px + mod(i, ctl.per) * ctl.cw; y: (root.wide ? 0px : 8px) + floor(i / ctl.per) * ctl.ch; width: ctl.cw; height: ctl.ch;
+            Rectangle {
+                width: root.wide ? min(parent.width - 8px, 68px) : parent.width - 8px; height: root.wide ? 54px : parent.height - 8px;
+                border-radius: TilesG.shape == 0 ? self.height / 2 : TilesG.shape == 1 ? 16px : 6px;
+                background: c.on ? (root.cg ? root.ink : Theme.primary) : root.ink.with-alpha(ct.pressed ? 0.2 : 0.1);
+                animate background { duration: Theme.fast; }
+                Icon { d: c.g; size: 25px; tint: c.on ? (root.cg ? root.base : Theme.on-primary) : root.ink; }
+                ct := TouchArea { enabled: !root.edit; clicked => { Shell.haptic(); Sys.toggle(c.id); } }
+            }
+        }
+    }
+    // ---------- brightness and volume ----------
+    if root.k == "sliders": VerticalLayout {
+        padding-left: 18px; padding-right: 18px; alignment: center; spacing: 14px;
+        Slider { height: 56px; track: 44px; icon: Icons.brightness-f; value <=> Sys.brightness; changed(v) => { Sys.brightness = v; Sys.brightness-changed(v); } }
+        Slider { height: 56px; track: 44px; icon: Icons.speaker-f; value <=> Sys.media-volume; changed(v) => { Sys.media-volume = v; Sys.media-volume-changed(v); } }
+    }
+    if root.k == "sliders" && root.edit: TouchArea { }
+    // ---------- people: a tap calls ----------
+    if root.k == "people": Rectangle {
+        if TilesG.people.length == 0: Line { x: 20px; width: parent.width - 40px; height: parent.height; vertical-alignment: center; text: @tr("Star a contact and it shows up here"); color: root.ink2; }
+        for p[i] in TilesG.people: Rectangle {
+            property <int> per: root.wide ? 4 : 2;
+            visible: i < 4;
+            x: 8px + mod(i, self.per) * (parent.width - 16px) / self.per; width: (parent.width - 16px) / self.per;
+            y: root.wide ? 0px : 4px + floor(i / 2) * (parent.height - 8px) / 2; height: root.wide ? parent.height : (parent.height - 8px) / 2;
+            Rectangle {
+                y: (parent.height - 62px) / 2; width: 42px; height: 42px; border-radius: 21px; background: mod(i, 2) == 0 ? Theme.primary : Theme.tertiary;
+                Text { text: p.initial; color: mod(i, 2) == 0 ? Theme.on-primary : Theme.on-tertiary; font-family: Theme.display; font-weight: 700; font-size: 18px; }
+                Rectangle { x: 28px; y: 28px; width: 18px; height: 18px; border-radius: 9px; background: root.base; Icon { d: Icons.phone-f; size: 12px; tint: root.ink; } }
+            }
+            Line { y: (parent.height - 62px) / 2 + 45px; x: 2px; width: parent.width - 4px; text: p.name; color: root.ink; font-size: 12px; font-weight: 600; horizontal-alignment: center; }
+            TouchArea { enabled: !root.edit; clicked => { Shell.haptic(); Phone.call(p.number); } }
+        }
+    }
+    // ---------- the newest photo ----------
+    if root.k == "photo": Rectangle {
+        if TilesG.has-photo: Image { width: parent.width; height: parent.height; source: TilesG.photo; image-fit: cover; }
+        if !TilesG.has-photo: VerticalLayout {
+            alignment: center; spacing: 6px;
+            Rectangle { height: 32px; Icon { d: Icons.picture-f; size: 30px; tint: Theme.primary; } }
+            Line { text: @tr("No photos yet"); color: root.ink2; horizontal-alignment: center; }
+        }
+    }
+    // ---------- world clock ----------
+    if root.k == "world": Rectangle {
+        for i in min(3, Clock.cities.length): Rectangle {
+            property <length> rh: (parent.height - 20px) / 3;
+            property <length> cw: (parent.width - 24px) / 3;
+            x: root.wide ? 12px + i * self.cw : 16px; y: root.wide ? 0px : 10px + i * self.rh;
+            width: root.wide ? self.cw : parent.width - 32px; height: root.wide ? parent.height : self.rh;
+            Line { x: 0; y: root.wide ? parent.height / 2 + 3px : 0px; width: root.wide ? parent.width : parent.width - 54px; height: root.wide ? 18px : parent.height; vertical-alignment: center; horizontal-alignment: root.wide ? center : left; text: Clock.cities[i].city; color: root.ink2; }
+            Line { strong: true; x: root.wide ? 0px : parent.width - 52px; y: root.wide ? parent.height / 2 - 24px : 0px; width: root.wide ? parent.width : 52px; height: root.wide ? 26px : parent.height; vertical-alignment: center; horizontal-alignment: root.wide ? center : right; text: Clock.cities[i].time; color: root.ink; font-size: root.wide ? 20px : 17px; }
+        }
+    }
+
+    // ================= Collage =================
+    property <string> cap: root.k == "weather" ? (Weather.desc != "" ? Weather.desc : @tr("Weather"))
+        : root.k == "battery" ? (Sys.charging ? @tr("Charging") : @tr("Battery"))
+        : root.k == "torch" ? @tr("Torch")
+        : root.k == "messages" ? (TilesG.waiting > 0 ? @tr("New messages") : @tr("Messages"))
+        : root.music ? (Audio.active ? Audio.sub : @tr("Music"))
+        : root.k == "notes" ? @tr("Notes")
+        : root.k == "calls" ? (root.has-call ? Phone.recents[0].when : @tr("Phone"))
+        : root.k == "event" ? TilesG.ev-when
+        : root.k == "timer" ? @tr("Timer")
+        : root.k == "memory" ? @tr("Memory")
+        : root.k == "storage" ? @tr("Storage")
+        : root.k == "alarm" ? @tr("Alarm")
+        : root.k == "stopwatch" ? @tr("Stopwatch")
+        : root.k == "clock" ? Sys.date
+        : root.k == "search" ? @tr("Search") : root.t.label;
+    property <string> val: root.k == "messages" ? (TilesG.waiting > 0 ? "" + TilesG.waiting : @tr("All read"))
+        : root.k == "notes" ? root.note-title
+        : root.k == "torch" ? (Sys.torch-on ? @tr("On") : @tr("Off"))
+        : root.k == "search" ? @tr("Apps")
+        : root.k == "clock" ? Sys.hours + Sys.minutes
+        : root.t.is-app ? root.t.label : root.title;
+    property <bool> has-act: (root.music && Audio.active) || (root.k == "calls" && root.has-call) || (root.k == "alarm" && root.has-alarm) || root.k == "timer" || root.k == "stopwatch";
+    property <bool> big: root.t.h == 2;
+    property <length> vs: root.one ? 21px : !root.big ? (root.has-act ? 21px : 25px) : root.k == "event" || root.k == "notes" || (root.k == "messages" && TilesG.waiting == 0) || root.t.is-app || root.music ? 34px : root.wide ? 92px : 64px;
+    if root.cg && root.cg-own && !(root.k == "clock" && root.wide) && !(root.k == "messages" && root.big && TilesG.waiting > 0): Rectangle {
+        if !(root.t.is-app && root.one): Line { x: root.one ? 9px : 14px; y: root.one ? 8px : 12px; width: parent.width - self.x - (root.one ? 8px : root.big ? 58px : root.has-act ? 70px : 14px); text: root.cap; color: root.ink.with-alpha(0.78); font-size: root.one ? 12px : 14px; wrap: root.big ? word-wrap : no-wrap; height: root.big ? 40px : 18px; vertical-alignment: top; }
+        // a small sign of the tile, top right
+        if root.big && !root.t.is-app: Rectangle {
+            x: parent.width - 46px; y: 12px; width: 34px; height: 34px; border-radius: 10px; background: root.ink.with-alpha(0.1);
+            Icon { d: root.glyph; size: 19px; tint: root.ink; }
+        }
+        if root.t.is-app && !root.one: AppIcon { x: parent.width - self.width - 12px; y: 12px; app: root.t.app; size: 38px; interactive: false; }
+        if root.t.is-app && root.one: AppIcon { x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2 - 2px; app: root.t.app; size: min(parent.width, parent.height) * 0.56; interactive: false; }
+        if !(root.t.is-app && root.one): Big {
+            x: root.one ? 9px : 14px; width: parent.width - self.x - (root.big ? 14px : root.has-act ? 70px : 10px);
+            y: parent.height - self.height - (root.one ? 6px : root.big ? 8px : 7px); height: root.big && root.vs < 60px ? min(parent.height - 56px, self.font-size * 2.3) : self.font-size * 1.25;
+            text: root.val; color: root.ink; font-size: root.vs; vertical-alignment: bottom;
+            wrap: root.big && root.vs < 60px ? word-wrap : no-wrap;
+        }
+        if root.has-act && !root.one: Round {
+            ink: root.ink; paper: root.lit ? #d8f06a : root.base; size: root.big ? 52px : 46px;
+            x: parent.width - self.width - 12px; y: root.big ? parent.height - self.height - 14px : (parent.height - self.height) / 2;
+            glyph: root.glyph; active: !root.edit;
+            strong: root.k != "alarm" || (root.has-alarm && Clock.alarms[0].on);
+            tap => {
+                if (root.music) { Audio.toggle(); }
+                else if (root.k == "alarm") { Clock.alarm-toggle(Clock.alarms[0].id, !Clock.alarms[0].on); }
+                else if (root.k == "timer") { if (Clock.timer-state == 0) { Clock.timer-input = "500"; Clock.timer-start(); } else if (Clock.timer-state == 1) { Clock.timer-pause(); } else if (Clock.timer-state == 2) { Clock.timer-resume(); } else { Clock.timer-reset(); } }
+                else if (root.k == "stopwatch") { Clock.sw-toggle(); }
+                else { Phone.call(Phone.recents[0].number); }
+            }
+        }
+    }
+    // the big split clock: hours on black, minutes in orange on light
+    if root.cg && root.k == "clock" && root.wide: Rectangle {
+        Rectangle { x: parent.width / 2; width: parent.width / 2; background: Theme.dark ? #1d1d1f : #efeff0; }
+        Rectangle { x: parent.width * 0.1; y: parent.height * 0.08; width: parent.width * 0.86; height: parent.height * 0.84; border-radius: 6px; border-width: 2.5px; border-color: #ff6543; }
+        Big { x: 0; width: parent.width / 2 - 4px; height: parent.height; text: Sys.hours; color: #ffffff; font-size: parent.height * 0.78; horizontal-alignment: right; vertical-alignment: center; letter-spacing: -0.06 * self.font-size; }
+        Big { x: parent.width / 2 + 2px; width: parent.width / 2; height: parent.height; text: Sys.minutes; color: #ff6543; font-size: parent.height * 0.78; horizontal-alignment: left; vertical-alignment: center; letter-spacing: -0.06 * self.font-size; }
+    }
+    // messages: who, the message, and quick replies
+    if root.cg && root.k == "messages" && root.big && TilesG.waiting > 0: Rectangle {
+        Line { x: 14px; y: 12px; width: parent.width - 70px; text: TilesG.msg-name + (TilesG.waiting > 1 ? "\n" + @tr("+{} more", TilesG.waiting - 1) : ""); color: root.ink.with-alpha(0.78); font-size: 14px; wrap: word-wrap; height: 40px; vertical-alignment: top; }
+        Rectangle { x: parent.width - 46px; y: 12px; width: 34px; height: 34px; border-radius: 10px; background: root.ink.with-alpha(0.1); Icon { d: Icons.message-f; size: 19px; tint: root.ink; } }
+        Big { x: 14px; y: 52px; width: parent.width - 28px; height: parent.height - (root.wide ? 110px : 64px); text: TilesG.msg-text; color: root.ink; font-size: 22px; wrap: word-wrap; vertical-alignment: top; letter-spacing: -0.03 * self.font-size; }
+        if root.wide: HorizontalLayout {
+            x: 12px; y: parent.height - 56px; width: parent.width - 24px; height: 44px; spacing: 6px;
+            for q in [@tr("OK"), @tr("On my way"), @tr("Call you later")]: Rectangle {
+                border-radius: 22px; background: root.ink.with-alpha(cq.pressed ? 0.26 : 0.14);
+                Text { width: parent.width - 8px; text: q; color: root.ink; font-family: Cg.font; font-size: 14px; horizontal-alignment: center; overflow: elide; }
+                cq := TouchArea { enabled: !root.edit; clicked => { Shell.haptic(); TilesG.reply(q); } }
+            }
         }
     }
 }
@@ -241,7 +472,7 @@ export component TilesHome inherits Rectangle {
     property <int> cols: root.land ? 8 : 4;
     changed cols => { TilesG.set-cols(root.cols); }
     init => { TilesG.set-cols(root.cols); }
-    property <length> gap: 8px;
+    property <length> gap: TilesG.look == 1 ? 6px : 8px;
     property <length> side: 14px;
     // a tablet held upright: tiles grow up to a point, then the grid is centred
     property <length> gw: min(root.width - 2 * root.side, root.land ? 1120px : 620px);
@@ -278,11 +509,16 @@ export component TilesHome inherits Rectangle {
         else if (k == "messages" && TilesG.waiting > 0) { root.open("messages", x, y, s); Msg.open-thread(TilesG.msg-number); }
         else if (k == "calls") { root.open("phone", x, y, s); }
         else if (k == "days" || k == "event") { root.open("calendar", x, y, s); }
-        else if (k == "memory") { Shell.widget-open("ram"); }
+        else if (k == "memory" || k == "storage") { Shell.widget-open("ram"); }
+        else if (k == "stopwatch") { Clock.sw-toggle(); }
+        else if (k == "search") { TilesG.find(""); TilesG.apps-open = true; q.focus-it(); }
+        else if (k == "controls" || k == "sliders") { Shell.controls-open = true; }
         else { root.open(TilesG.app-of(k), x, y, s); }
     }
 
-    Wallpaper { dim: TilesG.edit ? 0.3 : (Theme.dark ? 0.12 : 0); }
+    if TilesG.look != 1: Wallpaper { dim: TilesG.edit ? 0.3 : (Theme.dark ? 0.12 : 0); }
+    if TilesG.look == 1: Rectangle { background: Cg.back; }
+    if TilesG.look == 1 && TilesG.edit: Rectangle { background: #00000026; }
 
     // hold an empty spot: edit; sideways: another layout
     bg := TouchArea {
@@ -302,9 +538,9 @@ export component TilesHome inherits Rectangle {
 
     if !root.land: Rectangle {
         x: root.gx; y: 40px; width: root.gw; height: 48px;
-        Text { x: 4px; width: parent.width - 108px; height: parent.height; text: Sys.date; color: Style.wp-ink; font-family: Theme.display; font-size: 18px; font-weight: 600; vertical-alignment: center; overflow: elide; }
-        RoundButton { x: parent.width - 96px; y: 2px; icon: TilesG.edit ? Icons.check : Icons.edit-f; icon-size: 21px; fill: Theme.surface.with-alpha(0.86); tint: Theme.on-surface; clicked => { TilesG.edit = !TilesG.edit; } }
-        RoundButton { x: parent.width - 44px; y: 2px; icon: Icons.gear-f; icon-size: 21px; fill: Theme.surface.with-alpha(0.86); tint: Theme.on-surface; clicked => { root.open("settings", self.absolute-position.x, self.absolute-position.y, 44px); } }
+        Text { x: 4px; width: parent.width - 108px; height: parent.height; text: Sys.date; color: TilesG.look == 1 ? Cg.back-ink : Style.wp-ink; font-family: TilesG.look == 1 ? Cg.font : Theme.display; font-size: TilesG.look == 1 ? 21px : 18px; font-weight: TilesG.look == 1 ? 400 : 600; letter-spacing: TilesG.look == 1 ? -0.4px : 0; vertical-alignment: center; overflow: elide; }
+        RoundButton { x: parent.width - 96px; y: 2px; icon: TilesG.edit ? Icons.check : Icons.edit-f; icon-size: 21px; fill: TilesG.look == 1 && Theme.dark ? #1d1d1f : Theme.surface.with-alpha(0.86); tint: TilesG.look == 1 && Theme.dark ? #ffffff : Theme.on-surface; clicked => { TilesG.edit = !TilesG.edit; } }
+        RoundButton { x: parent.width - 44px; y: 2px; icon: Icons.gear-f; icon-size: 21px; fill: TilesG.look == 1 && Theme.dark ? #1d1d1f : Theme.surface.with-alpha(0.86); tint: TilesG.look == 1 && Theme.dark ? #ffffff : Theme.on-surface; clicked => { root.open("settings", self.absolute-position.x, self.absolute-position.y, 44px); } }
     }
 
     flick := Flickable {
@@ -358,15 +594,15 @@ export component TilesHome inherits Rectangle {
                     triggered => { ta.fired = true; Shell.haptic(); TilesG.edit = true; }
                 }
                 TileFace {
-                    t: t; edit: TilesG.edit; width: parent.width; height: parent.height;
+                    t: t; idx: i; edit: TilesG.edit; width: parent.width; height: parent.height;
                     transform-scale: ta.pressed && !TilesG.edit ? 0.97 : TilesG.edit ? 0.94 : 1;
                     animate transform-scale { duration: 180ms; easing: Theme.ease; }
                 }
-                if TilesG.edit && root.drag < 0: RoundButton { x: -4px; y: -4px; size: 30px; icon: Icons.close; icon-size: 17px; fill: Theme.tertiary; tint: Theme.on-tertiary; clicked => { TilesG.remove(i); } }
-                if TilesG.edit && root.drag < 0 && t.kind != "days": RoundButton { x: parent.width - 26px; y: parent.height - 26px; size: 30px; icon: Icons.tune; icon-size: 17px; fill: Theme.primary; tint: Theme.on-primary; clicked => { TilesG.resize(i); } }
+                if TilesG.edit && root.drag < 0: RoundButton { x: -4px; y: -4px; size: 30px; icon: Icons.close; icon-size: 17px; fill: TilesG.look == 1 ? #161617 : Theme.tertiary; tint: TilesG.look == 1 ? #ffffff : Theme.on-tertiary; clicked => { TilesG.remove(i); } }
+                if TilesG.edit && root.drag < 0 && TilesG.sizes-of(t.kind) > 1: RoundButton { x: parent.width - 26px; y: parent.height - 26px; size: 30px; icon: Icons.tune; icon-size: 17px; fill: TilesG.look == 1 ? #ff6543 : Theme.primary; tint: TilesG.look == 1 ? #101010 : Theme.on-primary; clicked => { TilesG.resize(i); } }
             }
             if root.drag >= 0: TileFace {
-                t: TilesG.tiles[root.drag]; edit: true;
+                t: TilesG.tiles[root.drag]; idx: root.drag; edit: true;
                 width: self.t.w * root.step - root.gap; height: self.t.h * root.step - root.gap;
                 x: root.fx - root.grab-x; y: root.fy - root.grab-y;
             }
@@ -378,7 +614,23 @@ export component TilesHome inherits Rectangle {
         property <length> w: min(root.gw, 440px);
         x: (root.width - self.w) / 2; width: self.w; y: root.bar-y; height: 56px;
         visible: !TilesG.edit;
-        Rectangle {
+        // Collage: three separate buttons, the chosen one black with an orange dot
+        if TilesG.look == 1: Rectangle {
+            x: 0; width: parent.width - 62px;
+            property <length> sw: (self.width - 12px) / 3;
+            for m[i] in [@tr("Morning"), @tr("Work"), @tr("Night")]: Rectangle {
+                x: i * (parent.sw + 6px); width: parent.sw; border-radius: 28px;
+                background: TilesG.mode == i ? (Theme.dark ? #ffffff : #161617) : (Theme.dark ? #1d1d1f : #f4f4f5);
+                animate background { duration: 200ms; }
+                HorizontalLayout {
+                    alignment: center; spacing: 8px;
+                    Text { vertical-alignment: center; text: m; color: TilesG.mode == i ? (Theme.dark ? #101010 : #ffffff) : (Theme.dark ? #ffffff : #101010); font-family: Cg.font; font-size: 16px; }
+                    if TilesG.mode == i: Rectangle { y: (parent.height - 8px) / 2; width: 8px; height: 8px; border-radius: 4px; background: #ff6543; }
+                }
+                TouchArea { clicked => { Shell.haptic(); TilesG.set-mode(i); } }
+            }
+        }
+        if TilesG.look != 1: Rectangle {
             x: 0; width: parent.width - 64px; border-radius: 28px; background: Theme.surface.with-alpha(0.94);
             property <length> sw: (self.width - 10px) / 3;
             Rectangle { x: 5px + TilesG.mode * parent.sw; y: 5px; width: parent.sw; height: 46px; border-radius: 23px; background: Theme.primary; animate x { duration: 260ms; easing: Theme.ease; } }
@@ -388,7 +640,7 @@ export component TilesHome inherits Rectangle {
                 TouchArea { clicked => { Shell.haptic(); TilesG.set-mode(i); } }
             }
         }
-        RoundButton { x: parent.width - 56px; size: 56px; icon: Icons.apps-f; icon-size: 25px; fill: Theme.surface.with-alpha(0.94); tint: Theme.on-surface; clicked => { TilesG.find(""); TilesG.apps-open = true; } }
+        RoundButton { x: parent.width - 56px; size: 56px; icon: Icons.apps-f; icon-size: 25px; fill: TilesG.look == 1 ? (Theme.dark ? #1d1d1f : #f4f4f5) : Theme.surface.with-alpha(0.94); tint: TilesG.look == 1 && Theme.dark ? #ffffff : Theme.on-surface; clicked => { TilesG.find(""); TilesG.apps-open = true; } }
     }
     if TilesG.edit: Rectangle {
         property <length> w: min(root.gw, 440px);
@@ -396,7 +648,7 @@ export component TilesHome inherits Rectangle {
         HorizontalLayout {
             padding: 8px; alignment: space-between;
             PillButton { label: @tr("Add tile"); icon: Icons.plus; active: true; clicked => { TilesG.adding = true; } }
-            PillButton { label: @tr("Reset"); clicked => { TilesG.reset(); } }
+            PillButton { label: @tr("Style"); icon: Icons.palette-f; active: true; clicked => { TilesG.styling = true; } }
             PillButton { label: @tr("Done"); solid: true; clicked => { TilesG.edit = false; } }
         }
     }
@@ -413,6 +665,28 @@ export component TilesHome inherits Rectangle {
             Round { y: 4px; size: 52px; strong: false; glyph: t.glyph; active: false; }
             Text { y: 60px; width: parent.width - 6px; text: t.label; color: Theme.on-surface; font-family: Theme.body; font-size: 12px; font-weight: 600; horizontal-alignment: center; overflow: elide; }
             TouchArea { clicked => { Shell.haptic(); TilesG.adding = false; TilesG.add(t.kind); } }
+        }
+    }
+
+    // the look of the tiles, changed while you watch them
+    BottomSheet {
+        open: TilesG.styling && TilesG.edit; sheet-height: 510px + root.inset;
+        closed => { TilesG.styling = false; }
+        Text { x: 24px; y: 28px; text: @tr("Tile style"); color: Theme.on-surface; font-family: Theme.display; font-size: 22px; font-weight: 600; }
+        Rectangle {
+            x: 20px; y: 76px; width: root.width - 40px; height: 78px;
+            Text { x: 4px; y: 0; text: @tr("Look"); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px; font-weight: 600; }
+            Segmented { y: 22px; width: parent.width; items: [@tr("Collage"), @tr("Cheip")]; selected: TilesG.look == 1 ? 0 : 1; picked(n) => { TilesG.set-style("look", n == 0 ? 1 : 0); } }
+        }
+        PillButton { x: root.width - self.width - 20px; y: 24px; label: @tr("Reset tiles"); clicked => { TilesG.styling = false; TilesG.reset(); } }
+        for o[i] in [
+            { key: "shape", name: @tr("Corners"), v: TilesG.shape, a: @tr("Round"), b: @tr("Soft"), c: @tr("Square") },
+            { key: "tint", name: @tr("Colour"), v: TilesG.tint, a: @tr("Calm"), b: @tr("Tinted"), c: @tr("Colourful") },
+            { key: "glass", name: @tr("Background"), v: TilesG.glass, a: @tr("Clear"), b: @tr("Frosted"), c: @tr("Solid") },
+            { key: "face", name: @tr("Clock"), v: TilesG.face, a: @tr("Hands"), b: @tr("Digits"), c: @tr("Words") }]: Rectangle {
+            x: 20px; y: 158px + i * 82px; width: root.width - 40px; height: 78px;
+            Text { x: 4px; y: 0; text: o.name; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px; font-weight: 600; }
+            Segmented { y: 22px; width: parent.width; items: [o.a, o.b, o.c]; selected: o.v; picked(n) => { TilesG.set-style(o.key, n); } }
         }
     }
 

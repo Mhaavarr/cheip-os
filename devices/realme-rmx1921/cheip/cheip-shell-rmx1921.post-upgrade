@@ -2,4 +2,6 @@
 # the phone user plays sound through PipeWire, which runs as that user and
 # needs the sound devices (group audio)
 id user >/dev/null 2>&1 && addgroup user audio 2>/dev/null
+# new in the package: an upgrade does not apply the preset by itself
+systemctl enable 81voltd.service cheip-modem.service >/dev/null 2>&1
 exit 0

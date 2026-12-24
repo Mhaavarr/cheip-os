@@ -186,13 +186,20 @@ if [ -n "${CHEIP_SHELL_BIN:-}" ] && [ -s "$CHEIP_SHELL_BIN" ]; then
 	rm -rf "$SP" && mkdir -p "$SP"
 	cp "$DEVICE_DIR"/cheip/* "$SP/"
 	cp "$CHEIP_SHELL_BIN" "$SP/cheip-shell"
+	# SIM and VoLTE: never package a system without them (12/2026: a new
+	# install lost the hand-installed files and the SIM stopped working)
+	for f in rmtfs-realme 81voltd; do
+		[ -s "${CHEIP_MODEM_BIN:-modem-bin}/$f" ] || { echo "::error::$f is missing (modem job)"; exit 5; }
+		cp "${CHEIP_MODEM_BIN:-modem-bin}/$f" "$SP/$f"
+	done
+	cp "$DEVICE_DIR/volte/rmtfs-realme.conf" "$SP/"
 	# a new package release for every CI run, so apk upgrades an installed
 	# phone with the package on its own
 	sed -i "s/^pkgrel=.*/pkgrel=${GITHUB_RUN_NUMBER:-0}/" "$SP/APKBUILD"
 	cp "$DEVICE_DIR/../../system/cheip-session" "$SP/cheip-session"
 	# abuild traces the binary's libraries only if they are installed in the
 	# build root: list them (from its ELF header) as makedepends
-	NEEDED="$(readelf -d "$CHEIP_SHELL_BIN" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p' | tr '\n' ' ')"
+	NEEDED="$(readelf -d "$CHEIP_SHELL_BIN" "$SP/rmtfs-realme" "$SP/81voltd" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p' | sort -u | tr '\n' ' ')"
 	echo "$NEEDED" | tr ' ' '\n' > "$CHEIP_OUT/shell-needed.txt"
 	MD="$(for l in $NEEDED; do printf 'so:%s ' "$l"; done)"
 	sed -i "s|^makedepends=.*|makedepends=\"$MD\"|" "$SP/APKBUILD"

@@ -1,9 +1,9 @@
 # realme XT: ModemManager for calls, SMS and mobile data (the modem talks
-# QMI over QRTR). Alpine's modemmanager has no systemd unit; postmarketOS's
-# own one wins when it is there.
+# QMI over QRTR). This unit opens the SIM first, so it replaces the plain
+# ModemManager.service (masked by this package): since 12/2026 Alpine ships
+# that one too, and it neither opens the SIM nor loads on this phone.
 [Unit]
 Description=Modem Manager (Cheip OS)
-ConditionPathExists=!/usr/lib/systemd/system/ModemManager.service
 After=dbus.service polkit.service rmtfs.service
 Wants=rmtfs.service
 

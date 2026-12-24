@@ -1,0 +1,13 @@
+# realme XT: answers the modem's IMS Data requests (VoLTE; Jio needs it)
+[Unit]
+Description=IMS Data service on QMI/QRTR
+After=cheip-modem.service
+Wants=cheip-modem.service
+
+[Service]
+ExecStart=/usr/bin/81voltd
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

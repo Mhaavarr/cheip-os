@@ -36,8 +36,39 @@ jobs:
           name: shell-aarch64
           path: cheip-shell-aarch64
 
+  # The realme-aware rmtfs (the modem's IMEI backup) and 81voltd (VoLTE),
+  # pinned to the versions that registered on Jio on 2026-12-12
+  modem:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          mkdir -p src modem-bin
+          git clone https://github.com/linux-msm/rmtfs src/rmtfs
+          (cd src/rmtfs && git checkout -q b30a3eb38f9af283f18dbd3c7755653efc52c094 \
+            && patch -p1 < "$GITHUB_WORKSPACE/devices/realme-rmx1921/volte/rmtfs-realme-nv.patch" \
+            && patch -p1 < "$GITHUB_WORKSPACE/devices/realme-rmx1921/volte/rmtfs-realme-nv-image.patch")
+          git clone https://gitlab.postmarketos.org/modem/81voltd.git src/81voltd \
+            || git clone https://gitlab.nura.eco/modem/81voltd.git src/81voltd
+          (cd src/81voltd && git checkout -q a7794dd)
+          docker run --rm -v "$PWD:/w" alpine:edge sh -euc '
+            apk add --no-cache build-base meson ninja pkgconf glib-dev libqrtr-glib-dev qrtr-dev libqmi-dev modemmanager-dev eudev-dev linux-headers >/dev/null
+            make -C /w/src/rmtfs
+            cp /w/src/rmtfs/rmtfs /w/modem-bin/rmtfs-realme
+            cd /w/src/81voltd && meson setup build --prefix=/usr && ninja -C build
+            DESTDIR=/w/inst ninja -C build install
+            cp /w/inst/usr/bin/81voltd /w/modem-bin/81voltd
+            chmod -R a+rX /w/modem-bin'
+          file modem-bin/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modem-aarch64
+          path: modem-bin
+
   build:
-    needs: shell
+    needs: [shell, modem]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
@@ -50,6 +81,12 @@ jobs:
         with:
           name: shell-aarch64
           path: shell-bin
+
+      - name: SIM and VoLTE programs from the modem job
+        uses: actions/download-artifact@v4
+        with:
+          name: modem-aarch64
+          path: modem-bin
 
       - name: Device folder check
         run: python3 tools/device_check.py devices/realme-rmx1921
@@ -90,6 +127,7 @@ jobs:
       - name: Build
         run: |
           if [ -s shell-bin/cheip-shell-aarch64 ]; then export CHEIP_SHELL_BIN="$PWD/shell-bin/cheip-shell-aarch64"; fi
+          export CHEIP_MODEM_BIN="$PWD/modem-bin"
           CHEIP_OUT="$PWD/out" bash devices/realme-rmx1921/build.sh
 
       - name: Save compiler cache

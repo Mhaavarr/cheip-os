@@ -36,6 +36,10 @@ source="
 	cheip-rtc-save.timer
 	cheip-modem.service
 	cheip-sim-session
+	rmtfs-realme
+	81voltd
+	81voltd.service
+	rmtfs-realme.conf
 	77-cheip-mm-qcom-soc.rules
 	72-cheip-audio.rules
 	ucm-card.conf
@@ -80,6 +84,14 @@ package() {
 	install -Dm644 "$srcdir"/cheip-rtc-save.timer "$pkgdir"/usr/lib/systemd/system/cheip-rtc-save.timer
 	install -Dm755 "$srcdir"/cheip-sim-session "$pkgdir"/usr/libexec/cheip/cheip-sim-session
 	install -Dm644 "$srcdir"/cheip-modem.service "$pkgdir"/usr/lib/systemd/system/cheip-modem.service
+	# the modem gets its IMEI backup from rmtfs-realme, and VoLTE from 81voltd
+	install -Dm755 "$srcdir"/rmtfs-realme "$pkgdir"/usr/bin/rmtfs-realme
+	install -Dm644 "$srcdir"/rmtfs-realme.conf "$pkgdir"/usr/lib/systemd/system/rmtfs.service.d/zz-realme-nv.conf
+	install -Dm755 "$srcdir"/81voltd "$pkgdir"/usr/bin/81voltd
+	install -Dm644 "$srcdir"/81voltd.service "$pkgdir"/usr/lib/systemd/system/81voltd.service
+	# cheip-modem.service runs ModemManager; the plain unit stays off
+	mkdir -p "$pkgdir"/etc/systemd/system
+	ln -s /dev/null "$pkgdir"/etc/systemd/system/ModemManager.service
 	install -Dm644 "$srcdir"/77-cheip-mm-qcom-soc.rules "$pkgdir"/usr/lib/udev/rules.d/77-cheip-mm-qcom-soc.rules
 	# sound: the loudspeaker route on when the card appears
 	install -Dm644 "$srcdir"/72-cheip-audio.rules "$pkgdir"/usr/lib/udev/rules.d/72-cheip-audio.rules

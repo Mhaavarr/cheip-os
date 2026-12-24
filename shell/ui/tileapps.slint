@@ -1,0 +1,311 @@
+import { Theme } from "theme.slint";
+import { Sys, Shell, Settings, Clock, Weather, Audio, Cal, Phone, Msg, TilesG, WebG, EventItem, AppEntry } from "data.slint";
+import { Icon, Icons, StatusBar, AppIcon, Field } from "components.slint";
+import { Cg, PTile, PText, PRound, PHead, PTabs, PFace } from "cg.slint";
+
+// More pages of the Tiles prototype: calendar, weather, settings, the call,
+// every app, the start page of the browser. The clock is in tileclock.slint.
+
+// ---------- calendar ----------
+export component TileCal inherits Rectangle {
+    background: Theme.surface;
+    callback edit(EventItem);
+    callback add();
+    TouchArea { }
+    StatusBar { y: 0; width: parent.width; }
+    PHead { y: 32px; width: parent.width; title: @tr("Calendar"); action => { root.add(); } }
+    property <length> cw: (self.width - 28px) / 7;
+    property <int> rows: Cal.cells.length > 0 ? Cal.cells[Cal.cells.length - 1].row + 1 : 5;
+    property <length> gy: 276px;
+    property <length> ch: 44px;
+    for c in Cal.cells: PText { visible: c.in-month && c.selected; x: 14px; y: 88px; height: 112px; vertical-alignment: center; text: c.n; big: true; font-size: 118px; overflow: clip; color: Theme.on-surface; }
+    PText { x: parent.width * 0.42; y: 140px; width: parent.width * 0.58 - 18px; height: 50px; horizontal-alignment: right; vertical-alignment: bottom; wrap: word-wrap; text: Cal.selected-label; font-size: 17px; color: Theme.on-surface; }
+    PRound { x: 14px; y: 206px; size: 40px; glyph: Icons.back; fill: Theme.container-highest; tint: Theme.on-surface; tap => { Cal.prev-month(); } }
+    PText { y: 206px; height: 40px; width: parent.width; horizontal-alignment: center; vertical-alignment: center; text: Cal.month-label + (Cal.on-today ? "" : "  ·  " + @tr("Today")); font-size: 18px; color: Theme.on-surface; }
+    TouchArea { x: 80px; y: 206px; width: parent.width - 160px; height: 40px; clicked => { Cal.today(); } }
+    PRound { x: parent.width - 54px; y: 206px; size: 40px; glyph: Icons.fwd; fill: Theme.container-highest; tint: Theme.on-surface; tap => { Cal.next-month(); } }
+    for d[i] in [@tr("Mon"), @tr("Tue"), @tr("Wed"), @tr("Thu"), @tr("Fri"), @tr("Sat"), @tr("Sun")]: PText { x: 14px + i * root.cw; y: root.gy - 22px; width: root.cw; horizontal-alignment: center; text: d; font-size: 13px; color: Theme.on-surface-variant; }
+    TouchArea {
+        y: root.gy; height: root.rows * root.ch;
+        pointer-event(e) => { if (e.kind == PointerEventKind.up) {
+            if (self.mouse-x - self.pressed-x > 60px) { Cal.prev-month(); }
+            if (self.pressed-x - self.mouse-x > 60px) { Cal.next-month(); }
+        } }
+    }
+    for c in Cal.cells: Rectangle {
+        visible: c.in-month;
+        x: 14px + c.col * root.cw + 2px; y: root.gy + c.row * root.ch + 1px; width: root.cw - 4px; height: root.ch - 2px; border-radius: 12px;
+        background: c.selected ? Theme.on-surface : transparent;
+        border-width: c.today && !c.selected ? 1.5px : 0px; border-color: Theme.on-surface;
+        PText { y: 8px; width: parent.width; horizontal-alignment: center; text: c.n; font-size: 17px; color: c.selected ? Theme.surface : Theme.on-surface; }
+        if c.has-events: Rectangle { y: parent.height - 9px; width: 5px; height: 5px; border-radius: 2.5px; background: Cg.pal[1] == Cg.pal[0] ? #ff6543 : Cg.pal[1]; }
+        TouchArea { clicked => { Shell.haptic(); Cal.select(c.n); } }
+    }
+    property <length> ey: root.gy + root.rows * root.ch + 10px;
+    Flickable {
+        y: root.ey; height: root.height - self.y;
+        content-height: lst.preferred-height + 30px;
+        lst := VerticalLayout {
+            padding-left: 14px; padding-right: 14px; spacing: 8px; alignment: start;
+            for e[i] in Cal.events: PTile {
+                height: 104px; c: [0, 1, 3, 4, 2][mod(i, 5)];
+                PText { x: 14px; y: 12px; width: parent.width - 60px; text: e.time + (e.remind > 0 ? ",  " + e.remind-label : ""); color: parent.ink; }
+                if e.remind > 0: Icon { x: parent.width - 36px; y: 12px; d: Icons.bell; size: 20px; tint: parent.ink; }
+                PText { x: 14px; y: 50px; height: 44px; width: parent.width - 28px; vertical-alignment: center; text: e.title; big: true; font-size: 34px; color: parent.ink; }
+                tap => { root.edit(e); }
+            }
+            if Cal.events.length == 0: PTile { height: 76px; c: 2; PText { x: 16px; width: parent.width - 32px; height: parent.height; vertical-alignment: center; text: @tr("Nothing planned. Tap to add an event."); font-size: 17px; color: parent.ink; } tap => { root.add(); } }
+            if Cal.events.length == 0 && Cal.upcoming.length > 0: PText { height: 32px; vertical-alignment: bottom; text: @tr("Coming up"); font-size: 18px; color: Theme.on-surface; }
+            for e[i] in Cal.events.length == 0 ? Cal.upcoming : []: PTile {
+                height: 76px; c: [3, 4, 1, 0][mod(i, 4)];
+                PText { x: 14px; y: 12px; width: parent.width - 28px; text: e.day + ", " + e.time; color: parent.ink; }
+                PText { x: 14px; y: 34px; width: parent.width - 28px; text: e.title; big: true; font-size: 25px; color: parent.ink; }
+                tap => { root.edit(e); }
+            }
+        }
+    }
+}
+
+// ---------- weather: the page takes the first colour ----------
+component WxTile inherits PTile {
+    in property <string> name;
+    in property <string> value;
+    active: false; height: 146px;
+    PText { x: 14px; y: 12px; text: root.name; color: root.ink; }
+    PText { x: 14px; y: parent.height - 50px; width: parent.width - 28px; height: 40px; vertical-alignment: center; text: root.value == "" ? "--" : root.value; font-size: root.value.character-count > 12 ? 17px : 26px; letter-spacing: -0.5px; color: root.ink; }
+}
+export component TileWeather inherits Rectangle {
+    property <color> ink: Cg.ink[1];
+    background: Cg.pal[1];
+    TouchArea { }
+    property <length> hw: (self.width - 36px) / 2;
+    Flickable {
+        content-height: col.preferred-height;
+        col := VerticalLayout {
+            padding-bottom: 30px;
+            Rectangle {
+                height: 96px;
+                PRound { x: 14px; y: 36px; size: 46px; glyph: Icons.close; fill: root.ink.with-alpha(0.14); tint: root.ink; tap => { Shell.close-app(); } }
+                PText { x: 72px; y: 32px; height: 54px; width: parent.width - 190px; vertical-alignment: center; text: Weather.place != "" ? Weather.place : @tr("Weather"); big: true; font-size: 38px; color: root.ink; }
+                PRound { x: parent.width - 112px; y: 36px; size: 46px; glyph: Icons.refresh; fill: root.ink.with-alpha(0.14); tint: root.ink; tap => { Weather.refresh(); } }
+                PRound { x: parent.width - 60px; y: 36px; size: 46px; glyph: Icons.plus; fill: root.ink.with-alpha(0.14); tint: root.ink; tap => { Weather.adding = true; } }
+            }
+            Rectangle {
+                height: 160px;
+                PText { x: 12px; height: 150px; vertical-alignment: center; text: Weather.temp != "" ? Weather.temp : "--"; big: true; font-size: 146px; overflow: clip; color: root.ink; }
+                PText { x: parent.width / 2; y: 70px; width: parent.width / 2 - 18px; height: 66px; horizontal-alignment: right; vertical-alignment: bottom; wrap: word-wrap; text: Weather.desc != "" ? Weather.desc : Weather.loading ? @tr("Looking at the sky") : Weather.error == "" ? @tr("Add a place to start") : ""; font-size: 17px; color: root.ink; }
+            }
+            if Weather.error != "": Rectangle { height: 72px; PTile { x: 14px; width: parent.width - 28px; height: 64px; y: 0; c: 0; PText { x: 14px; width: parent.width - 28px; height: parent.height; vertical-alignment: center; wrap: word-wrap; text: Weather.error; color: parent.ink; } tap => { Weather.refresh(); } } }
+            if Weather.places.length > 1: Rectangle { height: 54px;
+                Flickable { height: 54px; content-width: Weather.places.length * 128px + 20px;
+                    for p[i] in Weather.places: PTile { x: 14px + i * 128px; y: 0; width: 120px; height: 46px; c: p.cur ? 0 : 2; PText { x: 10px; width: parent.width - 20px; height: parent.height; vertical-alignment: center; horizontal-alignment: center; text: p.name; color: parent.ink; } tap => { Weather.select(i); } held => { Weather.remove(i); } } } }
+            Rectangle {
+                height: 308px;
+                WxTile { x: 14px; y: 0; width: root.hw; c: 0; name: @tr("Feels like"); value: Weather.feels-n; }
+                WxTile { x: 22px + root.hw; y: 0; width: root.hw; c: 2; name: @tr("Wind"); value: Weather.wind; }
+                WxTile { x: 14px; y: 154px; width: root.hw; c: 2; name: @tr("Humidity"); value: Weather.humidity; }
+                WxTile { x: 22px + root.hw; y: 154px; width: root.hw; c: 3; name: @tr("Sun"); value: Weather.sun; }
+            }
+            if Weather.hours.length > 0: Rectangle { height: 122px;
+                PTile { x: 14px; y: 0; width: parent.width - 28px; height: 114px; c: 4; active: false;
+                    Flickable { content-width: Weather.hours.length * 60px + 16px;
+                        for h[i] in Weather.hours: Rectangle { x: 8px + i * 60px; width: 60px;
+                            PText { y: 12px; width: parent.width; horizontal-alignment: center; text: h.time; font-size: 13px; color: Cg.ink[4]; }
+                            Icon { y: 38px; d: h.glyph; size: 26px; tint: Cg.ink[4]; }
+                            PText { y: 74px; width: parent.width; horizontal-alignment: center; text: h.temp; font-size: 20px; color: Cg.ink[4]; } } } } }
+            for d in Weather.days: Rectangle { height: 68px;
+                PTile { x: 14px; y: 0; width: parent.width - 28px; height: 60px; c: 2; active: false;
+                    PText { x: 16px; height: parent.height; width: 56px; vertical-alignment: center; text: d.day; font-size: 17px; color: parent.ink; }
+                    PText { x: 80px; height: parent.height; width: parent.width - 190px; vertical-alignment: center; text: d.desc; color: parent.ink; }
+                    PText { x: parent.width - 104px; width: 50px; height: parent.height; horizontal-alignment: right; vertical-alignment: center; text: d.hi + "°"; big: true; font-size: 27px; color: parent.ink; }
+                    PText { x: parent.width - 48px; width: 34px; height: parent.height; horizontal-alignment: right; vertical-alignment: center; text: d.lo + "°"; color: parent.ink; } } }
+            PText { height: 30px; horizontal-alignment: center; vertical-alignment: center; text: "open-meteo.com"; font-size: 12px; color: root.ink.with-alpha(0.7); }
+        }
+    }
+    StatusBar { y: 0; width: parent.width; }
+}
+
+// ---------- settings: every group a tile ----------
+export component TileSettings inherits Rectangle {
+    background: Theme.surface;
+    callback find();
+    TouchArea { }
+    property <length> cw: (self.width - 36px) / 2;
+    StatusBar { y: 0; width: parent.width; }
+    PHead { y: 32px; width: parent.width; title: @tr("Settings"); glyph: ""; }
+    Flickable {
+        y: 92px; height: parent.height - self.y;
+        content-height: 330px + ceil(root.pages.length / 2) * 128px + 30px;
+        Rectangle { x: 14px; y: 0; width: root.width - 28px; height: 52px; border-radius: 16px; background: sft.pressed ? Theme.container-highest : Theme.container-high;
+            PText { x: 18px; height: parent.height; vertical-alignment: center; text: @tr("Search settings"); font-size: 17px; color: Theme.on-surface-variant; }
+            sft := TouchArea { clicked => { Shell.haptic(); root.find(); } } }
+        // the split clock of the home
+        Rectangle { x: 14px; y: 60px; width: root.width - 28px; height: 168px; border-radius: 16px; clip: true; background: Cg.pal[0];
+            Rectangle { x: parent.width / 2; width: parent.width / 2; background: Cg.night ? #1d1d1f : #efeff0; }
+            PText { x: 0; width: parent.width / 2 - 3px; height: parent.height; text: Sys.hours; big: true; font-size: 138px; overflow: clip; horizontal-alignment: right; vertical-alignment: center; color: Cg.ink[0]; }
+            PText { x: parent.width / 2 + 3px; width: parent.width / 2; height: parent.height; text: Sys.minutes; big: true; font-size: 138px; overflow: clip; vertical-alignment: center; color: Cg.night ? Theme.primary : Cg.pal[1]; } }
+        // the theme: its five colours; a tap changes it while you watch the home
+        PTile { x: 14px; y: 236px; width: root.width - 28px; height: 86px; c: 0;
+            PText { x: 14px; y: 11px; text: @tr("Theme: {}", Cg.names[TilesG.theme]); color: parent.ink; }
+            PText { x: parent.width - self.width - 14px; y: 11px; text: @tr("Change"); color: parent.ink; }
+            for c[i] in Cg.pal: Rectangle { x: 14px + i * (root.width - 28px - 28px + 6px) / 5; y: 38px; width: (root.width - 56px - 24px) / 5; height: 36px; border-radius: 9px; background: c; border-width: i == 0 ? 1px : 0px; border-color: Cg.ink[0].with-alpha(0.3); }
+            tap => { Shell.close-app(); TilesG.edit = true; TilesG.styling = true; } }
+        for p[i] in root.pages: PTile {
+            x: 14px + mod(i, 2) * (root.cw + 8px); y: 330px + floor(i / 2) * 128px; width: root.cw; height: 120px;
+            c: [1, 2, 3, 4, 0, 1, 4, 2, 3, 0][mod(i, 10)];
+            PText { x: 14px; y: 12px; width: parent.width - 62px; height: 40px; wrap: word-wrap; text: p.d; color: parent.ink; }
+            Rectangle { x: parent.width - 48px; y: 10px; width: 38px; height: 38px; border-radius: 11px; background: parent.ink.with-alpha(0.1); Icon { d: p.g; size: 20px; tint: Cg.ink[[1, 2, 3, 4, 0, 1, 4, 2, 3, 0][mod(i, 10)]]; } }
+            PText { x: 13px; y: parent.height - 62px; width: parent.width - 24px; height: 54px; vertical-alignment: bottom; wrap: word-wrap; text: p.n; font-size: 22px; letter-spacing: -0.5px; color: parent.ink; }
+            tap => { Settings.open-page(p.id); }
+        }
+    }
+    property <[{id: string, n: string, d: string, g: string}]> pages: [
+        { id: "network", n: @tr("Wi-Fi and data"), d: Sys.wifi-on ? @tr("Wi-Fi on") : @tr("Wi-Fi off"), g: Icons.wifi-f },
+        { id: "devices", n: @tr("Bluetooth and USB"), d: Sys.bt-on ? @tr("Bluetooth on") : @tr("Bluetooth off"), g: Icons.devices },
+        { id: "display", n: @tr("Display"), d: @tr("Light, night, screen off"), g: Icons.brightness },
+        { id: "sound", n: @tr("Sound"), d: @tr("Volume {}%", round(Sys.media-volume * 100)), g: Icons.speaker-f },
+        { id: "battery", n: @tr("Battery"), d: Sys.has-battery ? Sys.battery + "%" + (Sys.charging ? @tr(", charging") : "") : "", g: Icons.battery-f },
+        { id: "notifications", n: @tr("Alerts"), d: Sys.dnd-on ? @tr("Silent is on") : @tr("Sounds are on"), g: Icons.bell-f },
+        { id: "apps", n: @tr("Apps"), d: @tr("All apps, Android"), g: Icons.apps },
+        { id: "storage", n: @tr("Storage"), d: @tr("{} used", Settings.storage-used), g: Icons.storage },
+        { id: "security", n: @tr("Lock screen"), d: @tr("PIN, pattern, shortcuts"), g: Icons.lock-f },
+        { id: "style", n: @tr("Wallpaper"), d: @tr("Lock screen, home, icons"), g: Icons.palette-f },
+        { id: "location", n: @tr("Location"), d: "GPS", g: Icons.location-f },
+        { id: "a11y", n: @tr("Accessibility"), d: @tr("Text, movement"), g: Icons.a11y },
+        { id: "android", n: @tr("Android apps"), d: @tr("Set up and run"), g: Icons.android-f },
+        { id: "system", n: @tr("Language, time"), d: @tr("System"), g: Icons.phone-device },
+        { id: "update", n: @tr("Update"), d: Sys.update-available ? @tr("Version {} is ready", Sys.update-version) : "Cheip OS " + Sys.version, g: Icons.update-f },
+        { id: "about", n: @tr("About phone"), d: Sys.model, g: Icons.info-f }];
+}
+
+// ---------- a call ----------
+component CallKey inherits PTile {
+    in property <string> glyph;
+    in property <string> name;
+    in property <bool> on;
+    c: self.on ? 3 : 2; height: 90px;
+    accessible-role: button; accessible-label: root.name;
+    Icon { y: 20px; d: root.glyph; size: 26px; tint: root.ink; }
+    PText { y: 54px; width: parent.width; horizontal-alignment: center; text: root.name; font-size: 15px; color: root.ink; }
+}
+export component TileCall inherits Rectangle {
+    background: Theme.surface;
+    TouchArea { }
+    property <length> kw: (self.width - 44px) / 3;
+    property <length> by: self.height - 118px;
+    property <bool> pad: !Phone.incoming && Phone.call-pad;
+    property <length> ph: min(66px, (self.height - 480px) / 4);
+    property <length> top-h: Phone.incoming ? root.by - 46px : root.pad ? 170px : root.by - 46px - 98px;
+    StatusBar { y: 0; width: parent.width; }
+    PTile {
+        x: 14px; y: 34px; width: root.width - 28px; height: root.top-h; c: 1; active: false;
+        PText { x: 18px; y: 18px; width: parent.width - 36px; font-size: 18px; color: parent.ink;
+            text: Phone.incoming ? (Sys.ringer == 2 ? @tr("Incoming call, silent") : @tr("Incoming call")) : Phone.call-held ? @tr("On hold") : Phone.call-time != "" ? Phone.call-time : Phone.call-state; }
+        PText { x: 16px; y: 44px; width: parent.width - 32px; height: root.pad ? 56px : 150px; wrap: word-wrap; vertical-alignment: top; text: Phone.call-name; big: true; font-size: Phone.call-name.character-count > 14 ? 42px : root.pad ? 46px : 68px; color: parent.ink; }
+        if root.pad: PText { x: 17px; y: parent.height - 54px; width: parent.width - 34px; height: 44px; vertical-alignment: center; text: Phone.call-tones; big: true; font-size: 34px; color: parent.ink; }
+        if !root.pad: PText { x: 18px; y: parent.height - 36px; text: Phone.call-name != Phone.call-number ? Phone.call-number : ""; font-size: 16px; color: parent.ink; }
+        if !root.pad: PFace { height: min(230px, parent.height * 0.45); x: parent.width - self.width - 16px; y: parent.height - self.height * 0.92; on: 1; v: Phone.call-name.character-count; letter: Phone.call-initial; fill: parent.ink.with-alpha(0.14); tint: parent.ink; }
+    }
+    if root.pad: Rectangle {
+        for k[i] in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]: PTile {
+            x: 14px + mod(i, 3) * (root.kw + 8px); y: 212px + floor(i / 3) * (root.ph + 8px); width: root.kw; height: root.ph; c: 2;
+            PText { text: k; big: true; font-size: 32px; color: parent.ink; }
+            tap => { Phone.call-tones += k; Phone.tone(k); }
+        }
+        PTile { x: 14px; y: 212px + 4 * (root.ph + 8px); width: root.width - 28px; height: 50px; c: 3; PText { text: @tr("Hide keypad"); font-size: 16px; color: parent.ink; } tap => { Phone.call-pad = false; } }
+    }
+    if !Phone.incoming && !root.pad: Rectangle {
+        CallKey { x: 14px; y: root.by - 98px; width: root.kw; glyph: Phone.call-muted ? Icons.mute : Icons.mic; name: Phone.call-muted ? @tr("Muted") : @tr("Mute"); on: Phone.call-muted; tap => { Phone.set-mute(!Phone.call-muted); } }
+        CallKey { x: 22px + root.kw; y: root.by - 98px; width: root.kw; glyph: Icons.speaker; name: @tr("Speaker"); on: Phone.call-speaker; tap => { Phone.set-speaker(!Phone.call-speaker); } }
+        CallKey { x: 30px + 2 * root.kw; y: root.by - 98px; width: root.kw; glyph: Icons.keypad; name: @tr("Keypad"); tap => { Phone.call-pad = true; } }
+    }
+    if !Phone.incoming: PTile { x: 14px; y: root.by; width: root.kw; height: 92px; c: 4; accessible-role: button; accessible-label: Phone.call-held ? @tr("Resume") : @tr("Hold");
+        Icon { d: Phone.call-held ? Icons.play-f : Icons.pause-f; size: 28px; tint: parent.ink; } tap => { Phone.set-hold(!Phone.call-held); } }
+    Rectangle {
+        x: Phone.incoming ? 14px : 22px + root.kw; y: root.by; width: Phone.incoming ? (root.width - 36px) / 2 : root.width - self.x - 14px; height: 92px; border-radius: 16px; background: ht.pressed ? #b8241f : #e5322d;
+        accessible-role: button; accessible-label: Phone.incoming ? @tr("Decline") : @tr("End call");
+        Icon { d: Icons.hangup; size: 34px; tint: #ffffff; }
+        ht := TouchArea { clicked => { Phone.hangup(); } }
+    }
+    if Phone.incoming: PTile { x: 22px + (root.width - 36px) / 2; y: root.by; width: (root.width - 36px) / 2; height: 92px; c: 4; accessible-role: button; accessible-label: @tr("Answer");
+        Icon { d: Icons.phone-f; size: 34px; tint: parent.ink; } tap => { Phone.answer(); } }
+}
+
+// ---------- all pages ----------
+export component TileApps inherits Rectangle {
+    background: Theme.surface;
+    in property <length> inset: 0px;
+    callback launch(string, length, length, length);
+    callback closed();
+    public function focus-it() { q.focus-it(); }
+    function leave() { q.clear(); TilesG.apps-open = false; }
+    TouchArea { }
+    property <length> hw: (self.width - 36px) / 2;
+    property <length> tw: (self.width - 44px) / 3;
+    PText { x: 18px; y: 36px; height: 54px; vertical-alignment: center; text: @tr("All pages"); big: true; font-size: 38px; color: Theme.on-surface; }
+    PRound { x: parent.width - 60px; y: 40px; size: 46px; glyph: Icons.close; tap => { root.leave(); } }
+    q := Field { x: 14px; y: 98px; width: parent.width - 28px; border-radius: 16px; placeholder: @tr("Search"); edited(t) => { TilesG.find(t); } }
+    property <bool> pins: q.text == "";
+    property <length> ly: root.pins ? 344px : 6px;
+    if TilesG.apps.length == 0: PText { y: 190px; text: @tr("No page with this name"); font-size: 16px; color: Theme.on-surface-variant; }
+    Flickable {
+        y: 160px; height: parent.height - self.y;
+        content-height: root.ly + ceil(TilesG.apps.length / 3) * 116px + root.inset + 30px;
+        if root.pins: PText { x: 16px; y: 0; text: @tr("Pinned"); font-size: 20px; color: Theme.on-surface; }
+        if root.pins: Rectangle {
+            property <[{id: string, a: string, v: string, g: string, c: int}]> p: [
+                { id: "messages", a: @tr("Messages\nto answer"), v: "" + TilesG.waiting, g: Icons.message-f, c: 3 },
+                { id: "phone", a: Phone.recents.length > 0 ? @tr("Last call\n{}", Phone.recents[0].when) : @tr("Phone"), v: Phone.recents.length > 0 ? Phone.recents[0].name : @tr("No calls"), g: Icons.phone-f, c: 4 },
+                { id: "weather", a: @tr("Weather\n{}", Weather.desc), v: Weather.temp != "" ? Weather.temp : "--", g: Icons.sun-f, c: 1 },
+                { id: "music", a: Audio.active && Audio.playing ? @tr("Music\nPlaying") : @tr("Music"), v: Audio.active ? Audio.title : @tr("Play"), g: Icons.music-f, c: 0 }];
+            for t[i] in self.p: PTile {
+                x: 14px + mod(i, 2) * (root.hw + 8px); y: 30px + floor(i / 2) * 136px; width: root.hw; height: 128px; c: t.c;
+                PText { x: 14px; y: 12px; width: parent.width - 60px; height: 40px; text: t.a; color: parent.ink; }
+                Icon { x: parent.width - 36px; y: 13px; d: t.g; size: 21px; tint: parent.ink; }
+                PText { x: 13px; y: parent.height - 72px; width: parent.width - 24px; height: 66px; vertical-alignment: center; text: t.v; big: true; font-size: t.v.character-count > 4 ? 27px : 60px; color: parent.ink; }
+                tap => { let i2 = t.id; root.leave(); root.launch(i2, self.absolute-position.x, self.absolute-position.y, 100px); }
+            }
+        }
+        if root.pins: PText { x: 16px; y: 312px; text: @tr("Everything"); font-size: 20px; color: Theme.on-surface; }
+        for a[i] in TilesG.apps: PTile {
+            x: 14px + mod(i, 3) * (root.tw + 8px); y: root.ly + floor(i / 3) * 116px; width: root.tw; height: 108px;
+            c: [2, 0, 4, 1, 3, 2, 3][mod(i, 7)];
+            if !a.has-picture: Icon { x: parent.width - 36px; y: 12px; d: a.glyph; size: 23px; tint: parent.ink; }
+            if a.has-picture: AppIcon { x: parent.width - 48px; y: 10px; app: a; size: 38px; interactive: false; }
+            if a.badge > 0: Rectangle { x: 12px; y: 12px; width: 24px; height: 24px; border-radius: 12px; background: parent.ink; PText { text: a.badge; font-size: 13px; color: Cg.pal[[2, 0, 4, 1, 3, 2, 3][mod(i, 7)]]; } }
+            PText { x: 12px; y: parent.height - 46px; width: parent.width - 20px; height: 38px; vertical-alignment: bottom; wrap: word-wrap; text: a.name; font-size: 16px; color: parent.ink; }
+            tap => { let id = a.id; root.leave(); root.launch(id, self.absolute-position.x, self.absolute-position.y, 100px); }
+        }
+    }
+}
+
+// ---------- the browser before a site is open ----------
+export component TileWebHome inherits Rectangle {
+    background: Theme.surface;
+    TouchArea { }
+    property <length> w4: (self.width - 28px - 24px) / 4;
+    property <length> hw: (self.width - 36px) / 2;
+    StatusBar { y: 0; width: parent.width; }
+    PHead { y: 32px; width: parent.width; title: @tr("Browser"); glyph: ""; }
+    for s[i] in [
+        { n: "Google", u: "https://www.google.com" }, { n: "YouTube", u: "https://m.youtube.com" }, { n: "Wikipedia", u: "https://www.wikipedia.org" }, { n: "Gmail", u: "https://mail.google.com" },
+        { n: "News", u: "https://news.google.com" }, { n: "Maps", u: "https://www.google.com/maps" }, { n: "Amazon", u: "https://www.amazon.in" }, { n: "GitHub", u: "https://github.com" }]: PTile {
+        x: 14px + mod(i, 4) * (root.w4 + 8px); y: 94px + floor(i / 4) * 100px; width: root.w4; height: 92px; c: [1, 0, 3, 4, 2, 3, 1, 0][i];
+        PText { x: 11px; y: 6px; height: 40px; vertical-alignment: center; text: ["G", "Y", "W", "G", "N", "M", "A", "G"][i]; big: true; font-size: 34px; color: parent.ink; }
+        PText { x: 11px; y: parent.height - 27px; width: parent.width - 16px; text: s.n; font-size: 13px; color: parent.ink; }
+        tap => { WebG.go(s.u); }
+    }
+    PText { x: 16px; y: 304px; text: @tr("Saved pages"); font-size: 21px; color: Theme.on-surface; }
+    if WebG.bookmarks.length == 0: PTile { x: 14px; y: 338px; width: root.width - 28px; height: 96px; active: false; c: 2;
+        PText { x: 16px; width: parent.width - 32px; height: parent.height; vertical-alignment: center; wrap: word-wrap; text: @tr("Open a page and save it from the menu. It shows up here as a tile."); font-size: 17px; color: parent.ink; } }
+    Flickable {
+        y: 338px; height: max(0px, parent.height - self.y - 72px); content-height: ceil(WebG.bookmarks.length / 2) * 118px;
+        for b[i] in WebG.bookmarks: PTile {
+            x: 14px + mod(i, 2) * (root.hw + 8px); y: floor(i / 2) * 118px; width: root.hw; height: 110px; c: [4, 3, 1, 0, 2][mod(i, 5)];
+            PText { x: 13px; y: 11px; width: parent.width - 26px; text: b.host; font-size: 13px; color: parent.ink; }
+            PText { x: 13px; y: 34px; width: parent.width - 26px; height: 66px; wrap: word-wrap; text: b.title; big: true; font-size: 21px; color: parent.ink; }
+            tap => { WebG.go(b.url); }
+            held => { Shell.haptic(); WebG.remove-bookmark(i); }
+        }
+    }
+}

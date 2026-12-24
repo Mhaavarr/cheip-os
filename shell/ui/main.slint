@@ -11,6 +11,8 @@ import { AppOptsPage } from "appopts.slint";
 import { DetoxApp, DetoxHome } from "detox.slint";
 import { TilesHome } from "tiles.slint";
 import { Cg } from "cg.slint";
+import { TileWebHome } from "tileapps.slint";
+import { TileClock } from "tileclock.slint";
 import { TilePanel, TileCalc, TileSongs, TileNow } from "tilepages.slint";
 import { WebBar, WebAddress, WebTabs, WebMenu, WebHomeSheet, WebSelBar } from "webchrome.slint";
 import { TwentyApp, TowerApp } from "games.slint";
@@ -313,6 +315,8 @@ export component AppWindow inherits Window {
                 for i in 6: Rectangle { x: 20px; y: 300px + i * 22px; width: (parent.width - 40px) * (i == 5 ? 0.6 : 1); height: 10px; border-radius: 5px; background: Theme.container-high; }
             }
             if Shell.wl-app: WlView { width: parent.width; height: parent.height; bottom: Shell.app-id == "browser" ? 64px : 0px; }
+            // no site yet: the start page made of tiles, over the empty engine
+            if Shell.app-id == "browser" && root.tile-pages && WebG.host == "": TileWebHome { width: parent.width; height: parent.height; }
             if Shell.app-id == "browser": WebBar { y: parent.height - 64px; width: parent.width; }
             if Shell.app-id == "browser" && WebG.selection != "" && !WebG.menu-open && !WebG.tabs-open && !WebG.editing: WebSelBar {
                 x: (parent.width - self.width) / 2; y: parent.height - 64px - self.height - 14px;
@@ -336,7 +340,8 @@ export component AppWindow inherits Window {
             if Shell.app-id == "notes": NotesApp { }
             if Shell.app-id == "camera": CameraApp { }
             if Shell.app-id == "settings": SettingsApp { }
-            if Shell.app-id == "clock": ClockApp { }
+            if Shell.app-id == "clock" && !root.tile-pages: ClockApp { }
+            if Shell.app-id == "clock" && root.tile-pages: TileClock { }
             if Shell.app-id == "calculator" && !Shell.wl-app && !root.tile-pages: CalculatorApp { }
             if Shell.app-id == "calculator" && !Shell.wl-app && root.tile-pages: TileCalc { }
             // An Android app is drawn by WlView above; this old placeholder
@@ -360,7 +365,7 @@ export component AppWindow inherits Window {
     // (not over Detox: its home draws its own, and none at night)
     if root.awake && Shell.screen == ScreenId.home && !Shell.controls-open && !(DetoxG.active && !Shell.app-open): StatusBar {
         system: true; y: 0; width: root.width;
-        fg: Shell.app-open ? Theme.on-surface : Style.wp-ink;
+        fg: Shell.app-open ? (root.tile-pages && Shell.app-id == "weather" && !Weather.adding ? Cg.ink[1] : Theme.on-surface) : TilesG.skin ? Cg.back-ink : Style.wp-ink;
         animate fg { duration: 220ms; easing: Theme.ease; }
     }
 
@@ -467,7 +472,7 @@ export component AppWindow inherits Window {
             // no fixed white line over Detox's black (burn-in): the gesture still works
             visible: !(DetoxG.active && !Shell.app-open);
             y: parent.height - 10px; width: 108px + 24px * min(1, gbar.d / gbar.recents-d); height: 5px; border-radius: 2.5px;
-            background: (Shell.app-open || Shell.controls-open) ? Theme.on-surface.with-alpha(0.6) : Style.wp-ink.with-alpha(0.75);
+            background: (Shell.app-open || Shell.controls-open) ? Theme.on-surface.with-alpha(0.6) : (TilesG.skin ? Cg.back-ink : Style.wp-ink).with-alpha(0.75);
         }
         TouchArea {
             moved => {

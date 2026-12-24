@@ -111,6 +111,7 @@ fn apply(ui: &AppWindow, place: &str, j: &Value) {
     w.set_desc(desc.into());
     w.set_glyph(glyph);
     w.set_feels(format!("Feels like {}", t(&c["apparent_temperature"])).into());
+    w.set_feels_n(t(&c["apparent_temperature"]).into());
     w.set_humidity(c["relative_humidity_2m"].as_f64().map(|h| format!("{}%", h.round())).unwrap_or_default().into());
     w.set_wind(c["wind_speed_10m"].as_f64().map(|h| if f { format!("{} mph", (h / 1.609).round()) } else { format!("{} km/h", h.round()) }).unwrap_or_default().into());
     let d = &j["daily"];

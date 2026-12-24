@@ -1,7 +1,8 @@
 // Weather: now, the next hours, the week. Colors follow the sky (day or
 // night) inside the Material You palette. open-meteo.com: free, no account
 import { Theme } from "theme.slint";
-import { Weather, WxHour, WxDay, WxPlace } from "data.slint";
+import { TileWeather } from "tileapps.slint";
+import { Weather, WxHour, WxDay, WxPlace, TilesG } from "data.slint";
 import { Icon, Icons, StatusBar, Field, AppGear, CheipLoader } from "components.slint";
 
 // the big now: place, temperature, the sky (top of the page, or the left
@@ -126,6 +127,7 @@ export component WeatherApp inherits Rectangle {
             Text { x: 24px; height: 28px; text: "Data: open-meteo.com"; color: Theme.on-surface-variant.with-alpha(0.6); font-family: Theme.body; font-size: 11px; horizontal-alignment: center; }
         }
     }
+    if TilesG.skin && root.width < root.height: TileWeather { width: root.width; height: root.height; }
     // add a place
     if Weather.adding: Rectangle {
         background: Theme.surface;

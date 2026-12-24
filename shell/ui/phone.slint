@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
 import { TilePhone } from "tilepages.slint";
+import { TileCall } from "tileapps.slint";
 import { Phone, Sys, Shell, ContactRow, TilesG } from "data.slint";
 import { Icon, Icons, StatusBar, RoundButton, Card, Title, Avatar, Field, NavBar, Fab, EmptyState, AppGear, PillButton, BottomSheet } from "components.slint";
 
@@ -639,4 +640,5 @@ export component CallOverlay inherits Rectangle {
         Icon { d: Icons.expand-more; tint: Theme.on-surface; size: 26px; }
         hta := TouchArea { clicked => { Phone.call-pad = false; } }
     }
+    if TilesG.skin && root.width < root.height: TileCall { width: root.width; height: root.height; }
 }

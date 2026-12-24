@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
 import { TileNotes } from "tilepages.slint";
+import { TileCal } from "tileapps.slint";
 import { Sys, Shell, Cal, Notes, Cam, EventItem, NoteItem, CheckRow, TilesG } from "data.slint";
 import { Icon, Icons, StatusBar, Badge, RoundButton, PillButton, Card, Field, Fab, EmptyState, AppGear, Segmented, CheipLoader, BottomSheet } from "components.slint";
 import { TimePicker } from "clock.slint";
@@ -159,6 +160,11 @@ export component CalendarApp inherits Rectangle {
         clicked => { root.editing = -1; root.ev-hour = 9; root.ev-minute = 0; root.ev-remind = Cal.default-remind; root.ev-day = ""; title.text = ""; }
     }
 
+    if TilesG.skin && !root.land: TileCal {
+        width: root.width; height: root.height;
+        edit(e) => { root.edit(e); }
+        add() => { root.editing = -1; root.ev-hour = 9; root.ev-minute = 0; root.ev-remind = Cal.default-remind; root.ev-day = ""; title.text = ""; }
+    }
     // New or edit event sheet
     // a bottom sheet: swipe it down or tap outside to close
     BottomSheet {

@@ -1,5 +1,6 @@
 import { ListView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
+import { TileSettings } from "tileapps.slint";
 import { Kbd } from "keyboard.slint";
 import { TilesG, Sys, Settings, Phone, Shell, Style, SRow, Swatch, Setup, StorageRow } from "data.slint";
 import { Icon, Icons, Shapes, StatusBar, RoundButton, PillButton, Card, Title, ListRow, Field, Switch, Slider, Segmented, AppIcon, CheipLoader } from "components.slint";
@@ -341,6 +342,16 @@ export component SettingsApp inherits Rectangle {
         }
     }
 
+    // the Tiles look: the groups as tiles; a search shows the normal list
+    property <bool> finding: false;
+    if TilesG.skin && root.width < root.height && !root.finding && Settings.query == "": TileSettings {
+        width: root.width; height: root.height;
+        x: root.main ? 0px : -root.width * 0.2;
+        opacity: root.main ? 1 : 0; visible: self.opacity > 0;
+        animate x { duration: Theme.spatial; easing: Theme.ease; }
+        animate opacity { duration: 220ms; }
+        find => { root.finding = true; sf.focus-it(); }
+    }
     // Pagina generica: elenco calcolato da Rust
     Page {
         x: Settings.page == "gen" ? root.pane-x : root.width;

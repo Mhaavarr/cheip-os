@@ -75,7 +75,7 @@ export component TilePanel inherits Rectangle {
         }
     }
 
-    PText { x: 15px; y: 28px; text: Sys.time; big: true; font-weight: 300; font-size: 66px; height: 66px; vertical-alignment: center; color: Theme.on-surface; }
+    PText { x: 15px; y: 28px; text: Sys.time; big: true; font-size: 66px; height: 66px; vertical-alignment: center; color: Theme.on-surface; }
     for b[i] in [Icons.edit, Icons.power, Icons.lock, Icons.gear-f]: Rectangle {
         x: root.width - 16px - (4 - i) * 48px + 4px; y: 40px; width: 44px; height: 44px; border-radius: 14px;
         background: bt.pressed ? Theme.container-highest : Theme.container-high;
@@ -280,7 +280,7 @@ export component TileCalc inherits Rectangle {
             width: root.kw; height: root.kh; c: k.c;
             // the fonts have no "⌫"
             if k.l == "⌫": Icon { d: Icons.backspace; size: 26px; tint: parent.ink; }
-            if k.l != "⌫": PText { text: k.l; big: true; letter-spacing: 0px; font-weight: mod(i, 4) == 3 ? 400 : 300; font-size: k.l == "AC" ? 24px : 33px; color: parent.ink; }
+            if k.l != "⌫": PText { text: k.l; big: true; letter-spacing: 0px; font-weight: mod(i, 4) == 3 ? 400 : 200; font-size: k.l == "AC" ? 24px : 33px; color: parent.ink; }
             tap => { Calc.key(k.l); }
             held => { if (k.l == "⌫") { Shell.haptic(); Calc.key("AC"); } }
         }
@@ -328,7 +328,7 @@ export component TilePhone inherits Rectangle {
             width: self.lead ? root.width - 28px : root.cw; height: self.lead ? 150px : 112px;
             PText { x: 14px; y: 11px; width: parent.width - 28px; text: (r.dir == "missed" ? @tr("Missed, ") : "") + r.when; font-size: 14px; color: parent.ink; }
             PText { x: 13px; y: parent.lead ? 28px : 26px; width: parent.width - 26px; height: parent.lead ? 52px : 34px; vertical-alignment: center; text: r.name; big: true; font-size: parent.lead ? 44px : 27px; color: parent.ink; }
-            PFace { height: parent.lead ? 84px : 58px; x: parent.width - self.width - 14px; y: parent.height - self.height * 0.8; letter: r.initial; fill: parent.ink.with-alpha(0.14); tint: parent.ink; }
+            PFace { height: parent.lead ? 84px : 58px; x: parent.width - self.width - 14px; y: parent.height - self.height * 0.8; on: parent.c; v: r.name.character-count; letter: r.initial; fill: parent.ink.with-alpha(0.14); tint: parent.ink; }
             PRound { x: 12px; y: parent.height - self.height - 12px; size: parent.lead ? 48px : 42px; glyph: Icons.phone-f; fill: parent.ink; tint: parent.paper; label: @tr("Call {}", r.name); tap => { Phone.call(r.number); } }
             tap => { root.person({ name: r.name, number: r.number, initial: r.initial, favorite: false, section: "", first: false, last: false }, r.known); }
         }
@@ -343,7 +343,7 @@ export component TilePhone inherits Rectangle {
             x: 14px + mod(i, 2) * (root.cw + 8px); y: floor(i / 2) * 128px; width: root.cw; height: 120px;
             PText { x: 13px; y: 10px; width: parent.width - 26px; height: 34px; vertical-alignment: center; text: p.name; big: true; font-size: 27px; color: parent.ink; }
             PText { x: 14px; y: 42px; width: parent.width - 28px; text: p.number; font-size: 13px; color: parent.ink; }
-            PFace { height: 52px; x: parent.width - self.width - 14px; y: parent.height - self.height * 0.8; letter: p.initial; fill: parent.ink.with-alpha(0.14); tint: parent.ink; }
+            PFace { height: 52px; x: parent.width - self.width - 14px; y: parent.height - self.height * 0.8; on: parent.c; v: p.name.character-count; letter: p.initial; fill: parent.ink.with-alpha(0.14); tint: parent.ink; }
             PRound { x: 12px; y: parent.height - self.height - 10px; size: 42px; glyph: Icons.phone-f; fill: parent.ink; tint: parent.paper; label: @tr("Call {}", p.name); tap => { Phone.call(p.number); } }
             tap => { root.person(p, true); }
         }
@@ -396,7 +396,7 @@ export component TileThreads inherits Rectangle {
             PText { x: 14px; y: 11px; width: parent.width - 28px - w.preferred-width - 8px; text: t.name; font-size: 15px; color: parent.ink; }
             w := PText { x: parent.width - self.width - 14px; y: 11px; text: t.when; font-size: 14px; color: parent.ink; }
             PText { x: 14px; y: 34px; width: parent.width - (parent.lead ? 110px : 28px); height: parent.lead ? 68px : 48px; wrap: word-wrap; text: t.last; big: true; letter-spacing: -0.5px; font-size: parent.lead ? 27px : 18px; color: parent.ink; }
-            PFace { height: parent.lead ? 84px : 48px; x: parent.width - self.width - 14px; y: parent.height - self.height * 0.8; letter: t.initial; fill: parent.ink.with-alpha(0.14); tint: parent.ink; }
+            PFace { height: parent.lead ? 84px : 48px; x: parent.width - self.width - 14px; y: parent.height - self.height * 0.8; on: parent.c; v: t.name.character-count; letter: t.initial; fill: parent.ink.with-alpha(0.14); tint: parent.ink; }
             if t.unread > 0: Rectangle { x: 13px; y: parent.height - 38px; height: 26px; width: max(26px, un.preferred-width + 16px); border-radius: 13px; background: parent.ink;
                 un := PText { text: t.unread; font-size: 14px; color: Cg.pal[[1, 0, 2, 3, 4, 2][mod(i, 6)]]; } }
             tap => { Msg.open-thread(t.number); }
@@ -453,13 +453,20 @@ export component TileNow inherits Rectangle {
     PTile {
         x: 14px; y: 32px; width: root.w; height: root.ty - 40px; c: 3; active: false;
         if Audio.has-art: Image { width: parent.width; height: parent.height; source: Audio.art; image-fit: cover; }
-        // no cover: a sun over hills, in the colours of the theme
+        // no cover: dusk over the hills
         if !Audio.has-art: hills := Rectangle {
             property <float> vw: self.width / 1px;
             property <float> vh: self.height / 1px;
-            Rectangle { x: parent.width * 0.5; y: parent.height * 0.18; width: parent.width * 0.34; height: self.width; border-radius: self.width / 2; background: Cg.pal[4]; }
-            Path { width: parent.width; height: parent.height; viewbox-width: hills.vw; viewbox-height: hills.vh; fill: Cg.pal[1]; MoveTo { x: 0.0 * hills.vw; y: 0.62 * hills.vh; } LineTo { x: 0.22 * hills.vw; y: 0.44 * hills.vh; } LineTo { x: 0.4 * hills.vw; y: 0.6 * hills.vh; } LineTo { x: 0.62 * hills.vw; y: 0.36 * hills.vh; } LineTo { x: 0.82 * hills.vw; y: 0.58 * hills.vh; } LineTo { x: 1.0 * hills.vw; y: 0.48 * hills.vh; } LineTo { x: 1.0 * hills.vw; y: 1.0 * hills.vh; } LineTo { x: 0.0 * hills.vw; y: 1.0 * hills.vh; } Close { } }
-            Path { width: parent.width; height: parent.height; viewbox-width: hills.vw; viewbox-height: hills.vh; fill: Cg.pal[0]; MoveTo { x: 0.0 * hills.vw; y: 0.82 * hills.vh; } LineTo { x: 0.18 * hills.vw; y: 0.66 * hills.vh; } LineTo { x: 0.38 * hills.vw; y: 0.8 * hills.vh; } LineTo { x: 0.56 * hills.vw; y: 0.62 * hills.vh; } LineTo { x: 0.78 * hills.vw; y: 0.82 * hills.vh; } LineTo { x: 1.0 * hills.vw; y: 0.7 * hills.vh; } LineTo { x: 1.0 * hills.vw; y: 1.0 * hills.vh; } LineTo { x: 0.0 * hills.vw; y: 1.0 * hills.vh; } Close { } }
+            background: @linear-gradient(180deg, #4b2a6b 0%, #a2476f 38%, #ef7c5c 62%, #ffb26b 100%);
+            for m in [0.72, 0.46]: Rectangle { x: hills.width * 0.67 - self.width / 2; y: hills.height * 0.43 - self.height / 2; width: hills.width * m; height: self.width; border-radius: self.width / 2; background: #ffffff1f; }
+            Rectangle { x: hills.width * 0.67 - self.width / 2; y: hills.height * 0.43 - self.height / 2; width: hills.width * 0.21; height: self.width; border-radius: self.width / 2; background: #ffeec4; }
+            Path { width: parent.width; height: parent.height; viewbox-width: hills.vw; viewbox-height: hills.vh; fill: #8c3f6e; MoveTo { x: 0 * hills.vw; y: 0.52 * hills.vh; } LineTo { x: 0.16 * hills.vw; y: 0.44 * hills.vh; } LineTo { x: 0.3 * hills.vw; y: 0.52 * hills.vh; } LineTo { x: 0.49 * hills.vw; y: 0.35 * hills.vh; } LineTo { x: 0.68 * hills.vw; y: 0.5 * hills.vh; } LineTo { x: 0.83 * hills.vw; y: 0.43 * hills.vh; } LineTo { x: 1 * hills.vw; y: 0.52 * hills.vh; } LineTo { x: 1 * hills.vw; y: 1 * hills.vh; } LineTo { x: 0 * hills.vw; y: 1 * hills.vh; } Close { } }
+            Path { width: parent.width; height: parent.height; viewbox-width: hills.vw; viewbox-height: hills.vh; fill: #5d2f5f; MoveTo { x: 0 * hills.vw; y: 0.68 * hills.vh; } LineTo { x: 0.17 * hills.vw; y: 0.6 * hills.vh; } LineTo { x: 0.36 * hills.vw; y: 0.72 * hills.vh; } LineTo { x: 0.6 * hills.vw; y: 0.56 * hills.vh; } LineTo { x: 0.8 * hills.vw; y: 0.7 * hills.vh; } LineTo { x: 1 * hills.vw; y: 0.6 * hills.vh; } LineTo { x: 1 * hills.vw; y: 1 * hills.vh; } LineTo { x: 0 * hills.vw; y: 1 * hills.vh; } Close { } }
+            Path { width: parent.width; height: parent.height; viewbox-width: hills.vw; viewbox-height: hills.vh; fill: #2b1836; MoveTo { x: 0 * hills.vw; y: 0.91 * hills.vh; } LineTo { x: 0.25 * hills.vw; y: 0.87 * hills.vh; } LineTo { x: 0.5 * hills.vw; y: 0.92 * hills.vh; } LineTo { x: 0.75 * hills.vw; y: 0.88 * hills.vh; } LineTo { x: 1 * hills.vw; y: 0.91 * hills.vh; } LineTo { x: 1 * hills.vw; y: 1 * hills.vh; } LineTo { x: 0 * hills.vw; y: 1 * hills.vh; } Close { } }
+            Path { width: parent.width; height: parent.height; viewbox-width: hills.vw; viewbox-height: hills.vh; fill: #2b1836; MoveTo { x: 0.05 * hills.vw; y: 0.9 * hills.vh; } LineTo { x: 0.075 * hills.vw; y: 0.8 * hills.vh; } LineTo { x: 0.1 * hills.vw; y: 0.9 * hills.vh; } Close { } }
+            Path { width: parent.width; height: parent.height; viewbox-width: hills.vw; viewbox-height: hills.vh; fill: #2b1836; MoveTo { x: 0.13 * hills.vw; y: 0.9 * hills.vh; } LineTo { x: 0.15 * hills.vw; y: 0.83 * hills.vh; } LineTo { x: 0.17 * hills.vw; y: 0.9 * hills.vh; } Close { } }
+            Path { width: parent.width; height: parent.height; viewbox-width: hills.vw; viewbox-height: hills.vh; fill: #2b1836; MoveTo { x: 0.83 * hills.vw; y: 0.9 * hills.vh; } LineTo { x: 0.86 * hills.vw; y: 0.78 * hills.vh; } LineTo { x: 0.89 * hills.vw; y: 0.9 * hills.vh; } Close { } }
+            Path { width: parent.width; height: parent.height; viewbox-width: hills.vw; viewbox-height: hills.vh; fill: #2b1836; MoveTo { x: 0.93 * hills.vw; y: 0.92 * hills.vh; } LineTo { x: 0.95 * hills.vw; y: 0.82 * hills.vh; } LineTo { x: 0.97 * hills.vw; y: 0.92 * hills.vh; } Close { } }
         }
         PRound { x: 10px; y: 10px; size: 48px; glyph: Icons.expand-more; label: @tr("Back to the list"); tap => { Audio.full = false; } }
     }

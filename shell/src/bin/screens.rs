@@ -308,13 +308,75 @@ fn main() {
         au.set_active(false);
         shell.invoke_close_app();
         ctx.advance(900);
-        for id in ["settings", "clock", "calendar", "files", "weather", "browser"] {
-            open(id);
+        let we = ui.global::<cheip_shell::Weather>();
+        // no place is saved here: the page as it is with one
+        we.on_opened(|| {});
+        we.set_temp("29°".into());
+        we.set_place("Ahmedabad".into());
+        we.set_desc("Partly cloudy".into());
+        we.set_feels_n("31°".into());
+        we.set_humidity("48%".into());
+        we.set_wind("11 km/h".into());
+        we.set_sun("7:17 / 17:58".into());
+        we.set_lo_all(15);
+        we.set_hi_all(31);
+        let g = ui.global::<cheip_shell::Icons>().get_sun_f();
+        we.set_days(slint::ModelRc::new(slint::VecModel::from([("Today", 29), ("Fri", 30), ("Sat", 29), ("Sun", 28), ("Mon", 27)].map(|(d, hi)| cheip_shell::WxDay { day: d.into(), glyph: g.clone(), lo: 16, hi, rain: "".into(), desc: "Sunny".into() }).to_vec())));
+        we.set_hours(slint::ModelRc::new(slint::VecModel::from((12..20).map(|h| cheip_shell::WxHour { time: format!("{h}:00").into(), temp: "28°".into(), glyph: g.clone(), rain: "".into() }).collect::<Vec<_>>())));
+        for m in 0..3 {
+            t.invoke_set_mode(m);
+            ctx.advance(900);
+            ctx.shot(&format!("p-home-{m}"));
+        }
+        t.invoke_find("".into());
+        t.set_apps_open(true);
+        ctx.advance(700);
+        ctx.shot("p-allpages");
+        t.set_apps_open(false);
+        ctx.advance(500);
+        let ck = ui.global::<Clock>();
+        open("clock");
         ctx.advance(1100);
+        for k in 0..4 {
+            ck.set_tab(k);
+            ctx.advance(300);
+            ctx.shot(&format!("p-clock-{k}"));
+        }
+        ck.set_timer_input("500".into());
+        ck.set_tab(2);
+        ck.invoke_timer_start();
+        ctx.advance(300);
+        ctx.shot("p-clock-run");
+        ck.invoke_timer_reset();
+        shell.invoke_close_app();
+        ctx.advance(900);
+        for id in ["weather", "browser", "settings", "calendar", "files"] {
+            shell.set_app_id(id.into());
+            shell.set_app_open(true);
+            ctx.advance(600);
+            we.set_adding(false);
+            std::thread::sleep(std::time::Duration::from_millis(60));
+            ctx.advance(100);
+            we.set_adding(false);
+            ctx.advance(600);
             ctx.shot(&format!("p-x-{id}"));
             shell.invoke_close_app();
-        ctx.advance(900);
+            ctx.advance(900);
         }
+        ph.set_call_name("Papa".into());
+        ph.set_call_initial("P".into());
+        ph.set_call_number("+91 98765 00000".into());
+        ph.set_incoming(true);
+        ctx.advance(800);
+        ctx.shot("p-call-in");
+        ph.set_incoming(false);
+        ph.set_in_call(true);
+        ph.set_call_time("0:42".into());
+        ctx.advance(300);
+        ctx.shot("p-call");
+        ph.set_call_pad(true);
+        ctx.advance(300);
+        ctx.shot("p-call-pad");
         return;
     }
     // CHEIP_ONLY=tiles: the tiles home, its three layouts, editing, the apps

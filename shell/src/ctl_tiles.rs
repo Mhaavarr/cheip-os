@@ -33,7 +33,15 @@ thread_local! {
     static BOARD: RefCell<Board> = RefCell::new(Board { cols: 4, auto_last: -1, ..Default::default() });
 }
 
+/// The layouts of the prototype
 const DEFAULTS: [&str; 3] = [
+    "event:2:2,weather:2:2,clock:4:2,messages:2:2,photo:2:2,timer:2:1,calls:2:1",
+    "messages:4:2,notes:2:2,world:2:2,weather:2:2,clock:2:2,controls:4:1",
+    "music:4:2,weather:2:2,event:2:2,forecast:4:2,alarm:2:1,stopwatch:2:1",
+];
+/// The ones before (until 12/2026): a phone that still has them, never
+/// changed by hand, takes the new ones
+const OLD_DEFAULTS: [&str; 3] = [
     "weather:4:2,clock:2:2,event:2:1,battery:1:1,torch:1:1,messages:4:2,music:2:1,notes:2:1",
     "days:4:1,messages:4:2,clock:2:2,calls:2:1,timer:2:1,notes:2:2,event:2:1,battery:1:1,torch:1:1,people:4:1",
     "clock:2:2,weather:2:2,music:4:2,controls:4:1,timer:2:1,torch:1:1,battery:1:1,messages:2:1,notes:2:1",
@@ -232,7 +240,7 @@ fn place(ui: &AppWindow, rebuild: bool) {
 }
 
 fn load(ui: &AppWindow, mode: i32) {
-    let saved = pref(&format!("tiles_lay_{mode}")).map(|s| parse(&s));
+    let saved = pref(&format!("tiles_lay_{mode}")).filter(|s| s != OLD_DEFAULTS[mode as usize]).map(|s| parse(&s));
     let tiles = saved.unwrap_or_else(|| parse(DEFAULTS[mode as usize]));
     BOARD.with(|b| {
         let mut b = b.borrow_mut();
@@ -649,7 +657,7 @@ mod tests {
 
     #[test]
     fn the_layouts_fill_their_rows() {
-        for (d, rows) in DEFAULTS.iter().zip([7, 8, 7]) {
+        for (d, rows) in DEFAULTS.iter().zip([7, 7, 7]) {
             let v = parse(d);
             assert_eq!(write(&v), *d);
             let s: Vec<_> = v.iter().map(|t| (t.w, t.h)).collect();

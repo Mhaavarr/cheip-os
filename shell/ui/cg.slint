@@ -1,0 +1,111 @@
+import { Theme } from "theme.slint";
+import { TilesG, Shell } from "data.slint";
+import { Icon, Icons } from "components.slint";
+
+// The Tiles look, shared by the home and by the pages made of tiles.
+
+// Collage: the five colours and the thin type
+export global Cg {
+    // the themes of the prototype: five tile colours each, the ink that reads on each, and the background
+    out property <[string]> names: [@tr("Collage"), @tr("Coral"), @tr("Cobalt"), @tr("Mono"), @tr("Sun"), @tr("Glow"), @tr("Bubble"), @tr("Blocks"), @tr("Ink"), @tr("Midnight"), @tr("Candy"), @tr("Hills"), @tr("Frost"), @tr("Crystal"), @tr("Tinted"), @tr("Smoke")];
+    out property <[[color]]> pals: [[#161617, #ff6543, #ffffff, #b9c4ff, #d8f06a], [#161617, #ff6543, #ffffff, #ffc4b3, #ffd9cc], [#0a1152, #2b3fd0, #ffffff, #b9c8ff, #b9c8ff], [#161617, #161617, #ffffff, #cfcfd2, #ffffff], [#161410, #ff8a1f, #ffffff, #ffe07a, #ffffff], [#2b1636, #ff8fa8, #452653, #7a4dff, #f3e6ff], [#14505c, #ff8a5c, #ffffff, #bfe3e8, #ffd9a8], [#17345f, #e4572e, #ffffff, #9cc3e6, #f5b700], [#111111, #111111, #ffffff, #e4e4e4, #ffffff], [#2a2d33, #ffb59a, #1b1d21, #3a3d44, #ffb59a], [#5b4a8a, #ff8fab, #ffffff, #cfe6ff, #cdf0d6], [#4a2340, #93406a, #ffffff, #f6d3c4, #ffe2a8], [#163a47, #ff7a59, #ffffff, #cdeaf0, #ffe0b8], [#10303d, #2f9fb8, #ffffff, #d4f1f7, #fff0c2], [#3a2350, #ff7a8a, #ffffff, #e3d6ff, #cfeede], [#2b2b30, #ffb07a, #3a3a40, #55555c, #ffd7b0]];
+    out property <[[color]]> inks: [[#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #ffffff, #101010, #101010, #101010], [#ffffff, #ffffff, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #ffffff, #ffffff, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #ffffff, #101010, #101010, #101010], [#ffffff, #101010, #ffffff, #ffffff, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #ffffff, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #ffffff, #ffffff, #101010]];
+    out property <[color]> backs: [#e3e3e6, #ebe4e1, #dde2f6, #e3e3e6, #ffd11f, #150b1e, #f3e9e1, #d9dee5, #f2f2f2, #000000, #fff1f4, #f7e8e1, #eef4f3, #f3f8fa, #f6f0f7, #141416];
+    out property <[bool]> always-dark: [false, false, false, false, false, true, false, false, false, true, false, false, false, false, false, true];
+    out property <[color]> pal: self.pals[TilesG.theme];
+    out property <[color]> ink: self.inks[TilesG.theme];
+    out property <string> font: "Inter Tight";
+    out property <bool> night: Theme.dark || self.always-dark[TilesG.theme];
+    out property <color> back: self.always-dark[TilesG.theme] ? self.backs[TilesG.theme] : Theme.dark ? #0c0c0d : self.backs[TilesG.theme];
+    out property <color> back-ink: self.night ? #ffffff : #101010;
+    // the chosen mode button and the small buttons
+    out property <color> chip: self.night ? #1d1d1f : #f4f4f5;
+    out property <color> chip-ink: self.night ? #ffffff : #101010;
+}
+
+// A tile of a page: one of the five colours, `ink` is what reads on it
+export component PTile inherits Rectangle {
+    in property <int> c: 2;
+    in property <bool> active: true;
+    out property <color> paper: Cg.pal[root.c];
+    out property <color> ink: Cg.ink[root.c];
+    out property <bool> down: ta.pressed;
+    callback tap();
+    callback held();
+    border-radius: 16px; clip: true;
+    background: ta.pressed ? root.paper.mix(root.ink, 0.88) : root.paper;
+    // a dark tile on a dark page still has an edge
+    border-width: Cg.night && root.c == 0 ? 1px : 0px; border-color: #ffffff1c;
+    ta := TouchArea {
+        property <bool> long: false;
+        enabled: root.active;
+        pointer-event(e) => { if (e.kind == PointerEventKind.down) { self.long = false; } }
+        clicked => { if (!self.long) { Shell.haptic(); root.tap(); } }
+    }
+    Timer { interval: 500ms; running: ta.pressed && !ta.long; triggered => { ta.long = true; root.held(); } }
+    @children
+}
+
+// Text of the tiles: small and regular, or thin and large
+export component PText inherits Text {
+    in property <bool> big: false;
+    font-family: Cg.font; font-weight: root.big ? 300 : 400; font-size: 14px;
+    letter-spacing: root.big ? -0.04 * self.font-size : 0px;
+    overflow: elide;
+}
+
+// A round button on a tile, in the ink of the tile
+export component PRound inherits Rectangle {
+    in property <string> glyph;
+    in property <color> fill: Cg.pal[0];
+    in property <color> tint: Cg.ink[0];
+    in property <length> size: 44px;
+    in property <string> label;
+    callback tap();
+    width: self.size; height: self.size; border-radius: self.size / 2;
+    background: rt.pressed ? self.fill.mix(self.tint, 0.8) : self.fill;
+    border-width: Cg.night && self.fill == Cg.pal[0] ? 1px : 0px; border-color: #ffffff2e;
+    accessible-role: button; accessible-label: root.label;
+    Icon { d: root.glyph; size: root.size * 0.46; tint: root.tint; }
+    rt := TouchArea { clicked => { Shell.haptic(); root.tap(); } }
+}
+
+// The title of a page: close, name, one action
+export component PHead inherits Rectangle {
+    in property <string> title;
+    in property <string> glyph: Icons.plus;
+    in property <string> second: "";
+    callback action();
+    callback other();
+    height: 56px;
+    PRound { x: 14px; y: 4px; size: 46px; glyph: Icons.close; label: @tr("Close"); tap => { Shell.close-app(); } }
+    PText { x: 72px; height: 54px; width: parent.width - 72px - (root.second != "" ? 118px : 66px); vertical-alignment: center; text: root.title; big: true; font-size: 38px; color: Theme.on-surface; }
+    if root.second != "": PRound { x: parent.width - 112px; y: 4px; size: 46px; glyph: root.second; tap => { root.other(); } }
+    if root.glyph != "": PRound { x: parent.width - 60px; y: 4px; size: 46px; glyph: root.glyph; tap => { root.action(); } }
+}
+
+// The row of buttons at the bottom of a page
+export component PTabs inherits Rectangle {
+    in property <[string]> items;
+    in property <int> selected;
+    callback picked(int);
+    height: 60px;
+    property <length> w: (self.width - (root.items.length - 1) * 8px) / max(1, root.items.length);
+    for t[i] in root.items: PTile {
+        x: i * (root.w + 8px); width: root.w; height: 60px;
+        c: root.selected == i ? 0 : 2;
+        border-width: root.selected == i && Cg.night ? 1.5px : 0px; border-color: #ffffff59;
+        PText { width: parent.width; horizontal-alignment: center; text: t; font-size: 17px; color: parent.ink; }
+        tap => { root.picked(i); }
+    }
+}
+
+// The first letter of a name in a circle, half out of the corner of its tile
+export component PFace inherits Rectangle {
+    in property <string> letter;
+    in property <color> fill;
+    in property <color> tint;
+    width: self.height; border-radius: self.height / 2;
+    background: root.fill;
+    PText { text: root.letter; big: true; font-size: root.height * 0.5; color: root.tint; }
+}

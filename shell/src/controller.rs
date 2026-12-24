@@ -3759,17 +3759,35 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
     // Calcolatrice
     {
         let calc = std::rc::Rc::new(std::cell::RefCell::new(crate::calc::Calc::default()));
-        let w = ui.as_weak();
-        ui.global::<Calc>().on_key(move |k| {
-            let Some(ui) = w.upgrade() else { return };
-            let mut c = calc.borrow_mut();
-            c.key(&k);
+        let show = |ui: &AppWindow, c: &crate::calc::Calc| {
             let g = ui.global::<Calc>();
             g.set_expr(c.expr.clone().into());
             g.set_result(c.result.clone().into());
+            g.set_rad(c.rad);
+            let h: Vec<_> = c.history.iter().map(|(e, r)| crate::CalcSum { expr: e.into(), result: r.into() }).collect();
+            g.set_history(slint::ModelRc::new(slint::VecModel::from(h)));
+        };
+        let (w, c) = (ui.as_weak(), calc.clone());
+        ui.global::<Calc>().on_key(move |k| {
+            let Some(ui) = w.upgrade() else { return };
+            let mut c = c.borrow_mut();
+            c.key(&k);
+            show(&ui, &c);
             if ui.global::<Sys>().get_kbd_vibrate() {
                 crate::feedback::vibrate(7);
             }
+        });
+        let (w, c) = (ui.as_weak(), calc.clone());
+        ui.global::<Calc>().on_use_sum(move |i| {
+            let Some(ui) = w.upgrade() else { return };
+            c.borrow_mut().use_sum(i as usize);
+            show(&ui, &c.borrow());
+        });
+        let w = ui.as_weak();
+        ui.global::<Calc>().on_clear_history(move || {
+            let Some(ui) = w.upgrade() else { return };
+            calc.borrow_mut().history.clear();
+            show(&ui, &calc.borrow());
         });
     }
 

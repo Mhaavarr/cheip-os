@@ -271,7 +271,8 @@ pub fn scheme(src: Rgb, kind: i32, dark: bool) -> DynamicScheme {
 /// Applica tema chiaro o scuro con i colori calcolati
 pub fn apply(ui: &AppWindow, dark: bool, wp: i32, palette: i32, kind: i32) {
     let amoled = kind == AMOLED;
-    let dark = dark || amoled;
+    let tiles = crate::ctl_tiles::collage(ui);
+    let dark = dark || amoled || tiles.as_ref().is_some_and(|c| c.always_dark);
     let src = if amoled { rgb(lumia(palette)) } else { source(ui, wp, palette) };
     let s = scheme(src, if amoled { 1 } else { kind }, dark);
     let t = ui.global::<Theme>();
@@ -328,6 +329,14 @@ pub fn apply(ui: &AppWindow, dark: bool, wp: i32, palette: i32, kind: i32) {
     t.set_inverse_on_surface(col(n.inverse_on_surface()));
     if amoled {
         amoled_overrides(&t, lumia(palette));
+    }
+    // the Tiles themes colour every app, not only the home
+    match &tiles {
+        Some(c) => collage_overrides(&t, c, dark),
+        None => {
+            t.set_body("Google Sans Flex".into());
+            t.set_display("Google Sans Rounded".into());
+        }
     }
     ui.global::<Style>().set_amoled(amoled);
     swatches(ui, dark, wp, palette, kind);
@@ -391,6 +400,80 @@ fn amoled_overrides(t: &Theme, c: u32) {
     t.set_outline(hex(0x6e6e6e));
     t.set_outline_variant(hex(0x2e2e2e));
     t.set_inverse_primary(mix(c, 0x000000, 0.4));
+}
+
+/// A Tiles theme: its five tile colours, the ink on each, its background
+pub struct Collage {
+    pub pal: Vec<Color>,
+    pub ink: Vec<Color>,
+    pub back: Color,
+    pub always_dark: bool,
+}
+
+fn luminance(c: Color) -> f32 {
+    let f = |v: u8| {
+        let v = v as f32 / 255.0;
+        if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+    };
+    0.2126 * f(c.red()) + 0.7152 * f(c.green()) + 0.0722 * f(c.blue())
+}
+
+pub fn contrast(a: Color, b: Color) -> f32 {
+    let (a, b) = (luminance(a), luminance(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+/// The colour itself, moved towards `to` only as far as it needs to read on `on`
+fn readable(c: Color, on: Color, to: Color, min: f32) -> Color {
+    (0..=10).map(|k| to.mix(&c, k as f32 / 10.0)).find(|x| contrast(*x, on) >= min).unwrap_or(to)
+}
+
+fn collage_overrides(t: &Theme, c: &Collage, dark: bool) {
+    let (white, black) = (hex(0xffffff), hex(0x101010));
+    let on = |c: Color| if contrast(c, white) > contrast(c, black) { white } else { black };
+    let back = if c.always_dark || !dark { c.back } else { hex(0x0c0c0d) };
+    let ink = if dark { white } else { black };
+    let step = |k: f32| ink.mix(&back, k);
+    t.set_surface(back);
+    t.set_surface_dim(back);
+    if dark {
+        t.set_container_lowest(back);
+        t.set_container_low(step(0.05));
+        t.set_container(step(0.08));
+        t.set_container_high(step(0.11));
+        t.set_container_highest(step(0.17));
+        t.set_surface_bright(step(0.2));
+    } else {
+        t.set_container_lowest(white);
+        t.set_container_low(white.mix(&back, 0.8));
+        t.set_container(white.mix(&back, 0.7));
+        t.set_container_high(white);
+        t.set_container_highest(step(0.1));
+        t.set_surface_bright(white);
+    }
+    t.set_on_surface(ink);
+    t.set_on_surface_variant(step(0.72));
+    t.set_outline(step(0.5));
+    t.set_outline_variant(step(0.2));
+    let accent = readable(c.pal[1], back, ink, 3.0);
+    t.set_primary(accent);
+    t.set_on_primary(on(accent));
+    t.set_secondary(accent);
+    t.set_on_secondary(on(accent));
+    t.set_primary_container(c.pal[1]);
+    t.set_on_primary_container(c.ink[1]);
+    t.set_secondary_container(c.pal[3]);
+    t.set_on_secondary_container(c.ink[3]);
+    t.set_tertiary_container(c.pal[4]);
+    t.set_on_tertiary_container(c.ink[4]);
+    let third = readable(c.pal[3], back, ink, 3.0);
+    t.set_tertiary(third);
+    t.set_on_tertiary(on(third));
+    t.set_inverse_surface(ink);
+    t.set_inverse_on_surface(back);
+    t.set_inverse_primary(c.pal[1]);
+    t.set_body("Inter Tight".into());
+    t.set_display("Inter Tight".into());
 }
 
 /// Anteprime dei colori disponibili per la pagina Sfondo e stile

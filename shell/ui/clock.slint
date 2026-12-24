@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { Clock, Sys, AlarmRow, CityRow, LapRow } from "data.slint";
+import { Clock, Sys, AlarmRow, CityRow, LapRow, TilesG } from "data.slint";
 import { Icon, Icons, Shapes, StatusBar, RoundButton, PillButton, Switch, Fab, NavBar, Chip, Field, AppGear } from "components.slint";
 
 // Arco di avanzamento, parte da ore 12 in senso orario. Viewbox 0..100.
@@ -18,9 +18,11 @@ component Arc inherits Path {
 component AlarmCard inherits Rectangle {
     in property <AlarmRow> alarm;
     property <bool> open: false;
+    property <bool> tile: TilesG.skin && root.alarm.on;
+    property <color> quiet: root.tile ? Theme.on-tertiary-container : Theme.on-surface-variant;
     height: root.open ? 196px : 132px;
     border-radius: 28px;
-    background: root.alarm.on ? Theme.primary-container.mix(Theme.container-high, 0.35) : Theme.container-high;
+    background: root.alarm.on ? (TilesG.skin ? Theme.tertiary-container : Theme.primary-container.mix(Theme.container-high, 0.35)) : Theme.container-high;
     animate height { duration: 420ms; easing: spring(0.3); }
     animate background { duration: 260ms; }
     clip: true;
@@ -28,19 +30,19 @@ component AlarmCard inherits Rectangle {
     Text {
         x: 22px; y: 12px;
         text: root.alarm.label != "" ? root.alarm.label : "Alarm";
-        color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
+        color: root.quiet; font-family: Theme.body; font-size: 14px;
     }
     Text {
         x: 20px; y: 30px;
         text: root.alarm.time;
-        color: root.alarm.on ? Theme.on-primary-container : Theme.on-surface-variant;
+        color: root.tile ? Theme.on-tertiary-container : root.alarm.on ? Theme.on-primary-container : Theme.on-surface-variant;
         font-family: Theme.display; font-weight: 500; font-size: 58px;
         animate color { duration: 260ms; }
     }
     Text {
         x: 22px; y: 100px;
         text: root.alarm.on ? root.alarm.next : root.alarm.days;
-        color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
+        color: root.quiet; font-family: Theme.body; font-size: 14px;
     }
     Switch {
         x: parent.width - 72px; y: 50px; on: root.alarm.on;
@@ -58,7 +60,7 @@ component AlarmCard inherits Rectangle {
             TouchArea { clicked => { Clock.alarm-day(root.alarm.id, i); } }
         }
         Rectangle { }
-        RoundButton { size: 40px; icon: Icons.trash; tint: Theme.on-surface-variant; clicked => { Clock.alarm-delete(root.alarm.id); } }
+        RoundButton { size: 40px; icon: Icons.trash; tint: root.quiet; clicked => { Clock.alarm-delete(root.alarm.id); } }
     }
 }
 

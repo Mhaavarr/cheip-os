@@ -1,7 +1,8 @@
 // Music, Radio & Podcasts: one player for all three. A bar at the bottom
 // while something plays, a full screen with the big cover on a tap
 import { Theme } from "theme.slint";
-import { Audio, Music, Radio, MediaRow } from "data.slint";
+import { TileNow } from "tilepages.slint";
+import { Audio, Music, Radio, MediaRow, TilesG } from "data.slint";
 import { Icon, Icons, Shapes, StatusBar, Field, AppGear, CheipLoader } from "components.slint";
 
 component Art inherits Rectangle {
@@ -247,5 +248,6 @@ export component RadioApp inherits Rectangle {
         }
     }
     NowBar { x: root.lx; y: parent.height - 76px; width: root.cw; }
-    if Audio.full: NowFull { width: parent.width; height: parent.height; }
+    if Audio.full && TilesG.skin && root.width < root.height: TileNow { width: parent.width; height: parent.height; }
+    if Audio.full && !(TilesG.skin && root.width < root.height): NowFull { width: parent.width; height: parent.height; }
 }

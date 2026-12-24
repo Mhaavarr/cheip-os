@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
-import { Msg, Phone, Shell, ThreadRow } from "data.slint";
+import { TileThreads } from "tilepages.slint";
+import { Msg, Phone, Shell, ThreadRow, TilesG } from "data.slint";
 import { Icon, Icons, StatusBar, RoundButton, Title, Avatar, Field, Fab, EmptyState, AppGear, PillButton } from "components.slint";
 
 // One conversation in the list: avatar, name (bold when unread), last text, count.
@@ -29,7 +30,7 @@ component ThreadItem inherits Rectangle {
     Text {
         x: 78px; y: 14px; width: root.width - 78px - wt.width - 24px;
         text: root.t.name; overflow: elide;
-        color: root.unread ? Theme.on-primary-container : Theme.on-surface;
+        color: root.unread && !TilesG.skin ? Theme.on-primary-container : Theme.on-surface;
         font-family: Theme.body; font-size: 16px; font-weight: root.unread ? 700 : 500;
     }
     Text {
@@ -142,6 +143,13 @@ export component MessagesApp inherits Rectangle {
         x: root.width - self.width - 28px; y: root.height - self.height - 32px;
         icon: Icons.message; label: "Start chat";
         clicked => { root.to-number = ""; Msg.pick-search(""); root.composing = true; }
+    }
+    // the Tiles look: every conversation a tile
+    if TilesG.skin && !root.wide && !root.searching: TileThreads {
+        width: root.width; height: root.height;
+        write() => { root.to-number = ""; Msg.pick-search(""); root.composing = true; }
+        find() => { root.searching = true; }
+        remove(n, name) => { root.confirm-number = n; root.confirm-name = name; }
     }
     // Conversazione: entra da destra
     th := Rectangle {

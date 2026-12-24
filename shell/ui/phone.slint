@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
-import { Phone, Sys, Shell, ContactRow } from "data.slint";
+import { TilePhone } from "tilepages.slint";
+import { Phone, Sys, Shell, ContactRow, TilesG } from "data.slint";
 import { Icon, Icons, StatusBar, RoundButton, Card, Title, Avatar, Field, NavBar, Fab, EmptyState, AppGear, PillButton, BottomSheet } from "components.slint";
 
 // Tasto del tastierino: pillola tonale che si fa piu squadrata quando premuta.
@@ -339,6 +340,14 @@ export component PhoneApp inherits Rectangle {
             { label: "Recents", icon: Icons.history, icon-f: Icons.history-f },
             { label: "Contacts", icon: Icons.user, icon-f: Icons.user-f },
         ];
+    }
+
+    // the Tiles look: the same three pages, made of tiles
+    if TilesG.skin && !root.land: TilePhone {
+        width: root.width; height: root.height;
+        person(c, known) => { root.open-sheet(c, known); }
+        add() => { root.open-form("", "", Phone.tab == 0 ? Phone.dial : ""); }
+        type(d) => { root.type(d); }
     }
 
     // ---------- Contact sheet: call, message, edit, delete, favorite ----------

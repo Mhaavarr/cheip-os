@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
-import { Sys, Shell, Settings, AppEntry, RecentItem, ScreenId, NotifItem, Style, Clock, Weather, Audio, Cal, Notes, DetoxG } from "data.slint";
+import { TileLockFace } from "tilepages.slint";
+import { Sys, Shell, Settings, AppEntry, RecentItem, ScreenId, NotifItem, Style, Clock, Weather, Audio, Cal, Notes, DetoxG, TilesG } from "data.slint";
 import { Icon, Icons, StatusBar, Badge, AppIcon, Dot, RoundButton, PillButton, Card, Title, Slider, Segmented, BottomSheet, Switch } from "components.slint";
 
 // Sfondo con velo leggero per la leggibilita
@@ -298,6 +299,7 @@ export component LockScreen inherits Rectangle {
     // landscape (a turned phone, a tablet): the clock on the left half,
     // the media card, notifications and the lock on the right half
     property <bool> land: root.width > root.height;
+    property <bool> skin: TilesG.skin && !root.land;
     property <length> lw: root.land ? root.width * 0.5 : root.width;
     property <length> rx: root.land ? root.lw : 0px;
     property <length> rw: root.width - root.rx;
@@ -325,8 +327,14 @@ export component LockScreen inherits Rectangle {
 
         StatusBar { system: true; y: 0; width: parent.width; show-time: false; notifs: false; fg: Style.wp-ink; }
 
+        if root.skin: TileLockFace {
+            width: root.width; height: root.height; ink: Style.wp-ink; quiet: DetoxG.active;
+            open-card => { root.hint = true; root.unlock(); }
+            open-media => { Audio.full = true; root.shortcut(Audio.source == "Music" ? "music" : "radio", 40px, 300px); }
+        }
         // big stacked clock
         Text {
+            visible: !root.skin;
             x: 0; y: root.cy; width: root.lw; height: root.fs;
             text: Sys.hours;
             color: Style.wp-accent;
@@ -334,6 +342,7 @@ export component LockScreen inherits Rectangle {
             horizontal-alignment: center; vertical-alignment: center;
         }
         Text {
+            visible: !root.skin;
             x: 0; y: root.cy + root.fs * 0.83; width: root.lw; height: root.fs;
             text: Sys.minutes;
             color: Style.wp-accent;
@@ -342,10 +351,11 @@ export component LockScreen inherits Rectangle {
         }
         // date, then weather and the next alarm
         Text {
+            visible: !root.skin;
             x: 0; y: root.cy + root.fs * 1.83 + 6px; width: root.lw;
             text: Sys.date; color: Style.wp-ink; font-family: Theme.body; font-size: 17px; font-weight: 500; horizontal-alignment: center;
         }
-        HorizontalLayout {
+        if !root.skin: HorizontalLayout {
             x: 0; width: root.lw;
             y: root.cy + root.fs * 1.83 + 32px; height: 24px; alignment: center; spacing: 6px;
             if Weather.temp != "": Icon { d: Weather.glyph != "" ? Weather.glyph : Icons.sun-f; size: 18px; tint: Style.wp-ink; y: 3px; }
@@ -356,13 +366,13 @@ export component LockScreen inherits Rectangle {
         }
 
         // the media player while music, radio or a podcast is on
-        if Audio.active && root.peek < 0: MediaCard {
+        if Audio.active && root.peek < 0 && !root.skin: MediaCard {
             x: root.rx + 16px; y: root.land ? 48px : 358px; width: root.rw - 32px;
             // the PIN first when there is one, then the player full screen
             tapped => { Audio.full = true; root.shortcut(Audio.source == "Music" ? "music" : "radio", self.absolute-position.x, self.absolute-position.y); }
         }
         // Detox on: the lock screen says so
-        if DetoxG.active && !Audio.active: Rectangle {
+        if DetoxG.active && !Audio.active && !root.skin: Rectangle {
             y: root.land ? 60px : 372px; height: 36px; width: dtx.preferred-width + 52px; x: root.rx + (root.rw - self.width) / 2;
             border-radius: 18px; background: Style.wp-ink.with-alpha(0.14);
             Icon { x: 14px; d: Icons.moon-f; size: 16px; tint: Style.wp-ink; }
@@ -391,7 +401,7 @@ export component LockScreen inherits Rectangle {
         Timer { interval: 1600ms; running: root.hint; triggered => { root.hint = false; } }
 
         // one round icon per app with notifications (none in Detox)
-        if !DetoxG.active: HorizontalLayout {
+        if !DetoxG.active && !root.skin: HorizontalLayout {
             x: root.rx; width: root.rw;
             y: root.land ? 160px : root.height - 176px; height: 44px; alignment: center; spacing: 12px;
             for g[i] in Sys.notif-icons: Rectangle {

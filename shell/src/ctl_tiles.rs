@@ -273,6 +273,28 @@ fn look() -> Option<String> {
     Some(format!("{}:{}:{}", c.wallpaper, c.palette, c.theme_mode))
 }
 
+/// The colours of the Tiles theme in use, when the tiles have one
+pub fn collage(ui: &AppWindow) -> Option<crate::style::Collage> {
+    let g = ui.global::<TilesG>();
+    if !g.get_skin() {
+        return None;
+    }
+    let (c, n) = (ui.global::<crate::Cg>(), g.get_theme().max(0) as usize);
+    let row = |m: slint::ModelRc<slint::ModelRc<slint::Color>>| -> Option<Vec<slint::Color>> { Some(m.row_data(n)?.iter().collect()) };
+    let (pal, ink) = (row(c.get_pals())?, row(c.get_inks())?);
+    (pal.len() == 5 && ink.len() == 5).then_some(())?;
+    Some(crate::style::Collage { pal, ink, back: c.get_backs().row_data(n)?, always_dark: c.get_always_dark().row_data(n)? })
+}
+
+/// The theme changed: the colours of every app again
+fn retheme(ui: &AppWindow) {
+    if let Some(st) = controller::shared() {
+        if let Ok(s) = st.try_borrow() {
+            crate::ctl_style::apply_from(ui, &s);
+        }
+    }
+}
+
 fn set_look(ui: &AppWindow, v: &str) {
     let n: Vec<i32> = v.split(':').filter_map(|x| x.parse().ok()).collect();
     let (&[w, p, t], Some(st)) = (&n[..], controller::shared()) else { return };
@@ -324,6 +346,7 @@ fn set_on(ui: &AppWindow, on: bool) {
     } else if let Some(l) = pref("tiles_before") {
         set_look(ui, &l);
     }
+    retheme(ui);
 }
 
 /// The message waiting for an answer and the week. Called when messages or
@@ -456,6 +479,9 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
             _ => return,
         }
         save(&format!("tiles_{k}"), v.to_string());
+        if k == "look" || k == "theme" {
+            retheme(&ui);
+        }
     });
     g.on_app_of(|k| if k == "photo" { "files".into() } else if k == "forecast" { "weather".into() } else if k == "alarm" || k == "world" { "clock".into() } else { k.strip_prefix("app:").unwrap_or(&k).into() });
     g.on_sizes_of(|k| sizes(&k).len() as i32);
@@ -463,6 +489,12 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
     g.set_mode(mode);
     load(ui, mode);
     tick(ui);
+    // the state is still borrowed while this runs: the colours just after
+    slint::Timer::single_shot(std::time::Duration::ZERO, || {
+        if let Some(ui) = controller::ui_handle() {
+            retheme(&ui);
+        }
+    });
 
     g.on_set_on(|v| {
         if let Some(ui) = controller::ui_handle() {

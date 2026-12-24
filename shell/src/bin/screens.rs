@@ -201,6 +201,122 @@ fn main() {
     let shell = ui.global::<Shell>();
     let set = ui.global::<Settings>();
     let open = |id: &str| shell.invoke_open_app(id.into(), 152.0, 300.0, 56.0);
+    // CHEIP_ONLY=pages: the pages made of tiles, in the theme CHEIP_THEME
+    if std::env::var("CHEIP_ONLY").map(|v| v == "pages").unwrap_or(false) {
+        use slint::platform::PointerEventButton;
+        let t = ui.global::<cheip_shell::TilesG>();
+        let tap = |ctx: &mut Ctx, x: f32, y: f32| {
+            let position = slint::LogicalPosition::new(x, y);
+            window.dispatch_event(WindowEvent::PointerPressed { position, button: PointerEventButton::Left });
+            ctx.advance(48);
+            window.dispatch_event(WindowEvent::PointerReleased { position, button: PointerEventButton::Left });
+            ctx.advance(500);
+        };
+        let au = ui.global::<cheip_shell::Audio>();
+        t.invoke_set_auto(false);
+        t.invoke_set_on(true);
+        t.invoke_set_style("look".into(), 1);
+        t.invoke_set_style("theme".into(), std::env::var("CHEIP_THEME").ok().and_then(|v| v.parse().ok()).unwrap_or(0));
+        if std::env::var("CHEIP_LIGHT").is_ok() { t.invoke_set_mode(1); }
+        ctx.advance(1200);
+        ctx.shot("p-lock");
+        au.set_active(true);
+        au.set_playing(true);
+        au.set_title("Night Drive".into());
+        au.set_sub("Second Dream".into());
+        au.set_pos("1:09".into());
+        au.set_dur("3:23".into());
+        au.set_source("Music".into());
+        au.set_progress(0.34);
+        ctx.advance(300);
+        ctx.shot("p-lock-music");
+        shell.invoke_unlock();
+        ctx.advance(900);
+        ctx.shot("p-home");
+        shell.set_controls_open(true);
+        ctx.advance(800);
+        ctx.shot("p-panel");
+        ui.global::<Sys>().set_brightness(0.7);
+        // the handle at the bottom edge unfolds it
+        let y = std::env::var("CHEIP_HANDLE").ok().and_then(|v| v.parse().ok()).unwrap_or(692.0);
+        tap(&mut ctx, w_px() as f32 / 4.0, y);
+        ctx.advance(500);
+        ctx.shot("p-panel-full");
+        shell.set_controls_open(false);
+        ctx.advance(600);
+        au.set_active(false);
+        open("calculator");
+        ctx.advance(1100);
+        let c = ui.global::<cheip_shell::Calc>();
+        for k in ["1", "2", "×", "( )", "3", "+", "4", "( )"] { c.invoke_key(k.into()); }
+        ctx.advance(200);
+        ctx.shot("p-calc");
+        for k in ["=", "AC", "9", "9", "÷", "4", "=", "AC", "sin", "3", "0"] { c.invoke_key(k.into()); }
+        let (w, h) = (w_px() as f32 / 2.0, h_px() as f32 / 2.0);
+        let base = h - 78.0;
+        tap(&mut ctx, w / 2.0, base);
+        ctx.shot("p-calc-science");
+        tap(&mut ctx, w - 50.0, base);
+        ctx.shot("p-calc-history");
+        shell.invoke_close_app();
+        ctx.advance(900);
+        let ph = ui.global::<Phone>();
+        open("phone");
+        ctx.advance(1100);
+        for (k, n) in ["p-keypad", "p-recent", "p-contacts"].into_iter().enumerate() {
+            ph.set_tab(k as i32);
+            ctx.advance(400);
+            ctx.shot(n);
+        }
+        shell.invoke_close_app();
+        ctx.advance(900);
+        open("messages");
+        ctx.advance(1100);
+        ctx.shot("p-messages");
+        tap(&mut ctx, 120.0, 170.0);
+        ctx.advance(500);
+        ctx.shot("p-thread");
+        ui.global::<Msg>().invoke_close_thread();
+        shell.invoke_close_app();
+        ctx.advance(900);
+        open("notes");
+        ctx.advance(1100);
+        ctx.shot("p-notes");
+        tap(&mut ctx, w - 38.0, 60.0);
+        ctx.shot("p-notes-menu");
+        tap(&mut ctx, 20.0, h - 200.0);
+        tap(&mut ctx, 120.0, 170.0);
+        ctx.advance(500);
+        ctx.shot("p-note");
+        shell.invoke_close_app();
+        ctx.advance(900);
+        // not in the preview's own list of apps
+        shell.set_app_id("music".into());
+        shell.set_app_open(true);
+        ctx.advance(1100);
+        ctx.shot("p-music");
+        let track = |t: &str, s: &str, p: bool| cheip_shell::MediaRow { title: t.into(), sub: s.into(), letter: t.chars().next().unwrap().to_string().into(), playing: p, ..Default::default() };
+        ui.global::<cheip_shell::Music>().set_tracks(slint::ModelRc::new(slint::VecModel::from(vec![track("Night Drive", "Second Dream", true), track("Slow Monsoon", "Rain mix", false), track("Terrace Lights", "Evening", false), track("A long song name that needs two lines", "Someone", false), track("Kite", "Someone", false)])));
+        au.set_active(true);
+        ctx.advance(300);
+        ctx.shot("p-music-list");
+        au.set_active(true);
+        au.set_full(true);
+        ctx.advance(400);
+        ctx.shot("p-now");
+        au.set_full(false);
+        au.set_active(false);
+        shell.invoke_close_app();
+        ctx.advance(900);
+        for id in ["settings", "clock", "calendar", "files", "weather", "browser"] {
+            open(id);
+        ctx.advance(1100);
+            ctx.shot(&format!("p-x-{id}"));
+            shell.invoke_close_app();
+        ctx.advance(900);
+        }
+        return;
+    }
     // CHEIP_ONLY=tiles: the tiles home, its three layouts, editing, the apps
     if std::env::var("CHEIP_ONLY").map(|v| v == "tiles").unwrap_or(false) {
         use slint::platform::PointerEventButton;

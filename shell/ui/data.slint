@@ -1014,10 +1014,16 @@ export global Clock {
     callback ring-snooze();
 }
 
+export struct CalcSum { expr: string, result: string }
 export global Calc {
     in property <string> expr;
     in property <string> result;
+    // the last sums, newest first
+    in property <[CalcSum]> history;
+    in property <bool> rad: false;
     callback key(string);
+    callback use-sum(int);
+    callback clear-history();
 }
 
 // Prima accensione: benvenuto, data e ora
@@ -1063,6 +1069,8 @@ export global TilesG {
     in-out property <int> face: 0;
     // 1 Collage: solid colour tiles, thin type, a label over a big value
     in-out property <int> look: 1;
+    // the tile pages and colours are used in every app
+    out property <bool> skin: self.on && self.look == 1;
     // which Collage colours: Collage, Coral, Cobalt, Mono, Sun, Glow, Bubble, Blocks, Ink, Midnight, Candy, Hills, Frost, Crystal, Tinted, Smoke
     in-out property <int> theme: 0;
     callback set-style(string, int);

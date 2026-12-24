@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
-import { Sys, Shell, Cal, Notes, Cam, EventItem, NoteItem, CheckRow } from "data.slint";
+import { TileNotes } from "tilepages.slint";
+import { Sys, Shell, Cal, Notes, Cam, EventItem, NoteItem, CheckRow, TilesG } from "data.slint";
 import { Icon, Icons, StatusBar, Badge, RoundButton, PillButton, Card, Field, Fab, EmptyState, AppGear, Segmented, CheipLoader, BottomSheet } from "components.slint";
 import { TimePicker } from "clock.slint";
 
@@ -343,8 +344,8 @@ export component NotesApp inherits Rectangle {
                 padding: 16px; spacing: 6px; alignment: start;
                 HorizontalLayout {
                     spacing: 6px;
-                    Text { text: n.title; color: n.pinned ? Theme.on-primary-container : Theme.on-surface; font-family: Theme.display; font-weight: 500; font-size: 17px; overflow: elide; }
-                    if n.pinned: Icon { d: Icons.pin-f; size: 16px; tint: Theme.on-primary-container; }
+                    Text { text: n.title; color: n.pinned && !TilesG.skin ? Theme.on-primary-container : Theme.on-surface; font-family: Theme.display; font-weight: 500; font-size: 17px; overflow: elide; }
+                    if n.pinned: Icon { d: Icons.pin-f; size: 16px; tint: TilesG.skin ? Theme.on-surface : Theme.on-primary-container; }
                 }
                 if !n.checklist: Text { text: n.body; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px; wrap: word-wrap; overflow: elide; height: 72px; }
                 if n.checklist: VerticalLayout {
@@ -370,6 +371,13 @@ export component NotesApp inherits Rectangle {
         icon: Icons.notes; title: "No notes yet"; hint: "Tap New to write a note or a checklist";
     }
 
+    // the Tiles look: every note a tile
+    property <bool> skin: TilesG.skin && root.width < root.height;
+    if root.skin: TileNotes {
+        width: root.width; height: root.height;
+        open(n) => { root.open-note(n); }
+        add() => { root.menu = true; }
+    }
     // the create menu: a text note or a checklist
     if root.menu: Rectangle {
         background: Theme.scrim.with-alpha(0.32);
@@ -377,7 +385,7 @@ export component NotesApp inherits Rectangle {
     }
     for opt[i] in [{ label: "Checklist", icon: Icons.check }, { label: "Text", icon: Icons.notes }]: Rectangle {
         x: root.width - self.width - 20px;
-        y: root.menu ? root.height - 24px - 56px - 12px - (i + 1) * 56px : root.height;
+        y: root.skin ? (root.menu ? 96px + i * 56px : 40px) : root.menu ? root.height - 24px - 56px - 12px - (i + 1) * 56px : root.height;
         width: ol.preferred-width + 72px; height: 48px; border-radius: 24px;
         opacity: root.menu ? 1 : 0;
         visible: self.opacity > 0;
@@ -401,6 +409,7 @@ export component NotesApp inherits Rectangle {
         }
     }
     Fab {
+        visible: !root.skin;
         x: root.width - self.width - 20px; y: root.height - self.height - 24px;
         icon: root.menu ? Icons.close : Icons.edit; label: root.menu ? "" : "New";
         clicked => { root.menu = !root.menu; }

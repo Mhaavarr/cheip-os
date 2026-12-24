@@ -2,29 +2,11 @@ import { Theme } from "theme.slint";
 import { Sys, Shell, Style, Clock, Weather, Audio, Cal, Notes, Phone, Msg, DetoxG, TilesG, TileItem } from "data.slint";
 import { Icon, Icons, AppIcon, RoundButton, PillButton, Field, BottomSheet, Slider, Segmented } from "components.slint";
 import { Wallpaper } from "screens.slint";
+import { Cg } from "cg.slint";
 
 // Tiles home: live tiles in place of the app icons. A tap does the job on
 // the tile itself (answer, play, start the timer); the app opens only for
 // more. Hold a tile to move, resize or remove it; sideways changes layout.
-
-// Collage: the five colours and the thin type
-global Cg {
-    // the themes of the prototype: five tile colours each, the ink that reads on each, and the background
-    out property <[string]> names: [@tr("Collage"), @tr("Coral"), @tr("Cobalt"), @tr("Mono"), @tr("Sun"), @tr("Glow"), @tr("Bubble"), @tr("Blocks"), @tr("Ink"), @tr("Midnight"), @tr("Candy"), @tr("Hills"), @tr("Frost"), @tr("Crystal"), @tr("Tinted"), @tr("Smoke")];
-    out property <[[color]]> pals: [[#161617, #ff6543, #ffffff, #b9c4ff, #d8f06a], [#161617, #ff6543, #ffffff, #ffc4b3, #ffd9cc], [#0a1152, #2b3fd0, #ffffff, #b9c8ff, #b9c8ff], [#161617, #161617, #ffffff, #cfcfd2, #ffffff], [#161410, #ff8a1f, #ffffff, #ffe07a, #ffffff], [#2b1636, #ff8fa8, #452653, #7a4dff, #f3e6ff], [#14505c, #ff8a5c, #ffffff, #bfe3e8, #ffd9a8], [#17345f, #e4572e, #ffffff, #9cc3e6, #f5b700], [#111111, #111111, #ffffff, #e4e4e4, #ffffff], [#2a2d33, #ffb59a, #1b1d21, #3a3d44, #ffb59a], [#5b4a8a, #ff8fab, #ffffff, #cfe6ff, #cdf0d6], [#4a2340, #93406a, #ffffff, #f6d3c4, #ffe2a8], [#163a47, #ff7a59, #ffffff, #cdeaf0, #ffe0b8], [#10303d, #2f9fb8, #ffffff, #d4f1f7, #fff0c2], [#3a2350, #ff7a8a, #ffffff, #e3d6ff, #cfeede], [#2b2b30, #ffb07a, #3a3a40, #55555c, #ffd7b0]];
-    out property <[[color]]> inks: [[#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #ffffff, #101010, #101010, #101010], [#ffffff, #ffffff, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #ffffff, #ffffff, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #ffffff, #101010, #101010, #101010], [#ffffff, #101010, #ffffff, #ffffff, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #ffffff, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #101010, #101010, #101010], [#ffffff, #101010, #ffffff, #ffffff, #101010]];
-    out property <[color]> backs: [#e3e3e6, #ebe4e1, #dde2f6, #e3e3e6, #ffd11f, #150b1e, #f3e9e1, #d9dee5, #f2f2f2, #000000, #fff1f4, #f7e8e1, #eef4f3, #f3f8fa, #f6f0f7, #141416];
-    out property <[bool]> always-dark: [false, false, false, false, false, true, false, false, false, true, false, false, false, false, false, true];
-    out property <[color]> pal: self.pals[TilesG.theme];
-    out property <[color]> ink: self.inks[TilesG.theme];
-    out property <string> font: "Inter Tight";
-    out property <bool> night: Theme.dark || self.always-dark[TilesG.theme];
-    out property <color> back: self.always-dark[TilesG.theme] ? self.backs[TilesG.theme] : Theme.dark ? #0c0c0d : self.backs[TilesG.theme];
-    out property <color> back-ink: self.night ? #ffffff : #101010;
-    // the chosen mode button and the small buttons
-    out property <color> chip: self.night ? #1d1d1f : #f4f4f5;
-    out property <color> chip-ink: self.night ? #ffffff : #101010;
-}
 
 component Round inherits Rectangle {
     in property <string> glyph;

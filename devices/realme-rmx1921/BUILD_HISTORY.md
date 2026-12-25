@@ -6,6 +6,7 @@ Workflow "realme XT build" in `Mhaavarr/cheip-os`; results are kept on the branc
 
 | Build | Date | Commit | Result | What |
 |---|---|---|---|---|
+| 103 | 2026-12-25 | `853685b` | success | radio board from the phone's own numbers, own computer password, script tests, audit and plan |
 | 102 | 2026-12-25 | `4ac9778` | success | Android: a window an app opens (permission page, file picker) is show… |
 | 101 | 2026-12-25 | `c62d06d` | success | realme-rmx1921: Android apps: the set up installs Waydroid, downloads… |
 | 100 | 2026-12-25 | `64b9c1b` | success | Tiles: the sixteen designs of the prototype for real: colours, glass,… |
@@ -38,3 +39,4 @@ Builds 1 to 81: 8 to 13 Dec 2026. Failed among them: 31 (`aa5695e`) and 60 (`96d
 | 100 | installed as a package; started |
 | 101 | system running, no failed service, no shell crash; Android set up |
 | 102 | started; Android permission page comes to the front; speed not measured |
+| 103 | package checked on a computer; not installed yet |

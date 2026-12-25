@@ -10,12 +10,51 @@ IMG=$W/images
 PRE=/etc/waydroid-extra/images
 REPORT=/var/log/cheip-android.txt
 LX="-P $W/lxc -n waydroid"
+BUILT=1798205400   # 25/12/2026: a clock before this is wrong
 
 # Android's own commands without Java and Python
 acmd() { t=$1; shift; timeout "$t" lxc-attach $LX --clear-env -- /system/bin/cmd "$@"; }
 booted() { [ "$(timeout 8 lxc-attach $LX --clear-env -- /system/bin/getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')" = 1 ]; }
 # end of the setup, with the reason for the shell to show
 fail() { echo "cheip-why $1" >> $P.log; echo "cheip-exit 1" >> $P.log; echo "$(date) setup: $1" >> $REPORT; exit 1; }
+
+# what to ask apk for. Waydroid wants an "xclip"; two packages offer one, and
+# apk picked wl-clipboard-x11, which conflicts with itself (25/12): then the
+# real xclip is named too. Only a simulation, nothing is installed here
+pick_set() {
+	for SET in "waydroid" "waydroid xclip" "waydroid xclip !wl-clipboard-x11"; do
+		apk add --simulate $SET > $P.sim 2>&1 && return 0
+		cat $P.sim >> $P.log
+	done
+	return 1
+}
+
+# A phone that starts without its clock is in 1970: every secure download
+# fails there. Earlier than this script was made is surely wrong: the time
+# comes from the package server, and is kept for the next starts
+fix_clock() {
+	[ "$(date +%s)" -lt $BUILT ] || return 0
+	python3 - $BUILT >> $P.log 2>&1 <<'PY'
+import email.utils, http.client, sys, time
+for host in ("cdn.alpinelinux.org", "mirror.nura.eco", "dl-cdn.alpinelinux.org"):
+    try:
+        c = http.client.HTTPConnection(host, timeout=15)
+        c.request("HEAD", "/")
+        r = c.getresponse()
+        t = email.utils.parsedate_to_datetime(r.getheader("Date")).timestamp() + int(r.getheader("Age") or 0)
+        if t < int(sys.argv[1]):
+            print("clock:", host, "is behind too"); continue
+        time.clock_settime(time.CLOCK_REALTIME, t)
+        print("clock set from", host, time.ctime())
+        sys.exit(0)
+    except Exception as e:
+        print("clock:", host, e)
+sys.exit(1)
+PY
+	[ $? = 0 ] || return 1
+	/usr/libexec/cheip/cheip-rtc save force >> $P.log 2>&1
+	return 0
+}
 
 install_waydroid() {
 	command -v waydroid >/dev/null 2>&1 && return 0
@@ -26,13 +65,13 @@ install_waydroid() {
 		sleep 5
 	done
 	# only additions: it must never take away or swap a part of the phone
-	apk add --simulate waydroid > $P.sim 2>&1 || { cat $P.sim >> $P.log; fail "Waydroid does not fit this system version"; }
+	pick_set || fail "Waydroid does not fit this system version"
 	cat $P.sim >> $P.log
 	if grep -qiE "purging|downgrading|(upgrading|replacing|reinstalling) (linux-|cheip-|device-|systemd|mesa|firmware-)" $P.sim; then
 		fail "Stopped: it would change other parts of the system"
 	fi
 	for try in 1 2 3; do
-		nice -n 10 apk add waydroid >> $P.log 2>&1 && break
+		nice -n 10 apk add $SET >> $P.log 2>&1 && break
 		sleep 5
 	done
 	command -v waydroid >/dev/null 2>&1 || fail "Waydroid could not be installed. Check the Wi-Fi and try again"
@@ -113,6 +152,7 @@ setup() {
 	[ -e /dev/binder ] || [ -e /dev/binderfs ] || fail "This kernel has no Android support"
 	[ "$(df -Pk /var/lib | awk 'NR==2 {print $4}')" -ge 6000000 ] || fail "Needs 6 GB of free space"
 	install_waydroid
+	fix_clock || fail "The clock is wrong. Set date and time in Settings, then try again"
 	C=$W/cache_http; N=$W/images.new
 	mkdir -p $C $N $IMG
 	for kind in system vendor; do
@@ -192,6 +232,11 @@ setup)
 	: > $P.log
 	exec systemd-run --quiet --collect --unit=cheip-android-setup "$0" setup-run ;;
 setup-run) setup ;;
+fits)
+	# for the owner's check: would it install? Changes nothing
+	P=/run/cheip-android-fits; : > $P.log
+	apk update >/dev/null 2>&1
+	if pick_set; then echo "fits: $SET"; grep -vE "Installing" $P.sim; echo "$(grep -c Installing $P.sim) new packages"; else echo "does not fit"; cat $P.log; exit 1; fi ;;
 start)
 	command -v waydroid >/dev/null 2>&1 && [ -s $W/waydroid.cfg ] || { echo "Android is not set up" >&2; exit 1; }
 	share_folders

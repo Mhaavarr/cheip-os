@@ -58,6 +58,7 @@ fn main() {
         }
         let Ok(e) = rx.recv_timeout(Duration::from_millis(200)) else { continue };
         match e {
+            ToUi::AppId { id, app_id } => eprintln!("window {id} is {app_id:?}"),
             ToUi::Opened { id, app_id, title } => {
                 eprintln!("opened {id} app_id={app_id:?} title={title:?}");
                 id_shown = Some(id);

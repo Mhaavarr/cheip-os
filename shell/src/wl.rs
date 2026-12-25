@@ -101,6 +101,9 @@ pub enum ToUi {
     Scene { id: u32, layers: Vec<Layer> },
     /// A new window (an app's main window)
     Opened { id: u32, app_id: String, title: String },
+    /// The window says which app it is: only after Opened, the request that
+    /// makes a window comes before the one that names it
+    AppId { id: u32, app_id: String },
     Title { id: u32, title: String },
     /// A new picture of the window: RGBA, premultiplied, w x h pixels, in
     /// the buffer type the shell's image takes (no copy on the UI side)
@@ -503,6 +506,9 @@ impl XdgShellHandler for State {
             with_states(surface.wl_surface(), |s| {
                 smithay::wayland::compositor::send_surface_state(surface.wl_surface(), s, 1, Transform::Normal);
             });
+        }
+        if let Some(id) = self.wins.iter().find(|w| w.top == surface).map(|w| w.id) {
+            (self.ui)(ToUi::AppId { id, app_id });
         }
     }
     fn toplevel_destroyed(&mut self, surface: ToplevelSurface) {
@@ -1182,6 +1188,14 @@ impl State {
                 self.last_layout.clear();
                 if let Some(w) = id.and_then(|id| self.wins.iter_mut().find(|w| w.id == id)) {
                     w.dirty = true;
+                    // keys (Back among them) go to the window on screen, not
+                    // to the last one made
+                    let s = w.top.wl_surface().clone();
+                    if let Some(k) = self.seat.get_keyboard() {
+                        if k.current_focus().as_ref() != Some(&s) {
+                            k.set_focus(self, Some(s), SERIAL_COUNTER.next_serial());
+                        }
+                    }
                 }
             }
         }

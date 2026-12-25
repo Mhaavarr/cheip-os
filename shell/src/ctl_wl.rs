@@ -27,6 +27,24 @@ struct Wl {
     pending: Option<String>,
     shown: Option<u32>,
     android_shown: bool,
+    /// Android windows opened by the app on screen, the newest last: its
+    /// permission page, a file picker, another app (window, package)
+    over: Vec<(u32, String)>,
+}
+
+/// The package of an Android window that may cover the app on screen. Not the
+/// parts of Android that are never an answer to a tap in the app
+fn android_page(app_id: &str) -> Option<&str> {
+    const NEVER: [&str; 5] = ["launcher", "trebuchet", "systemui", "inputmethod", "setupwizard"];
+    let pkg = app_id.strip_prefix("waydroid.")?;
+    (pkg.contains('.') || pkg == "android").then_some(())?;
+    let low = pkg.to_lowercase();
+    (!NEVER.iter().any(|n| low.contains(n))).then_some(pkg)
+}
+
+/// Android's own pages that can be closed from outside without harm
+fn android_page_closable(pkg: &str) -> bool {
+    ["com.android.settings", "com.android.documentsui", "com.android.packageinstaller", "com.android.permissioncontroller"].contains(&pkg)
 }
 
 thread_local! {
@@ -431,6 +449,29 @@ fn on_event(ui: &AppWindow, ev: ToUi) {
                 });
             }
         }
+        // Android opened another window while one of its apps is on screen: it
+        // goes on top. "Grant permission" in VLC opens a page of Android's
+        // Settings; nothing showed it, and the app looked stuck (25/12)
+        ToUi::AppId { id, app_id } => {
+            let Some(pkg) = android_page(&app_id).map(String::from) else { return };
+            let current = g.get_app_id().to_string();
+            let top = WL.with(|w| {
+                let mut w = w.borrow_mut();
+                let first = w.windows.get(&current).copied();
+                if !g.get_app_open() || !w.android_shown || first.is_none() || first == Some(id) {
+                    return false;
+                }
+                w.windows.entry(pkg.clone()).or_insert(id);
+                w.over.retain(|(o, _)| *o != id);
+                w.over.push((id, pkg.clone()));
+                w.shown = Some(id);
+                true
+            });
+            if top {
+                eprintln!("android: {pkg} over {current}");
+                send(ToWl::Show(Some(id)));
+            }
+        }
         ToUi::Scene { id, layers } => {
             let shown = WL.with(|x| x.borrow().shown);
             let visible = shown == Some(id) && g.get_app_open();
@@ -610,12 +651,22 @@ fn on_event(ui: &AppWindow, ev: ToUi) {
             WL.with(|w| {
                 let mut w = w.borrow_mut();
                 w.windows.retain(|_, v| *v != id);
+                w.over.retain(|(o, _)| *o != id);
                 if w.shown == Some(id) {
-                    w.shown = None;
+                    // the page over an Android app closed: what was under it
+                    let under = if w.android_shown && g.get_app_open() {
+                        w.over.last().map(|(o, _)| *o).or_else(|| w.windows.get(g.get_app_id().as_str()).copied())
+                    } else {
+                        None
+                    };
+                    w.shown = under;
                     was_shown = true;
                 }
             });
-            if was_shown {
+            let under = WL.with(|w| w.borrow().shown);
+            if was_shown && under.is_some() {
+                send(ToWl::Show(under));
+            } else if was_shown {
                 g.set_wl_has_frame(false);
                 if g.get_app_open() {
                     g.invoke_close_app();
@@ -657,6 +708,12 @@ pub fn open(ui: &AppWindow, app: &str, android: bool) {
             }
             stop_android_apps(others, false);
         }
+    }
+    // pages left open over an Android app: closed, or a second tap on the
+    // same button would find them open already and make no new window
+    let left: Vec<String> = WL.with(|w| std::mem::take(&mut w.borrow_mut().over)).into_iter().map(|(_, p)| p).filter(|p| p != app && android_page_closable(p)).collect();
+    if !left.is_empty() {
+        stop_android_apps(left, false);
     }
     g.set_wl_app(true);
     g.set_wl_has_frame(false);
@@ -1670,5 +1727,22 @@ fn touch_hook(kind: i32, slot: i32, x: f32, y: f32) {
             }
         }
         _ => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn android_pages() {
+        assert_eq!(android_page("waydroid.com.android.settings"), Some("com.android.settings"));
+        assert_eq!(android_page("waydroid.com.android.permissioncontroller"), Some("com.android.permissioncontroller"));
+        assert_eq!(android_page("waydroid.org.videolan.vlc"), Some("org.videolan.vlc"));
+        assert_eq!(android_page("waydroid.android"), Some("android"));
+        for never in ["waydroid.com.android.launcher3", "waydroid.com.android.systemui", "waydroid.com.android.inputmethod.latin", "Waydroid", "waydroid.", "org.gnome.Console", ""] {
+            assert_eq!(android_page(never), None, "{never}");
+        }
+        assert!(!android_page_closable("android") && !android_page_closable("org.videolan.vlc"));
     }
 }

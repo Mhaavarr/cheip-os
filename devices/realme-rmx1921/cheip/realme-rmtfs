@@ -1,0 +1,49 @@
+#!/bin/sh
+# realme XT: starts the modem's storage server (rmtfs-realme, read-only) with
+# what THIS phone needs. Nothing here belongs to one phone:
+#   radio board   which entry of the phone's own NV backup the modem gets. The
+#                 stock system picks it by project, modem and operator number,
+#                 which the bootloader leaves in shared memory
+#   build id      from the stock Android on the phone, if it is still there
+# A phone whose numbers are not in the list gets no NV backup: Wi-Fi works,
+# the SIM may not. Better than another region's radio settings.
+# By hand: /etc/cheip/rf-board holds a board number, /etc/cheip/realme-nv.env
+# the values of older installations (RMTFS_REALME_*).
+R=${CHEIP_ROOT:-}
+S=$R/run/cheip-radio
+num() { cat "$1" 2>/dev/null | tr -cd 0-9; }
+
+modprobe oppo-project 2>/dev/null
+prj=$(num "$R/proc/oppoVersion/prjName")
+modem=$(num "$R/proc/oppoVersion/modemType")
+oper=$(num "$R/proc/oppoVersion/operatorName")
+
+board="" why=""
+if [ -s "$R/etc/cheip/rf-board" ]; then
+	board=$(num "$R/etc/cheip/rf-board"); why="chosen by hand"
+else
+	case "$prj/$modem/$oper" in
+	# W_G_L_19651: seen on a phone (stock ro.rf_version), calls and data work
+	19651/11/31) board=27; why="known phone" ;;
+	# set up by hand before this script: as it was
+	*) [ -s "$R/etc/cheip/realme-nv.env" ] && { board=27; why="older installation"; } ;;
+	esac
+fi
+
+# the stock build id, one of the optional values
+if [ -n "$board" ] && [ -z "${RMTFS_REALME_FULL_ID:-}" ]; then
+	for f in "$R"/run/msm-firmware-loader/mnt/*/build.prop "$R"/run/msm-firmware-loader/mnt/*/system/build.prop; do
+		id=$(sed -n 's/^ro\.build\.display\.full_id=\(RMX[A-Za-z0-9_.]*\)$/\1/p' "$f" 2>/dev/null | head -n 1)
+		[ -n "$id" ] && { export RMTFS_REALME_FULL_ID="$id"; break; }
+	done
+fi
+
+# for Settings and the phone check: no serial number, no IMEI
+{
+	echo "project=${prj:-unknown} modem=${modem:-unknown} operator=${oper:-unknown}"
+	echo "board=${board:-none} (${why:-this phone is not in the list yet})"
+	echo "buildid=$([ -n "${RMTFS_REALME_FULL_ID:-}" ] && echo yes || echo no) serial=$([ -n "${RMTFS_REALME_SERIAL:-}" ] && echo yes || echo no) svn=$([ -n "${RMTFS_REALME_SVN:-}" ] && echo yes || echo no)"
+} > "$S" 2>/dev/null
+echo "realme-rmtfs: $(tr '\n' ' ' < "$S" 2>/dev/null)"
+
+exec "$R/usr/bin/rmtfs-realme" -r -P -s ${board:+-R "$board"}

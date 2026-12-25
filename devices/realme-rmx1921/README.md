@@ -1,13 +1,16 @@
 # realme XT (`realme-rmx1921`)
 
-**Work in progress: not usable yet.**
+**Work in progress, tested on one phone. Not ready for other owners: see
+[COMMUNITY.md](COMMUNITY.md).** What works today: [FEATURE_MATRIX.md](FEATURE_MATRIX.md).
 
 RMX1921, project 19651. Snapdragon 712 (SDM710 family, PM660 + PM660A),
 4-8 GB RAM, 6.4" 1080x2340 Samsung AMS641RW01 AMOLED (DSI command mode),
 Synaptics S3706 touch, WCD934x audio with a TFA98xx speaker amplifier,
 UFS storage and a microSD slot.
 
-## Where it stands
+## How the hardware was brought up (first days, 8 Dec 2026)
+
+History and technical notes; the current state is in the feature matrix.
 
 | Step | State |
 |---|---|
@@ -61,7 +64,8 @@ sparse image that fastboot writes as it is.
     fastboot reboot
 
 The CI boot image boots the installed system: `ssh user@172.16.42.1`
-(password set by the build: `cheip`, change it). For the initramfs debug
+(password set by the build: `cheip`; make your own in Settings, Connected
+devices, Computer password). For the initramfs debug
 shell (telnet 172.16.42.1), add `pmos.debug-shell` to the kernel command
 line. A new kernel brings new modules: flash the rootfs of the same run too. Force restart: unplug USB, hold Volume Down +
 Power for about 30 s.
@@ -86,6 +90,4 @@ Device" driver, not the Google ADB one, to get the USB network.
   verification disabled (`fastboot --disable-verity --disable-verification
   flash vbmeta vbmeta.img`), or the bootloader reports "the current image
   have been destroyed".
-- No UFS or SD controller in `sdm670.dtsi` yet: the first boots stop in
-  the initramfs (`pmos.debug-shell`) with USB networking.
 - No vendor files in this folder: firmware stays on the phone.

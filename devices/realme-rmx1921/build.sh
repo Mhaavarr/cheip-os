@@ -19,6 +19,9 @@ mkdir -p "$CHEIP_OUT"
 
 note() { echo "::notice::$*"; }
 
+# the phone scripts first: a broken one should not cost an hour
+sh "$DEVICE_DIR/tests/run.sh"
+
 yes "" | pmbootstrap init >/dev/null 2>&1 || true
 APORTS="$(pmbootstrap config aports)"
 WORK="$(pmbootstrap config work)"

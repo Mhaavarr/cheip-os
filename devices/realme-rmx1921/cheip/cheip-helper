@@ -18,6 +18,18 @@ airplane)
 	off) rfkill unblock all ;;
 	*) exit 2 ;;
 	esac ;;
+password)
+	# Settings > Connected devices > Computer password: a new one for the
+	# login over the cable (SSH), printed once for the screen. Every image
+	# starts with the same one ("cheip")
+	[ "${2:-}" = new ] || exit 2
+	# no letters or numbers that look alike
+	p=$(tr -dc 'abcdefghjkmnpqrstuvwxyz23456789' < /dev/urandom | head -c 12)
+	[ ${#p} = 12 ] || exit 1
+	p=$(echo "$p" | sed 's/\(....\)\(....\)\(....\)/\1-\2-\3/')
+	echo "user:$p" | chpasswd >/dev/null 2>&1 || exit 1
+	mkdir -p /var/lib/cheip; : > /var/lib/cheip/own-password
+	echo "$p" ;;
 usb)
 	# USB modes (Settings > Connected devices): File transfer and USB
 	# debugging, both off = charging only

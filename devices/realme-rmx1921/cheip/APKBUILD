@@ -38,6 +38,7 @@ source="
 	cheip-modem.service
 	cheip-sim-session
 	rmtfs-realme
+	realme-rmtfs
 	81voltd
 	81voltd.service
 	rmtfs-realme.conf
@@ -89,6 +90,7 @@ package() {
 	install -Dm644 "$srcdir"/cheip-modem.service "$pkgdir"/usr/lib/systemd/system/cheip-modem.service
 	# the modem gets its IMEI backup from rmtfs-realme, and VoLTE from 81voltd
 	install -Dm755 "$srcdir"/rmtfs-realme "$pkgdir"/usr/bin/rmtfs-realme
+	install -Dm755 "$srcdir"/realme-rmtfs "$pkgdir"/usr/libexec/cheip/realme-rmtfs
 	install -Dm644 "$srcdir"/rmtfs-realme.conf "$pkgdir"/usr/lib/systemd/system/rmtfs.service.d/zz-realme-nv.conf
 	install -Dm755 "$srcdir"/81voltd "$pkgdir"/usr/bin/81voltd
 	install -Dm644 "$srcdir"/81voltd.service "$pkgdir"/usr/lib/systemd/system/81voltd.service

@@ -48,6 +48,9 @@ pub fn demo_networks(ui: &AppWindow, nets: Vec<sys::WifiNet>) {
 
 thread_local! {
     static STACK: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// the computer password just made, until the page is left
+    static NEW_PASS: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+    static PASS_ARMED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static ERASE_ARMED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static BUILD_TAPS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
     static WIN_ARMED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -576,6 +579,18 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
                     "Network and SSH over the cable, for the PC tools"
                 };
                 v.push(sw("usb:debug", "USB debugging", sub, debug));
+                // the login over the cable: the same on every phone until the
+                // owner makes a new one, shown here and nowhere else
+                if debug {
+                    let own = std::path::Path::new("/var/lib/cheip/own-password").exists();
+                    let sub = match NEW_PASS.with(|p| p.borrow().clone()) {
+                        Some(p) => format!("{p}   Write it down: it is shown only now"),
+                        None if PASS_ARMED.with(|a| a.get()) => "Tap again: the old password stops working".into(),
+                        None if own => "Your own. Tap to make a new one".into(),
+                        None => "Still the standard one, the same on every phone. Tap to make your own".into(),
+                    };
+                    v.push(act("act:newpass", "Computer password", &sub, i.get_lock_f()));
+                }
             }
             ("Connected devices".into(), v)
         }
@@ -1085,6 +1100,8 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
         STACK.with(|k| {
             k.borrow_mut().pop();
         });
+        NEW_PASS.with(|p| *p.borrow_mut() = None);
+        PASS_ARMED.with(|a| a.set(false));
         show(&ui, &s);
     }));
     s.on_row_clicked(with!(ui, st, |ui, s, key| {
@@ -1182,6 +1199,24 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
                 drop(s);
                 bt_tap(&ui, mac);
             }
+        } else if key == "act:newpass" {
+            // two taps: the PC tools ask for the new password from then on
+            if !PASS_ARMED.with(|a| a.replace(!a.get())) {
+                NEW_PASS.with(|p| *p.borrow_mut() = None);
+                show(&ui, &s);
+                return;
+            }
+            crate::bg(|| {
+                let new = crate::system::helper_out(&["password", "new"]).map(|p| p.trim().to_string()).filter(|p| p.len() == 14);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = crate::controller::ui_handle() else { return };
+                    if new.is_none() {
+                        toast(&ui, "Could not make a new password. The old one still works");
+                    }
+                    NEW_PASS.with(|p| *p.borrow_mut() = new);
+                    refresh(&ui);
+                });
+            });
         } else if key == "act:btforget" {
             BT_FORGET.with(|f| f.set(!f.get()));
             show(&ui, &s);

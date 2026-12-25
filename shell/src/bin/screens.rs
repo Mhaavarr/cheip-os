@@ -219,6 +219,24 @@ fn main() {
         t.invoke_set_style("theme".into(), std::env::var("CHEIP_THEME").ok().and_then(|v| v.parse().ok()).unwrap_or(0));
         if std::env::var("CHEIP_LIGHT").is_ok() { t.invoke_set_mode(1); }
         ctx.advance(1200);
+        // CHEIP_HOMES=1: the home of the sixteen designs, morning, work and night
+        if std::env::var("CHEIP_HOMES").is_ok() {
+            shell.invoke_unlock();
+            ctx.advance(900);
+            if t.get_choosing() { ctx.shot("choose"); }
+            t.set_choosing(false);
+            for n in 0..16 {
+                t.invoke_set_style("theme".into(), n);
+                for m in 0..3 {
+                    t.invoke_set_mode(m);
+                    ctx.advance(900);
+                    ctx.shot(&format!("h-{n:02}-{m}"));
+                }
+            }
+            return;
+        }
+        let first = t.get_choosing();
+        t.set_choosing(false);
         ctx.shot("p-lock");
         au.set_active(true);
         au.set_playing(true);
@@ -233,6 +251,12 @@ fn main() {
         shell.invoke_unlock();
         ctx.advance(900);
         ctx.shot("p-home");
+        if first {
+            t.set_choosing(true);
+            ctx.advance(300);
+            ctx.shot("p-choose");
+            t.set_choosing(false);
+        }
         shell.set_controls_open(true);
         ctx.advance(800);
         ctx.shot("p-panel");

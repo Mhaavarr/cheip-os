@@ -2,6 +2,7 @@ import { Theme } from "theme.slint";
 import { Shell, Clock, TilesG } from "data.slint";
 import { Icon, Icons, StatusBar } from "components.slint";
 import { Cg, PTile, PText, PRound, PHead, PTabs } from "cg.slint";
+import { Dz } from "dz.slint";
 import { TimePicker, CityPicker } from "clock.slint";
 
 component PSwitch inherits Rectangle {
@@ -20,18 +21,18 @@ export component TileClock inherits Rectangle {
     property <length> foot: self.height - 84px;
     property <length> kw: (self.width - 44px) / 3;
     StatusBar { y: 0; width: parent.width; }
-    PHead { y: 32px; width: parent.width; title: Clock.tab == 0 ? @tr("Alarm") : Clock.tab == 1 ? @tr("World clock") : Clock.tab == 2 ? @tr("Timer") : @tr("Stopwatch");
+    PHead { dz: true; y: 32px; width: parent.width; title: Clock.tab == 0 ? @tr("Alarm") : Clock.tab == 1 ? @tr("World clock") : Clock.tab == 2 ? @tr("Timer") : @tr("Stopwatch");
         glyph: Clock.tab <= 1 ? Icons.plus : "";
         action => { if (Clock.tab == 0) { tp.picking-min = false; root.picking = true; } else { Clock.city-add(); } } }
 
     // alarms
-    if Clock.tab == 0 && Clock.alarms.length == 0: PTile { x: 14px; y: 96px; width: root.width - 28px; height: 110px; c: 2; PText { x: 18px; y: 18px; width: parent.width - 36px; wrap: word-wrap; text: @tr("No alarms. Tap here to add one."); font-size: 19px; color: parent.ink; } tap => { tp.picking-min = false; root.picking = true; } }
+    if Clock.tab == 0 && Clock.alarms.length == 0: PTile { x: 14px; y: 96px; width: root.width - 28px; height: 110px; c: 22; PText { x: 18px; y: 18px; width: parent.width - 36px; wrap: word-wrap; text: @tr("No alarms. Tap here to add one."); font-size: 19px; color: parent.ink; } tap => { tp.picking-min = false; root.picking = true; } }
     if Clock.tab == 0: Flickable {
         y: 96px; height: root.foot - self.y - 8px; content-height: al.preferred-height + 10px;
         al := VerticalLayout { padding-left: 14px; padding-right: 14px; spacing: 8px; alignment: start;
             for a[i] in Clock.alarms: at := PTile {
                 property <bool> more: root.open == a.id;
-                c: [0, 1, 2, 3, 4][mod(i, 5)]; height: self.more ? 178px : 116px;
+                c: [20, 21, 22, 23, 24][mod(i, 5)]; height: self.more ? 178px : 116px;
                 animate height { duration: 200ms; easing: Theme.ease; }
                 PText { x: 14px; y: 12px; width: parent.width - 96px; text: (a.label != "" ? a.label + ",  " : "") + a.days; font-size: 15px; color: parent.ink; }
                 PText { x: 13px; y: 40px; height: 66px; vertical-alignment: center; text: a.time; big: true; font-size: 56px; color: parent.ink; opacity: a.on ? 1 : 0.6; }
@@ -51,7 +52,7 @@ export component TileClock inherits Rectangle {
     // the world
     if Clock.tab == 1: Flickable {
         y: 96px; height: root.foot - self.y - 8px; content-height: Clock.cities.length * 104px;
-        for c[i] in Clock.cities: PTile { x: 14px; y: i * 104px; width: root.width - 28px; height: 96px; c: [1, 2, 3, 0, 4][mod(i, 5)];
+        for c[i] in Clock.cities: PTile { x: 14px; y: i * 104px; width: root.width - 28px; height: 96px; c: [21, 22, 23, 20, 24][mod(i, 5)];
             PText { x: 14px; y: 12px; width: parent.width - 28px; text: c.diff; color: parent.ink; }
             PText { x: 14px; y: 46px; height: 40px; vertical-alignment: center; width: parent.width * 0.55; text: c.city; big: true; font-size: 27px; color: parent.ink; }
             PText { x: parent.width - self.width - 14px; y: 24px; height: 62px; vertical-alignment: center; text: c.time; big: true; font-size: 54px; color: parent.ink; }
@@ -64,38 +65,38 @@ export component TileClock inherits Rectangle {
         pure function two(n: int) -> string { return (n < 10 ? "0" : "") + n; }
         property <length> kh: min(78px, (root.foot - 96px - 170px - 90px - 40px) / 4);
         property <length> ky: root.foot - 8px - 88px - 4 * (self.kh + 8px);
-        PTile { x: 14px; y: 96px; width: root.width - 28px; height: (tm.set ? tm.ky : root.foot - 96px) - 104px; c: tm.set ? 0 : 1; active: false;
-            if !tm.set: Rectangle { x: 0; width: parent.width * max(0, min(1, Clock.timer-progress)); background: Cg.pal[3]; }
+        PTile { x: 14px; y: 96px; width: root.width - 28px; height: (tm.set ? tm.ky : root.foot - 96px) - 104px; c: tm.set ? 20 : 21; active: false;
+            if !tm.set: Rectangle { x: 0; width: parent.width * max(0, min(1, Clock.timer-progress)); background: Dz.collage ? Cg.pal[3] : Dz.l.soft; }
             PText { x: 16px; y: 14px; text: tm.set ? @tr("Hours, minutes, seconds") : Clock.timer-state == 1 ? @tr("Running") : Clock.timer-state == 2 ? @tr("Paused") : @tr("Time is up"); font-size: 16px; color: parent.ink; }
             PText { x: 14px; y: parent.height - 108px; width: parent.width - 28px; height: 100px; vertical-alignment: center; big: true; font-size: tm.set ? 66px : 92px; color: parent.ink;
                 text: tm.set ? tm.two(floor(tm.v / 10000)) + ":" + tm.two(mod(floor(tm.v / 100), 100)) + ":" + tm.two(mod(tm.v, 100)) : Clock.timer-label; } }
         if tm.set: Rectangle {
             for k[i] in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0", "⌫"]: PTile {
-                x: 14px + mod(i, 3) * (root.kw + 8px); y: tm.ky + floor(i / 3) * (tm.kh + 8px); width: root.kw; height: tm.kh; c: i == 9 || i == 11 ? 3 : 2;
+                x: 14px + mod(i, 3) * (root.kw + 8px); y: tm.ky + floor(i / 3) * (tm.kh + 8px); width: root.kw; height: tm.kh; c: i == 9 || i == 11 ? 23 : 22;
                 if k == "⌫": Icon { d: Icons.backspace; size: 26px; tint: parent.ink; }
                 if k != "⌫": PText { text: k; big: true; font-size: 33px; color: parent.ink; }
                 tap => { if (k == "⌫") { Clock.timer-input = floor(tm.v / 10) == 0 ? "" : "" + floor(tm.v / 10); } else if (Clock.timer-input.character-count + k.character-count <= 6 && !(Clock.timer-input == "" && k != "1" && i >= 9)) { Clock.timer-input += k; } }
                 held => { if (k == "⌫") { Clock.timer-input = ""; } } }
-            PTile { x: 14px; y: root.foot - 88px; width: root.width - 28px; height: 80px; c: 1; opacity: tm.v > 0 ? 1 : 0.55; PText { text: @tr("Start"); font-size: 22px; color: parent.ink; } tap => { if (tm.v > 0) { Clock.timer-start(); } } } }
+            PTile { x: 14px; y: root.foot - 88px; width: root.width - 28px; height: 80px; c: Dz.collage ? 21 : 30; opacity: tm.v > 0 ? 1 : 0.55; PText { text: @tr("Start"); font-size: 22px; color: parent.ink; } tap => { if (tm.v > 0) { Clock.timer-start(); } } } }
         if !tm.set: Rectangle {
-            PTile { x: 14px; y: root.foot - 96px; width: root.kw; height: 88px; c: 2; Icon { d: Icons.close; size: 28px; tint: parent.ink; } tap => { Clock.timer-reset(); } }
-            PTile { x: 22px + root.kw; y: root.foot - 96px; width: root.kw; height: 88px; c: 4; Icon { d: Clock.timer-state == 1 ? Icons.pause-f : Icons.play-f; size: 32px; tint: parent.ink; } tap => { if (Clock.timer-state == 1) { Clock.timer-pause(); } else { Clock.timer-resume(); } } }
-            PTile { x: 30px + 2 * root.kw; y: root.foot - 96px; width: root.kw; height: 88px; c: 2; PText { text: "+1:00"; font-size: 20px; color: parent.ink; } tap => { Clock.timer-plus(); } } }
+            PTile { x: 14px; y: root.foot - 96px; width: root.kw; height: 88px; c: 22; Icon { d: Icons.close; size: 28px; tint: parent.ink; } tap => { Clock.timer-reset(); } }
+            PTile { x: 22px + root.kw; y: root.foot - 96px; width: root.kw; height: 88px; c: Dz.collage ? 24 : 30; Icon { d: Clock.timer-state == 1 ? Icons.pause-f : Icons.play-f; size: 32px; tint: parent.ink; } tap => { if (Clock.timer-state == 1) { Clock.timer-pause(); } else { Clock.timer-resume(); } } }
+            PTile { x: 30px + 2 * root.kw; y: root.foot - 96px; width: root.kw; height: 88px; c: 22; PText { text: "+1:00"; font-size: 20px; color: parent.ink; } tap => { Clock.timer-plus(); } } }
     }
     // the stopwatch
     if Clock.tab == 3: Rectangle {
-        PTile { x: 14px; y: 96px; width: root.width - 28px; height: 190px; c: Clock.sw-running ? 4 : 0; active: false;
+        PTile { x: 14px; y: 96px; width: root.width - 28px; height: 190px; c: Clock.sw-running ? 24 : 20; active: false;
             PText { x: 16px; y: 14px; text: Clock.sw-running ? @tr("Running") : @tr("Stopped"); font-size: 16px; color: parent.ink; }
             PText { x: 14px; y: parent.height - 104px; height: 96px; width: parent.width - 28px; vertical-alignment: center; text: Clock.sw-label; big: true; font-size: 82px; color: parent.ink; } }
         Flickable { y: 294px; height: root.foot - 104px - self.y; content-height: Clock.laps.length * 62px;
-            for l[i] in Clock.laps: PTile { x: 14px; y: i * 62px; width: root.width - 28px; height: 54px; c: 2; active: false;
+            for l[i] in Clock.laps: PTile { x: 14px; y: i * 62px; width: root.width - 28px; height: 54px; c: 22; active: false;
                 PText { x: 16px; height: parent.height; vertical-alignment: center; text: @tr("Lap {}", l.n); font-size: 16px; color: parent.ink; }
                 PText { x: parent.width * 0.35; height: parent.height; vertical-alignment: center; text: l.lap; big: true; font-size: 24px; color: parent.ink; }
                 PText { x: parent.width - self.width - 16px; height: parent.height; vertical-alignment: center; text: l.total; font-size: 16px; color: parent.ink; } } }
-        PTile { x: 14px; y: root.foot - 96px; width: root.kw; height: 88px; c: 2; PText { text: Clock.sw-running ? @tr("Lap") : @tr("Reset"); font-size: 20px; color: parent.ink; } tap => { if (Clock.sw-running) { Clock.sw-lap(); } else { Clock.sw-reset(); } } }
-        PTile { x: 22px + root.kw; y: root.foot - 96px; width: root.width - self.x - 14px; height: 88px; c: 1; Icon { d: Clock.sw-running ? Icons.pause-f : Icons.play-f; size: 34px; tint: parent.ink; } tap => { Clock.sw-toggle(); } }
+        PTile { x: 14px; y: root.foot - 96px; width: root.kw; height: 88px; c: 22; PText { text: Clock.sw-running ? @tr("Lap") : @tr("Reset"); font-size: 20px; color: parent.ink; } tap => { if (Clock.sw-running) { Clock.sw-lap(); } else { Clock.sw-reset(); } } }
+        PTile { x: 22px + root.kw; y: root.foot - 96px; width: root.width - self.x - 14px; height: 88px; c: Dz.collage ? 21 : 30; Icon { d: Clock.sw-running ? Icons.pause-f : Icons.play-f; size: 34px; tint: parent.ink; } tap => { Clock.sw-toggle(); } }
     }
-    PTabs { x: 14px; y: root.foot; width: root.width - 28px; items: [@tr("Alarm"), @tr("Timer"), @tr("Stop"), @tr("World")];
+    PTabs { dz: true; x: 14px; y: root.foot; width: root.width - 28px; items: [@tr("Alarm"), @tr("Timer"), @tr("Stop"), @tr("World")];
         selected: Clock.tab == 0 ? 0 : Clock.tab == 2 ? 1 : Clock.tab == 3 ? 2 : 3; picked(i) => { Clock.tab = i == 0 ? 0 : i == 1 ? 2 : i == 2 ? 3 : 1; } }
 
     if Clock.city-picking && Clock.city-mode != 2: CityPicker { }

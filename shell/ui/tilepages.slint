@@ -2,6 +2,7 @@ import { Theme } from "theme.slint";
 import { Sys, Shell, Settings, Clock, Weather, Audio, Music, Calc, Phone, Msg, Notes, TilesG, NotifItem, CallRow, ContactRow, ScreenId, NoteItem } from "data.slint";
 import { Icon, Icons, StatusBar } from "components.slint";
 import { Cg, PTile, PText, PRound, PHead, PTabs, PFace } from "cg.slint";
+import { Dz } from "dz.slint";
 
 // The pages of the Tiles prototype: the data and the actions are the ones of
 // the normal apps, only the look is different.
@@ -101,7 +102,7 @@ export component TilePanel inherits Rectangle {
         y: root.qy + (self.big ? 0px : (root.full ? 78px : 90px) + 5px + floor(self.j / 4) * (root.th + 5px));
         width: self.big ? root.bw : root.sw;
         height: self.big ? (root.full ? 78px : 90px) : root.th;
-        property <int> k: [1, 3, 4, 1, 3, 4][mod(i, 6)];
+        property <int> k: Dz.collage ? [1, 3, 4, 1, 3, 4][mod(i, 6)] : 30;
         c: self.k;
         background: self.down ? Theme.container-highest : t.on ? self.paper : Theme.container;
         property <color> fg: t.on ? self.ink : Theme.on-surface;
@@ -120,7 +121,7 @@ export component TilePanel inherits Rectangle {
         moved(v) => { Sys.media-volume = v; Sys.media-volume-changed(v); }
     }
     if root.media: PTile {
-        x: 16px; y: root.cy; width: root.w; height: 74px; c: 2;
+        x: 16px; y: root.cy; width: root.w; height: 74px; c: 22;
         PText { x: 16px; y: 14px; width: parent.width - 170px; text: Audio.buffering ? @tr("Connecting") : Audio.playing ? @tr("Playing") : @tr("Paused"); color: parent.ink; }
         PText { x: 16px; y: 33px; width: parent.width - 170px; text: Audio.title; font-size: 20px; letter-spacing: -0.5px; color: parent.ink; }
         PRound { x: parent.width - (Audio.live ? 60px : 112px); y: 14px; size: 46px; glyph: Audio.playing ? Icons.pause-f : Icons.play-f; fill: parent.ink; tint: parent.paper; tap => { Audio.toggle(); } }
@@ -128,7 +129,7 @@ export component TilePanel inherits Rectangle {
         tap => { Shell.controls-open = false; Audio.full = true; Shell.open-app(Audio.source == "Music" ? "music" : "radio", 40px, root.cy, 56px); }
     }
     if root.timing: PTile {
-        x: 16px; y: root.ty; width: root.w; height: 74px; c: 4;
+        x: 16px; y: root.ty; width: root.w; height: 74px; c: 24;
         PText { x: 16px; y: 12px; text: Clock.timer-state == 2 ? @tr("Timer paused") : @tr("Timer"); color: parent.ink; }
         PText { x: 15px; y: 28px; height: 36px; text: Clock.timer-label; big: true; font-size: 32px; color: parent.ink; }
         PRound { x: parent.width - 112px; y: 14px; size: 46px; glyph: Clock.timer-state == 1 ? Icons.pause-f : Icons.play-f; fill: parent.ink; tint: parent.paper; tap => { if (Clock.timer-state == 1) { Clock.timer-pause(); } else { Clock.timer-resume(); } } }
@@ -160,7 +161,7 @@ export component TilePanel inherits Rectangle {
             property <length> dx: 0px;
             x: self.dx; y: i * (root.card + 5px); width: fl.width; height: root.card;
             opacity: 1 - min(0.8, abs(self.dx) / fl.width);
-            c: [2, 3, 4, 1][mod(i, 4)];
+            c: [22, 23, 24, 21][mod(i, 4)];
             active: false;
             PText { x: 14px; y: 12px; width: parent.width - 60px; text: a.app + (a.time != "" ? ", " + a.time : ""); color: parent.ink; }
             PText { x: 14px; y: 34px; width: parent.width - 28px; height: 32px; vertical-alignment: center; text: a.text; font-size: 20px; letter-spacing: -0.4px; color: parent.ink; }
@@ -203,14 +204,14 @@ export component TileLockFace inherits Rectangle {
     in property <color> ink;
     callback open-card();
     callback open-media();
-    PText { y: 76px; width: parent.width; height: 130px; horizontal-alignment: center; vertical-alignment: center; text: Sys.time; big: true; font-size: 128px; color: root.ink; overflow: clip; }
+    PText { y: 76px; width: parent.width; height: 130px; horizontal-alignment: center; vertical-alignment: center; text: Sys.time; big: true; font-size: 128px; color: Dz.l.glow ? @linear-gradient(100deg, #ffffff 20%, Dz.l.pop 105%) : root.ink; overflow: clip; }
     PText { y: 214px; width: parent.width; horizontal-alignment: center; text: Sys.date; font-size: 18px; color: root.ink; }
     PText { y: 238px; width: parent.width; horizontal-alignment: center; font-size: 15px; color: root.ink.with-alpha(0.85);
         text: Weather.temp + (Weather.temp != "" && Clock.next-alarm != "" ? ",  " : "") + (Clock.next-alarm != "" ? @tr("alarm {}", Clock.next-alarm) : ""); }
     property <length> top: 284px;
     property <length> cards: root.top + (Audio.active ? 79px : 0px);
     if Audio.active: PTile {
-        x: 16px; y: root.top; width: parent.width - 32px; height: 74px; c: 1;
+        x: 16px; y: root.top; width: parent.width - 32px; height: 74px; c: 21;
         PText { x: 16px; y: 16px; width: parent.width - 140px; text: Audio.title; font-size: 18px; color: parent.ink; }
         PText { x: 16px; y: 39px; width: parent.width - 140px; text: Audio.playing ? Audio.sub : @tr("Paused"); color: parent.ink; }
         PRound { x: parent.width - (Audio.live ? 60px : 112px); y: 14px; size: 46px; glyph: Audio.playing ? Icons.pause-f : Icons.play-f; fill: parent.ink; tint: parent.paper; tap => { Audio.toggle(); } }
@@ -222,7 +223,7 @@ export component TileLockFace inherits Rectangle {
         y: root.cards; height: root.room * 79px;
         for a[i] in Sys.notifications: PTile {
             visible: i < root.room; active: i < root.room;
-            x: 16px; y: i * 79px; width: parent.width - 32px; height: 74px; c: [2, 3, 4][mod(i, 3)];
+            x: 16px; y: i * 79px; width: parent.width - 32px; height: 74px; c: [22, 23, 24][mod(i, 3)];
             PText { x: 16px; y: 13px; width: parent.width - 64px; text: a.app + (a.time != "" ? ", " + a.time : ""); color: parent.ink; }
             PText { x: 16px; y: 34px; width: parent.width - 32px; text: Sys.lock-notifs ? a.text : @tr("Unlock to see it"); font-size: 18px; color: parent.ink; }
             Icon { x: parent.width - 34px; y: 13px; d: a.glyph; size: 19px; tint: parent.ink; }
@@ -234,7 +235,7 @@ export component TileLockFace inherits Rectangle {
 
 // ---------- calculator ----------
 export component TileCalc inherits Rectangle {
-    background: Theme.surface;
+    background: Cg.back;
     TouchArea { }
     property <int> tab: 0;
     property <length> gap: 8px;
@@ -304,7 +305,7 @@ export component TileCalc inherits Rectangle {
 
 // ---------- phone: recent, contacts, keypad ----------
 export component TilePhone inherits Rectangle {
-    background: Theme.surface;
+    background: Cg.back;
     TouchArea { }
     callback person(ContactRow, bool);
     callback add();
@@ -314,7 +315,7 @@ export component TilePhone inherits Rectangle {
     StatusBar { y: 0; width: parent.width; }
     PHead { y: 32px; width: parent.width; title: Phone.tab == 0 ? @tr("Keypad") : Phone.tab == 1 ? @tr("Phone") : @tr("Contacts"); action => { root.add(); } }
     property <length> top: Phone.modem-ok ? 96px : 122px;
-    if !Phone.modem-ok: PText { x: 18px; y: 94px; width: parent.width - 36px; text: Phone.modem-label; color: Theme.on-surface-variant; }
+    if !Phone.modem-ok: PText { x: 18px; y: 94px; width: parent.width - 36px; text: Phone.modem-label; color: Cg.back-ink.with-alpha(0.7); }
 
     if Phone.tab == 1: Flickable {
         y: root.top; height: root.foot - self.y - 8px;
@@ -375,7 +376,7 @@ export component TilePhone inherits Rectangle {
 
 // ---------- messages: the conversations ----------
 export component TileThreads inherits Rectangle {
-    background: Theme.surface;
+    background: Cg.back;
     TouchArea { }
     callback write();
     callback find();
@@ -407,7 +408,7 @@ export component TileThreads inherits Rectangle {
 
 // ---------- notes: the first one wide ----------
 export component TileNotes inherits Rectangle {
-    background: Theme.surface;
+    background: Cg.back;
     TouchArea { }
     callback open(NoteItem);
     callback add();
@@ -443,7 +444,7 @@ export component TileNotes inherits Rectangle {
 
 // ---------- music: what is playing ----------
 export component TileNow inherits Rectangle {
-    background: Theme.surface;
+    background: Cg.back;
     TouchArea { }
     StatusBar { y: 0; width: parent.width; }
     property <length> w: self.width - 28px;
@@ -490,7 +491,7 @@ export component TileNow inherits Rectangle {
 
 // the songs, two in a row
 export component TileSongs inherits Rectangle {
-    background: Theme.surface;
+    background: Cg.back;
     TouchArea { }
     property <length> cw: (self.width - 36px) / 2;
     property <length> foot: Audio.active ? 104px : 0px;

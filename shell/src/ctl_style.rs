@@ -30,7 +30,10 @@ pub fn apply_from(ui: &AppWindow, st: &State) {
 }
 
 pub(crate) fn sync_dark_toggle(ui: &AppWindow, st: &mut State) {
-    let dark = is_dark(st.store.data.style.theme_mode) || st.store.data.style.scheme == crate::style::AMOLED;
+    let dark = match crate::ctl_tiles::collage(ui) {
+        Some(c) => c.dark,
+        None => is_dark(st.store.data.style.theme_mode) || st.store.data.style.scheme == crate::style::AMOLED,
+    };
     if let Some(t) = st.toggles.iter_mut().find(|t| t.id == "dark") {
         t.on = dark;
     }

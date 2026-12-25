@@ -3037,6 +3037,10 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
             s.store.data.style.theme_mode = if on { 0 } else { 1 };
             s.store.save();
             crate::ctl_style::apply_from(&ui, &s);
+            push_toggles(&ui, &s);
+            drop(s);
+            crate::ctl_tiles::dark_switch(&ui, on);
+            return;
         }
         if id.as_str() == "alarm" {
             drop(s);

@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
 import { TileLockFace } from "tilepages.slint";
+import { Dz } from "dz.slint";
 import { Sys, Shell, Settings, AppEntry, RecentItem, ScreenId, NotifItem, Style, Clock, Weather, Audio, Cal, Notes, DetoxG, TilesG } from "data.slint";
 import { Icon, Icons, StatusBar, Badge, AppIcon, Dot, RoundButton, PillButton, Card, Title, Slider, Segmented, BottomSheet, Switch } from "components.slint";
 
@@ -131,9 +132,9 @@ component LockKey inherits Rectangle {
     width: 56px; height: 56px;
     Rectangle {
         width: kt.pressed ? 64px : 56px; height: self.width; border-radius: self.width / 2;
-        background: root.id == "torcia" && Sys.torch-on ? Theme.primary : #00000055;
+        background: root.id == "torcia" && Sys.torch-on ? Theme.primary : TilesG.skin ? Dz.l.chip : #00000055;
         animate width { duration: 300ms; easing: spring(0.35); }
-        Icon { d: root.g; size: 24px; tint: root.id == "torcia" && Sys.torch-on ? Theme.on-primary : #ffffff; }
+        Icon { d: root.g; size: 24px; tint: root.id == "torcia" && Sys.torch-on ? Theme.on-primary : TilesG.skin ? Dz.l.chip-ink : #ffffff; }
     }
     kt := TouchArea {
         pointer-event(ev) => { if (ev.kind == PointerEventKind.down) { Shell.haptic(); } }
@@ -308,7 +309,14 @@ export component LockScreen inherits Rectangle {
     property <length> fs: root.land ? max(56px, min(132px, (root.height - 208px) / 1.83)) : 132px;
     property <length> cy: root.land ? 28px + (root.height - 148px - (root.fs * 1.83 + 60px)) / 2 : 62px + (128px - root.fs) / 2;
 
-    Wallpaper { dim: (Style.wp-light ? 0 : 0.18) + 0.4 * root.p; }
+    property <color> wpi: root.skin ? Dz.l.date : Style.wp-ink;
+    if !root.skin: Wallpaper { dim: (Style.wp-light ? 0 : 0.18) + 0.4 * root.p; }
+    // Tiles: the background of the design
+    if root.skin: Rectangle {
+        background: Dz.l.bg;
+        if Dz.l.img >= 0: Image { width: parent.width; height: parent.height; source: Dz.picture(Dz.l.img); image-fit: fill; }
+        Rectangle { background: #000000; opacity: 0.4 * root.p; }
+    }
 
     ta := TouchArea {
         clicked => { root.peek = -1; }
@@ -325,10 +333,10 @@ export component LockScreen inherits Rectangle {
         visible: !root.asking;
         animate y { duration: Theme.slow; easing: Theme.ease; }
 
-        StatusBar { system: true; y: 0; width: parent.width; show-time: false; notifs: false; fg: Style.wp-ink; }
+        StatusBar { system: true; y: 0; width: parent.width; show-time: false; notifs: false; fg: root.wpi; }
 
         if root.skin: TileLockFace {
-            width: root.width; height: root.height; ink: Style.wp-ink; quiet: DetoxG.active;
+            width: root.width; height: root.height; ink: Dz.l.date; quiet: DetoxG.active;
             open-card => { root.hint = true; root.unlock(); }
             open-media => { Audio.full = true; root.shortcut(Audio.source == "Music" ? "music" : "radio", 40px, 300px); }
         }
@@ -353,16 +361,16 @@ export component LockScreen inherits Rectangle {
         Text {
             visible: !root.skin;
             x: 0; y: root.cy + root.fs * 1.83 + 6px; width: root.lw;
-            text: Sys.date; color: Style.wp-ink; font-family: Theme.body; font-size: 17px; font-weight: 500; horizontal-alignment: center;
+            text: Sys.date; color: root.wpi; font-family: Theme.body; font-size: 17px; font-weight: 500; horizontal-alignment: center;
         }
         if !root.skin: HorizontalLayout {
             x: 0; width: root.lw;
             y: root.cy + root.fs * 1.83 + 32px; height: 24px; alignment: center; spacing: 6px;
-            if Weather.temp != "": Icon { d: Weather.glyph != "" ? Weather.glyph : Icons.sun-f; size: 18px; tint: Style.wp-ink; y: 3px; }
-            if Weather.temp != "": Text { text: Weather.temp; color: Style.wp-ink; font-family: Theme.body; font-size: 16px; vertical-alignment: center; horizontal-stretch: 0; }
+            if Weather.temp != "": Icon { d: Weather.glyph != "" ? Weather.glyph : Icons.sun-f; size: 18px; tint: root.wpi; y: 3px; }
+            if Weather.temp != "": Text { text: Weather.temp; color: root.wpi; font-family: Theme.body; font-size: 16px; vertical-alignment: center; horizontal-stretch: 0; }
             if Weather.temp != "" && Clock.next-alarm != "": Rectangle { width: 6px; }
-            if Clock.next-alarm != "": Icon { d: Icons.alarm-f; size: 16px; tint: Style.wp-ink; y: 4px; }
-            if Clock.next-alarm != "": Text { text: Clock.next-alarm; color: Style.wp-ink; font-family: Theme.body; font-size: 16px; vertical-alignment: center; horizontal-stretch: 0; }
+            if Clock.next-alarm != "": Icon { d: Icons.alarm-f; size: 16px; tint: root.wpi; y: 4px; }
+            if Clock.next-alarm != "": Text { text: Clock.next-alarm; color: root.wpi; font-family: Theme.body; font-size: 16px; vertical-alignment: center; horizontal-stretch: 0; }
         }
 
         // the media player while music, radio or a podcast is on
@@ -374,11 +382,11 @@ export component LockScreen inherits Rectangle {
         // Detox on: the lock screen says so
         if DetoxG.active && !Audio.active && !root.skin: Rectangle {
             y: root.land ? 60px : 372px; height: 36px; width: dtx.preferred-width + 52px; x: root.rx + (root.rw - self.width) / 2;
-            border-radius: 18px; background: Style.wp-ink.with-alpha(0.14);
-            Icon { x: 14px; d: Icons.moon-f; size: 16px; tint: Style.wp-ink; }
+            border-radius: 18px; background: root.wpi.with-alpha(0.14);
+            Icon { x: 14px; d: Icons.moon-f; size: 16px; tint: root.wpi; }
             dtx := Text {
                 x: 38px; text: "Detox on";
-                color: Style.wp-ink; font-family: Theme.body; font-size: 14px; font-weight: 600; vertical-alignment: center;
+                color: root.wpi; font-family: Theme.body; font-size: 14px; font-weight: 600; vertical-alignment: center;
             }
         }
 
@@ -407,11 +415,11 @@ export component LockScreen inherits Rectangle {
             for g[i] in Sys.notif-icons: Rectangle {
                 width: i < 5 ? 44px : 0px; visible: i < 5;
                 border-radius: 22px;
-                background: root.peek == i ? Theme.primary : #00000055;
+                background: root.peek == i ? Theme.primary : root.skin ? Dz.l.chip : #00000055;
                 animate background { duration: 160ms; }
                 transform-scale: ni.pressed ? 0.9 : 1;
                 animate transform-scale { duration: 120ms; }
-                Icon { d: g; size: 22px; tint: root.peek == i ? Theme.on-primary : #ffffff; }
+                Icon { d: g; size: 22px; tint: root.peek == i ? Theme.on-primary : root.skin ? Dz.l.chip-ink : #ffffff; }
                 ni := TouchArea {
                     pointer-event(ev) => { if (ev.kind == PointerEventKind.down) { Shell.haptic(); } }
                     clicked => { root.peek = root.peek == i ? -1 : i; }
@@ -423,7 +431,7 @@ export component LockScreen inherits Rectangle {
         Rectangle {
             x: root.rx + (root.rw - 56px) / 2; y: root.height - 120px; width: 56px; height: 56px; border-radius: 28px;
             background: lk.pressed ? #ffffff26 : transparent;
-            Icon { d: Sys.lock-type == 0 ? Icons.lockopen : Icons.lock; size: 28px; tint: #ffffff; }
+            Icon { d: Sys.lock-type == 0 ? Icons.lockopen : Icons.lock; size: 28px; tint: root.skin ? root.wpi : #ffffff; }
             // a swipe up that starts on the lock unlocks too (the hint
             // "Swipe up to unlock" sits right under it: it did nothing)
             lk := TouchArea {
@@ -436,7 +444,7 @@ export component LockScreen inherits Rectangle {
         Text {
             x: root.rx; y: parent.height - 44px; width: root.rw;
             text: root.hint ? "Unlock to open it" : "Swipe up to unlock";
-            color: Style.wp-ink.with-alpha(0.85); font-family: Theme.body; font-size: 13px;
+            color: root.wpi.with-alpha(0.85); font-family: Theme.body; font-size: 13px;
             horizontal-alignment: center;
         }
     }

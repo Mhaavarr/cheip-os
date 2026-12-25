@@ -1,6 +1,7 @@
 import { Theme } from "theme.slint";
 import { TilesG, Shell } from "data.slint";
 import { Icon, Icons } from "components.slint";
+import { Dz } from "dz.slint";
 
 // The Tiles look, shared by the home and by the pages made of tiles.
 
@@ -14,28 +15,31 @@ export global Cg {
     out property <[bool]> always-dark: [false, false, false, false, false, true, false, false, false, true, false, false, false, false, false, true];
     out property <[color]> pal: self.pals[TilesG.theme];
     out property <[color]> ink: self.inks[TilesG.theme];
-    out property <string> font: "Inter Tight";
-    out property <bool> night: Theme.dark || self.always-dark[TilesG.theme];
-    out property <color> back: self.always-dark[TilesG.theme] ? self.backs[TilesG.theme] : Theme.dark ? #0c0c0d : self.backs[TilesG.theme];
+    out property <string> font: Dz.l.font;
+    out property <bool> night: Dz.l.dark || self.always-dark[TilesG.theme];
+    out property <color> back: self.always-dark[TilesG.theme] ? self.backs[TilesG.theme] : Dz.l.dark ? #0c0c0d : self.backs[TilesG.theme];
     out property <color> back-ink: self.night ? #ffffff : #101010;
     // the chosen mode button and the small buttons
     out property <color> chip: self.night ? #1d1d1f : #f4f4f5;
     out property <color> chip-ink: self.night ? #ffffff : #101010;
 }
 
-// A tile of a page: one of the five colours, `ink` is what reads on it
+// A tile of a page: one of the five colours, `ink` is what reads on it.
+// From 20 on it is a tile of the design: all alike, five colours only in
+// Collage; 30 is the chosen one, 31 a quiet one
 export component PTile inherits Rectangle {
     in property <int> c: 2;
     in property <bool> active: true;
-    out property <color> paper: Cg.pal[root.c];
-    out property <color> ink: Cg.ink[root.c];
+    property <bool> own: root.c >= 30 || (root.c >= 20 && !Dz.collage);
+    out property <color> paper: root.own ? Dz.pp(root.c - 20) : Cg.pal[mod(root.c, 20)];
+    out property <color> ink: root.own ? Dz.pk(root.c - 20) : Cg.ink[mod(root.c, 20)];
     out property <bool> down: ta.pressed;
     callback tap();
     callback held();
-    border-radius: 16px; clip: true;
+    border-radius: min(Dz.l.radius, self.height / 2); clip: true;
     background: ta.pressed ? root.paper.mix(root.ink, 0.88) : root.paper;
     // a dark tile on a dark page still has an edge
-    border-width: Cg.night && root.c == 0 ? 1px : 0px; border-color: #ffffff1c;
+    border-width: root.own ? (Dz.l.blur < 0 && root.c != 30 ? Dz.l.rim-w : 0px) : Cg.night && mod(root.c, 20) == 0 ? 1px : 0px; border-color: root.own ? Dz.l.rim : #ffffff1c;
     ta := TouchArea {
         property <bool> long: false;
         enabled: root.active;
@@ -75,26 +79,31 @@ export component PHead inherits Rectangle {
     in property <string> title;
     in property <string> glyph: Icons.plus;
     in property <string> second: "";
+    // the colours of the design instead of the five
+    in property <bool> dz: false;
+    property <color> fill: root.dz ? Dz.l.soft : Cg.pal[0];
+    property <color> tint: root.dz ? Dz.l.page-ink : Cg.ink[0];
     callback action();
     callback other();
     height: 56px;
-    PRound { x: 14px; y: 4px; size: 46px; glyph: Icons.close; label: @tr("Close"); tap => { Shell.close-app(); } }
-    PText { x: 72px; height: 54px; width: parent.width - 72px - (root.second != "" ? 118px : 66px); vertical-alignment: center; text: root.title; big: true; font-size: 38px; color: Theme.on-surface; }
-    if root.second != "": PRound { x: parent.width - 112px; y: 4px; size: 46px; glyph: root.second; tap => { root.other(); } }
-    if root.glyph != "": PRound { x: parent.width - 60px; y: 4px; size: 46px; glyph: root.glyph; tap => { root.action(); } }
+    PRound { x: 14px; y: 4px; size: 46px; fill: root.fill; tint: root.tint; glyph: Icons.close; label: @tr("Close"); tap => { Shell.close-app(); } }
+    PText { x: 72px; height: 54px; width: parent.width - 72px - (root.second != "" ? 118px : 66px); vertical-alignment: center; text: root.title; big: true; font-size: 38px; color: root.dz ? Dz.l.page-ink : Cg.back-ink; }
+    if root.second != "": PRound { x: parent.width - 112px; y: 4px; size: 46px; fill: root.fill; tint: root.tint; glyph: root.second; tap => { root.other(); } }
+    if root.glyph != "": PRound { x: parent.width - 60px; y: 4px; size: 46px; fill: root.fill; tint: root.tint; glyph: root.glyph; tap => { root.action(); } }
 }
 
 // The row of buttons at the bottom of a page
 export component PTabs inherits Rectangle {
     in property <[string]> items;
     in property <int> selected;
+    in property <bool> dz: false;
     callback picked(int);
     height: 60px;
     property <length> w: (self.width - (root.items.length - 1) * 8px) / max(1, root.items.length);
     for t[i] in root.items: PTile {
         x: i * (root.w + 8px); width: root.w; height: 60px;
-        c: root.selected == i ? 0 : 2;
-        border-width: root.selected == i && Cg.night ? 1.5px : 0px; border-color: #ffffff59;
+        c: root.dz ? (root.selected == i ? 30 : 22) : root.selected == i ? 0 : 2;
+        border-width: !root.dz && root.selected == i && Cg.night ? 1.5px : 0px; border-color: #ffffff59;
         PText { width: parent.width; horizontal-alignment: center; text: t; font-size: 17px; color: parent.ink; }
         tap => { root.picked(i); }
     }
@@ -133,11 +142,12 @@ export component PFace inherits Rectangle {
 // The sign of a tile: a card of glass on a tilted card of colour
 export component PSign inherits Rectangle {
     in property <string> glyph;
-    in property <int> on;
-    in property <color> ink;
+    in property <color> tone: Cg.pal[1];
+    // white on the strong colours, dark on the pale ones
+    property <bool> dark: root.tone.to-hsv().value < 0.6 || (root.tone.to-hsv().saturation > 0.6 && (root.tone.to-hsv().hue < 35 || root.tone.to-hsv().hue > 180));
     width: 40px; height: 40px;
-    Rectangle { x: 0; y: 0; width: 31px; height: 31px; border-radius: 9px; background: root.on == 1 ? Cg.pal[4] : Cg.pal[1]; transform-rotation: -12deg; }
+    Rectangle { x: 0; y: 0; width: 31px; height: 31px; border-radius: 9px; background: @linear-gradient(160deg, root.tone.mix(#ffffff, 0.86) 0%, root.tone 70%); transform-rotation: -12deg; }
     Rectangle { x: 6px; y: 7px; width: 33px; height: 33px; border-radius: 10px; border-width: 1px; border-color: #ffffff8c;
-        background: @linear-gradient(135deg, Cg.pal[1].mix(#ffffff, 0.55).with-alpha(0.92) 0%, Cg.pal[root.on].mix(#ffffff, 0.75).with-alpha(0.92) 100%);
-        Icon { d: root.glyph; size: 19px; tint: root.on == 0 ? #ffffff : #101010; } }
+        background: @linear-gradient(135deg, root.tone.mix(#ffffff, 0.7).with-alpha(0.75) 0%, root.tone.mix(#ffffff, 0.35).with-alpha(0.88) 100%);
+        Icon { d: root.glyph; size: 19px; tint: root.dark ? #ffffff : #2a1a14; } }
 }

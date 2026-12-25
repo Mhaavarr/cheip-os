@@ -1062,6 +1062,8 @@ export global TilesG {
     in-out property <bool> adding: false;
     in-out property <bool> styling: false;
     in-out property <bool> apps-open: false;
+    // the page with the sixteen designs
+    in-out property <bool> choosing: false;
     // the look of every tile: corners 0 round, 1 soft, 2 square; background
     // 0 clear, 1 frosted, 2 solid; colour 0 calm, 1 tinted, 2 colourful;
     // clock 0 hands, 1 digits, 2 words
@@ -1076,6 +1078,8 @@ export global TilesG {
     // which Collage colours: Collage, Coral, Cobalt, Mono, Sun, Glow, Bubble, Blocks, Ink, Midnight, Candy, Hills, Frost, Crystal, Tinted, Smoke
     in-out property <int> theme: 0;
     callback set-style(string, int);
+    // a design was chosen, or its page was closed
+    callback chosen(int);
     // starred contacts, or the last ones called
     in property <[TilePerson]> people;
     // the newest photo on the phone

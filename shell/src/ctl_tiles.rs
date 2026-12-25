@@ -33,11 +33,105 @@ thread_local! {
     static BOARD: RefCell<Board> = RefCell::new(Board { cols: 4, auto_last: -1, ..Default::default() });
 }
 
-/// The layouts of the prototype
-const DEFAULTS: [&str; 3] = [
-    "event:2:2,weather:2:2,clock:4:2,messages:2:2,photo:2:2,timer:2:1,calls:2:1",
-    "messages:4:2,notes:2:2,world:2:2,weather:2:2,clock:2:2,controls:4:1",
-    "music:4:2,weather:2:2,event:2:2,forecast:4:2,alarm:2:1,stopwatch:2:1",
+/// The layouts of the sixteen designs of the prototype, in the order of
+/// Cg.names: Morning, Work, Night (the clock or the weather in place of its payment tile)
+const DEFAULTS: [[&str; 3]; 16] = [
+    // collage
+    [
+        "event:2:2,weather:2:2,clock:4:2,messages:2:2,photo:2:2,timer:2:1,calls:2:1",
+        "messages:4:2,notes:2:2,world:2:2,weather:2:2,clock:2:2,controls:4:1",
+        "music:4:2,weather:2:2,event:2:2,forecast:4:2,alarm:2:1,stopwatch:2:1",
+    ],
+    // studio
+    [
+        "clock:4:2,weather:2:2,messages:2:2,event:2:2,photo:2:2,controls:4:1",
+        "messages:4:2,event:2:2,clock:2:2,notes:2:2,weather:2:2,timer:2:1,calls:2:1",
+        "music:4:2,clock:4:2,weather:2:2,notes:2:2,alarm:2:1,stopwatch:2:1",
+    ],
+    // cobalt
+    [
+        "weather:4:2,event:2:2,clock:2:2,messages:4:2,alarm:2:1,timer:2:1",
+        "forecast:4:2,world:2:2,notes:2:2,messages:4:2,controls:4:1",
+        "clock:4:2,photo:4:2,music:4:2,controls:4:1",
+    ],
+    // mono
+    [
+        "clock:4:2,forecast:4:2,messages:2:2,event:2:2,controls:4:1",
+        "event:2:2,clock:2:2,messages:4:2,world:2:2,notes:2:2,people:4:1",
+        "music:4:2,weather:2:2,clock:2:2,sliders:4:2,alarm:2:1,stopwatch:2:1",
+    ],
+    // sun
+    [
+        "messages:2:2,clock:2:2,photo:4:2,weather:2:2,event:2:2,controls:4:1",
+        "clock:4:2,notes:2:2,world:2:2,messages:4:2,calls:2:1,timer:2:1",
+        "photo:2:2,weather:2:2,music:4:2,clock:4:2,alarm:2:1,stopwatch:2:1",
+    ],
+    // glow
+    [
+        "clock:4:2,weather:2:2,messages:2:2,event:2:2,photo:2:2,controls:4:1",
+        "messages:4:2,event:2:2,clock:2:2,notes:2:2,weather:2:2,timer:2:1,calls:2:1",
+        "music:4:2,clock:4:2,weather:2:2,notes:2:2,alarm:2:1,stopwatch:2:1",
+    ],
+    // bubble
+    [
+        "weather:4:2,clock:2:2,event:2:1,battery:1:1,torch:1:1,messages:4:2,alarm:2:1,music:2:1",
+        "days:4:1,messages:4:2,weather:2:2,calls:2:1,timer:2:1,notes:2:2,event:2:1,battery:1:1,torch:1:1",
+        "clock:2:2,weather:2:2,music:4:2,timer:2:1,torch:1:1,battery:1:1,messages:2:1,notes:2:1",
+    ],
+    // blocks
+    [
+        "clock:4:2,weather:2:2,messages:2:2,controls:4:1,music:2:1,event:2:1,people:4:1",
+        "messages:4:2,days:4:1,clock:2:2,weather:2:2,timer:2:1,calls:2:1,notes:2:2,world:2:2",
+        "clock:4:2,music:4:2,controls:4:1,weather:2:2,notes:2:2,alarm:2:1,stopwatch:2:1",
+    ],
+    // ink
+    [
+        "clock:4:2,weather:2:2,event:2:1,battery:1:1,torch:1:1,messages:4:2,people:4:1",
+        "days:4:1,messages:4:2,notes:2:2,world:2:2,calls:2:1,timer:2:1,controls:4:1",
+        "clock:2:2,notes:2:2,music:4:2,alarm:2:1,event:2:1,controls:4:1",
+    ],
+    // black
+    [
+        "clock:2:2,weather:2:2,forecast:4:2,messages:4:2,controls:4:1,music:2:1,alarm:2:1",
+        "clock:4:2,messages:4:2,notes:2:2,calls:2:1,timer:2:1,event:2:1,battery:1:1,torch:1:1,people:4:1",
+        "clock:4:2,music:4:2,sliders:4:2,alarm:2:1,battery:1:1,torch:1:1",
+    ],
+    // candy
+    [
+        "weather:2:2,clock:2:2,messages:4:2,people:4:1,music:4:1,notes:2:1,event:2:1",
+        "clock:2:2,notes:2:2,days:4:1,messages:4:2,calls:2:1,timer:2:1,world:4:1",
+        "music:4:2,clock:2:2,weather:2:2,sliders:4:2,alarm:2:1,notes:2:1",
+    ],
+    // hills
+    [
+        "forecast:4:2,clock:2:2,messages:2:2,controls:4:1,event:2:1,alarm:2:1",
+        "clock:2:2,world:2:2,messages:4:2,people:4:1,calls:2:1,timer:2:1",
+        "clock:4:2,music:4:2,controls:4:1,alarm:2:1,notes:2:1",
+    ],
+    // frost
+    [
+        "weather:4:2,clock:2:2,event:2:1,battery:1:1,torch:1:1,messages:4:2,controls:4:1,music:4:1",
+        "days:4:1,messages:4:2,clock:2:2,calls:2:1,timer:2:1,notes:2:2,world:2:2,people:4:1",
+        "clock:2:2,weather:2:2,music:4:2,controls:4:1,sliders:4:2,alarm:2:1,notes:2:1",
+    ],
+    // crystal
+    [
+        "weather:4:2,clock:2:2,event:2:1,battery:1:1,torch:1:1,messages:4:2,controls:4:1,music:4:1",
+        "days:4:1,messages:4:2,clock:2:2,calls:2:1,timer:2:1,notes:2:2,world:2:2,people:4:1",
+        "clock:2:2,weather:2:2,music:4:2,controls:4:1,sliders:4:2,alarm:2:1,notes:2:1",
+    ],
+    // tint
+    [
+        "weather:4:2,clock:2:2,event:2:1,battery:1:1,torch:1:1,messages:4:2,controls:4:1,music:4:1",
+        "days:4:1,messages:4:2,clock:2:2,calls:2:1,timer:2:1,notes:2:2,world:2:2,people:4:1",
+        "clock:2:2,weather:2:2,music:4:2,controls:4:1,sliders:4:2,alarm:2:1,notes:2:1",
+    ],
+    // smoke
+    [
+        "weather:4:2,clock:2:2,event:2:1,battery:1:1,torch:1:1,messages:4:2,controls:4:1,music:4:1",
+        "days:4:1,messages:4:2,clock:2:2,calls:2:1,timer:2:1,notes:2:2,world:2:2,people:4:1",
+        "clock:2:2,weather:2:2,music:4:2,controls:4:1,sliders:4:2,alarm:2:1,notes:2:1",
+    ],
 ];
 /// The ones before (until 12/2026): a phone that still has them, never
 /// changed by hand, takes the new ones
@@ -239,9 +333,19 @@ fn place(ui: &AppWindow, rebuild: bool) {
     });
 }
 
+/// The design on screen
+fn design(ui: &AppWindow) -> usize {
+    (ui.global::<TilesG>().get_theme().max(0) as usize).min(DEFAULTS.len() - 1)
+}
+
+/// Every design keeps its own tiles, one set for each part of the day
+fn lay_key(design: usize, mode: i32) -> String {
+    format!("tiles_lay_{design}_{mode}")
+}
+
 fn load(ui: &AppWindow, mode: i32) {
-    let saved = pref(&format!("tiles_lay_{mode}")).filter(|s| s != OLD_DEFAULTS[mode as usize]).map(|s| parse(&s));
-    let tiles = saved.unwrap_or_else(|| parse(DEFAULTS[mode as usize]));
+    let d = design(ui);
+    let tiles = parse(&pref(&lay_key(d, mode)).unwrap_or_else(|| DEFAULTS[d][mode as usize].into()));
     BOARD.with(|b| {
         let mut b = b.borrow_mut();
         b.order = (0..tiles.len()).collect();
@@ -270,7 +374,7 @@ fn keep(ui: &AppWindow) {
         let b = b.borrow();
         write(&b.order.iter().map(|&i| b.tiles[i].clone()).collect::<Vec<_>>())
     });
-    save(&format!("tiles_lay_{}", ui.global::<TilesG>().get_mode()), s);
+    save(&lay_key(design(ui), ui.global::<TilesG>().get_mode()), s);
 }
 
 /// The look on screen now: "wallpaper:palette:theme"
@@ -287,11 +391,20 @@ pub fn collage(ui: &AppWindow) -> Option<crate::style::Collage> {
     if !g.get_skin() {
         return None;
     }
-    let (c, n) = (ui.global::<crate::Cg>(), g.get_theme().max(0) as usize);
-    let row = |m: slint::ModelRc<slint::ModelRc<slint::Color>>| -> Option<Vec<slint::Color>> { Some(m.row_data(n)?.iter().collect()) };
-    let (pal, ink) = (row(c.get_pals())?, row(c.get_inks())?);
-    (pal.len() == 5 && ink.len() == 5).then_some(())?;
-    Some(crate::style::Collage { pal, ink, back: c.get_backs().row_data(n)?, always_dark: c.get_always_dark().row_data(n)? })
+    let (c, l) = (ui.global::<crate::Cg>(), ui.global::<crate::Dz>().get_l());
+    let pal: Vec<slint::Color> = c.get_pals().row_data(g.get_theme().max(0) as usize)?.iter().collect();
+    (pal.len() == 5).then_some(())?;
+    Some(crate::style::Collage {
+        dark: l.dark,
+        page: l.page,
+        ink: l.page_ink,
+        tile: l.pt.row_data(2)?,
+        accent: if g.get_theme() == 0 { pal[1] } else { l.solid },
+        on_accent: (g.get_theme() != 0).then_some(l.on),
+        soft: l.soft,
+        pop: if g.get_theme() == 0 { pal[4] } else { l.pop },
+        font: l.font,
+    })
 }
 
 /// The theme changed: the colours of every app again
@@ -332,6 +445,28 @@ fn set_mode(ui: &AppWindow, mode: i32) {
     save("tiles_mode", mode.to_string());
     load(ui, mode);
     set_look(ui, &pref(&format!("tiles_look_{mode}")).unwrap_or_else(|| LOOKS[mode as usize].into()));
+    retheme(ui);
+}
+
+/// Another design: its colours, its background, its tiles
+fn set_design(ui: &AppWindow, n: i32) {
+    let g = ui.global::<TilesG>();
+    g.set_look(1);
+    g.set_theme(n.clamp(0, DEFAULTS.len() as i32 - 1));
+    save("tiles_look", "1".into());
+    save("tiles_theme", g.get_theme().to_string());
+    load(ui, g.get_mode());
+    retheme(ui);
+}
+
+/// The dark switch of the quick settings: a design is dark or light by the
+/// part of the day, so the switch goes to Night or back
+pub fn dark_switch(ui: &AppWindow, on: bool) {
+    let g = ui.global::<TilesG>();
+    if g.get_skin() {
+        g.invoke_set_auto(false);
+        g.invoke_set_mode(if on { 2 } else { 0 });
+    }
 }
 
 fn set_on(ui: &AppWindow, on: bool) {
@@ -473,7 +608,31 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
     g.set_glass(style("glass", 1));
     g.set_face(style("face", 0));
     g.set_look(style("look", 1).min(1));
-    g.set_theme(style("theme", 0).min(15));
+    g.set_theme(pref("tiles_theme").and_then(|v| v.parse().ok()).unwrap_or(0).clamp(0, 15));
+    // tiles arranged before each design had its own: they stay with the design in use
+    for m in 0..3 {
+        let key = lay_key(design(ui), m);
+        if let Some(old) = pref(&format!("tiles_lay_{m}")) {
+            let own = old != OLD_DEFAULTS[m as usize] && old != DEFAULTS[0][m as usize] && old != "-";
+            if own && pref(&key).is_none() {
+                save(&key, old.clone());
+            }
+            if old != "-" {
+                save(&format!("tiles_lay_{m}"), "-".into());
+            }
+        }
+    }
+    // the page with the designs, once
+    g.set_choosing(pref("tiles_chosen").is_none());
+    g.on_chosen(|n| {
+        let Some(ui) = controller::ui_handle() else { return };
+        save("tiles_chosen", "1".into());
+        match n {
+            0..=15 => set_design(&ui, n),
+            16 => ui.global::<TilesG>().invoke_set_style("look".into(), 0),
+            _ => {}
+        }
+    });
     g.on_set_style(|k, v| {
         let Some(ui) = controller::ui_handle() else { return };
         let g = ui.global::<TilesG>();
@@ -483,11 +642,11 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
             "glass" => g.set_glass(v),
             "face" => g.set_face(v),
             "look" => g.set_look(v.clamp(0, 1)),
-            "theme" => g.set_theme(v.clamp(0, 15)),
+            "theme" => return set_design(&ui, v),
             _ => return,
         }
         save(&format!("tiles_{k}"), v.to_string());
-        if k == "look" || k == "theme" {
+        if k == "look" {
             retheme(&ui);
         }
     });
@@ -608,7 +767,8 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
         slint::Timer::single_shot(std::time::Duration::ZERO, || {
             let Some(ui) = controller::ui_handle() else { return };
             let mode = ui.global::<TilesG>().get_mode();
-            save(&format!("tiles_lay_{mode}"), DEFAULTS[mode as usize].into());
+            let d = design(&ui);
+            save(&lay_key(d, mode), DEFAULTS[d][mode as usize].into());
             load(&ui, mode);
         });
     });
@@ -657,13 +817,12 @@ mod tests {
 
     #[test]
     fn the_layouts_fill_their_rows() {
-        for (d, rows) in DEFAULTS.iter().zip([7, 7, 7]) {
+        for d in DEFAULTS.iter().flatten() {
             let v = parse(d);
             assert_eq!(write(&v), *d);
             let s: Vec<_> = v.iter().map(|t| (t.w, t.h)).collect();
             let (_, r) = pack(&s, 4);
-            assert_eq!(r, rows);
-            assert_eq!(s.iter().map(|(w, h)| w * h).sum::<i32>(), rows * 4, "no holes in {d}");
+            assert_eq!(s.iter().map(|(w, h)| w * h).sum::<i32>(), r * 4, "no holes in {d}");
         }
     }
 

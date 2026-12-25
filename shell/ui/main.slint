@@ -11,6 +11,7 @@ import { AppOptsPage } from "appopts.slint";
 import { DetoxApp, DetoxHome } from "detox.slint";
 import { TilesHome } from "tiles.slint";
 import { Cg } from "cg.slint";
+import { Dz, DzLook } from "dz.slint";
 import { TileWebHome } from "tileapps.slint";
 import { TileClock } from "tileclock.slint";
 import { TilePanel, TileCalc, TileSongs, TileNow } from "tilepages.slint";
@@ -30,7 +31,7 @@ import { PickSheet } from "picker.slint";
 import { SimPinScreen } from "sim.slint";
 
 export { SimG, Pick, PickEntry, StoreG, StoreItem, WlLayer, DetoxG, DetoxItem, TilesG, TileItem, TileDay, TilePerson, WebG, WebTab, Games, TileCell, TowerBlock, Weather, WxHour, WxDay, WxPlace, Audio, Music, Radio, MediaRow, AppOpts, OptRow, MailG, MailRow, MailBox, MailAtt, CamShot } from "data.slint";
-export { Cg, Setup, Calc, CalcSum, Kbd, Theme, Icons, Style, Clock, Sys, Shell, Cal, Notes, Cam, Phone, Msg, Web, Files, Settings, ScreenId, AppEntry, NotifItem, ToggleItem, RecentItem, DayCell, EventItem, NoteItem, CallRow, ContactRow, ThreadRow, Bubble, WebBlock, TabRow, FileRow, WifiRow, CatRow, AlarmRow, CityRow, LapRow, SRow, Swatch }
+export { Cg, Dz, DzLook, Setup, Calc, CalcSum, Kbd, Theme, Icons, Style, Clock, Sys, Shell, Cal, Notes, Cam, Phone, Msg, Web, Files, Settings, ScreenId, AppEntry, NotifItem, ToggleItem, RecentItem, DayCell, EventItem, NoteItem, CallRow, ContactRow, ThreadRow, Bubble, WebBlock, TabRow, FileRow, WifiRow, CatRow, AlarmRow, CityRow, LapRow, SRow, Swatch }
 
 // System log: what the phone is doing (cores, clock, charger, USB, network, input)
 component LogApp inherits Rectangle {
@@ -365,7 +366,7 @@ export component AppWindow inherits Window {
     // (not over Detox: its home draws its own, and none at night)
     if root.awake && Shell.screen == ScreenId.home && !Shell.controls-open && !(DetoxG.active && !Shell.app-open): StatusBar {
         system: true; y: 0; width: root.width;
-        fg: Shell.app-open ? (root.tile-pages && Shell.app-id == "weather" && !Weather.adding ? Cg.ink[1] : Theme.on-surface) : TilesG.skin ? Cg.back-ink : Style.wp-ink;
+        fg: Shell.app-open ? (root.tile-pages && Shell.app-id == "weather" && !Weather.adding && Dz.collage ? Cg.ink[1] : Theme.on-surface) : TilesG.skin ? Dz.l.date : Style.wp-ink;
         animate fg { duration: 220ms; easing: Theme.ease; }
     }
 
@@ -472,7 +473,7 @@ export component AppWindow inherits Window {
             // no fixed white line over Detox's black (burn-in): the gesture still works
             visible: !(DetoxG.active && !Shell.app-open);
             y: parent.height - 10px; width: 108px + 24px * min(1, gbar.d / gbar.recents-d); height: 5px; border-radius: 2.5px;
-            background: (Shell.app-open || Shell.controls-open) ? Theme.on-surface.with-alpha(0.6) : (TilesG.skin ? Cg.back-ink : Style.wp-ink).with-alpha(0.75);
+            background: (Shell.app-open || Shell.controls-open) ? Theme.on-surface.with-alpha(0.6) : (TilesG.skin ? Dz.l.date : Style.wp-ink).with-alpha(0.75);
         }
         TouchArea {
             moved => {

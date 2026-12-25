@@ -1,0 +1,5 @@
+4192511 2026-11-23 connection: fix memory leak when address changes from non-null
+67f9d11 2026-11-23 server: free connection handle when address is updated to null
+172b49a 2026-11-23 connection: disconnect g-properties-changed signal when destroyed
+827fee7 2026-11-22 connection: fix memory leak when address changes
+e8f03c1 2026-11-21 connection: handle (dis)connect request when performing opposite action

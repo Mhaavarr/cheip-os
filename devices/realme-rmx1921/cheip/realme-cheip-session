@@ -28,7 +28,14 @@ if [ -z "${SLINT_BACKEND:-}" ]; then
 		export SLINT_BACKEND=linuxkms-skia-opengl
 	fi
 fi
-echo "realme-cheip-session: SLINT_BACKEND=$SLINT_BACKEND"
+# The shell draws with GL, but only the Lumia's renderers announce it: without
+# this every picture of an Android or Linux app was copied by the CPU (25/12:
+# VLC crawled). Not after a crash: then the copy again, until the next boot
+case "$SLINT_BACKEND" in
+*software*) ;;
+*) [ "$(cat "$U/cheip-gpu-fails" 2>/dev/null || echo 0)" = 0 ] && export CHEIP_RENDERER=gpu ;;
+esac
+echo "realme-cheip-session: SLINT_BACKEND=$SLINT_BACKEND, apps on the ${CHEIP_RENDERER:-cpu}"
 
 # 1080x2340 at 3x: 360x780 logical points (the shell is designed for 360 wide)
 export SLINT_SCALE_FACTOR="${SLINT_SCALE_FACTOR:-3}"

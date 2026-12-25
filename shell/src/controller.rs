@@ -1240,7 +1240,23 @@ fn android_ready() -> bool {
 fn android_setup_progress() -> Option<String> {
     let log = std::fs::read_to_string("/run/cheip-android-setup.log").ok()?;
     if let Some(l) = log.lines().rev().find(|l| l.starts_with("cheip-exit")) {
-        return if l.trim() == "cheip-exit 0" { None } else { Some("Set up failed, check the Wi-Fi and try again".into()) };
+        if l.trim() == "cheip-exit 0" {
+            return None;
+        }
+        // the script says why (realme XT)
+        let why = log.lines().rev().find_map(|l| l.strip_prefix("cheip-why ")).unwrap_or("Check the Wi-Fi and try again");
+        return Some(format!("Set up failed. {why}"));
+    }
+    // the steps around the download, when the log names them
+    let step = log.split(['\r', '\n']).rev().find_map(|l| match l {
+        "Installing Waydroid" => Some("Setting up: installing Waydroid"),
+        "Unpacking system" | "Unpacking vendor" => Some("Setting up: unpacking Android"),
+        "Preparing Android" => Some("Setting up: preparing Android"),
+        l if l.starts_with("[Downloading]") => Some(""),
+        _ => None,
+    });
+    if let Some(s) = step.filter(|s| !s.is_empty()) {
+        return Some(s.into());
     }
     // waydroid prints "[Downloading] 123.45 MB/567.89 MB ..." only on a
     // terminal; in the background log it prints nothing, so count the bytes
@@ -1312,7 +1328,7 @@ fn android_setup_watch() {
                 work_notif("android-setup", "settings", "Android", "Set up. Open an Android app or the Store", None);
                 toast_any("Android is set up");
             } else {
-                work_notif("android-setup", "settings", "Android", "Set up failed. Check the Wi-Fi and tap Set up again", None);
+                work_notif("android-setup", "settings", "Android", &android_setup_progress().unwrap_or_else(|| "Set up failed. Check the Wi-Fi and tap Set up again".into()), None);
                 toast_any("Android set up failed");
             }
             android_phase_any("", -1.0, "");
@@ -1337,12 +1353,12 @@ fn android_setup_watch() {
 }
 
 fn android_slow_round() {
-    let android = if !sys::waydroid_installed() {
+    let android = if !sys::android_possible() {
         (false, "Waydroid not installed".to_string())
     } else if let Some(p) = android_setup_progress() {
         (false, p)
     } else if !android_ready() {
-        (false, "About 600 MB over Wi-Fi, downloaded once".to_string())
+        (false, format!("About {} over Wi-Fi, downloaded once", sys::android_size()))
     } else if sys::waydroid_running() {
         (true, "Running. It suspends after 2 minutes with no Android apps".to_string())
     } else {
@@ -3091,7 +3107,7 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         }));
     }
     sysg.on_android_toggle(with!(ui, st, |ui, s| {
-        if !s.live || !sys::waydroid_installed() {
+        if !s.live || !sys::android_possible() {
             toast(&ui, "Android is not part of this system image");
             return;
         }
@@ -3102,7 +3118,7 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         }
         if !android_ready() {
             android_phase(&ui, "download", -1.0, "Starting the download…");
-            toast(&ui, "Downloading Android, about 600 MB. Follow it in the notifications");
+            toast(&ui, &format!("Downloading Android, about {}. Follow it in the notifications", sys::android_size()));
             std::thread::spawn(|| {
                 sys::helper(&["android", "setup"]);
                 android_setup_watch();

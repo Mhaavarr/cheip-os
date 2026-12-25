@@ -1058,6 +1058,22 @@ pub fn waydroid_installed() -> bool {
     Path::new("/usr/bin/waydroid").exists()
 }
 
+/// Android can be used here: Waydroid is there, or the phone's own script
+/// (realme XT) installs it as the first step of the set up
+pub fn android_possible() -> bool {
+    waydroid_installed() || android_script()
+}
+
+pub fn android_script() -> bool {
+    Path::new("/usr/libexec/cheip/cheip-android").exists()
+}
+
+/// What the set up downloads: 32 bit Android, or the 64 bit one with
+/// Waydroid itself
+pub fn android_size() -> &'static str {
+    if android_script() { "1.1 GB" } else { "600 MB" }
+}
+
 /// The Android container is up. No "waydroid status": that is a Python
 /// program and every call took a whole core for a second (lag spikes every
 /// 30 s). The container shows up as an lxc process or cgroup instead
@@ -1606,7 +1622,7 @@ mod tests {
 /// Installa un APK in Waydroid. Se la sessione Android è spenta la avvia e aspetta
 /// che sia pronta (al primo avvio Waydroid scarica l'immagine Android).
 pub fn install_apk(path: &Path) -> Result<(), String> {
-    if !waydroid_installed() {
+    if !android_possible() {
         return Err("The Android layer (Waydroid) is not installed on this build.".into());
     }
     #[cfg(feature = "native")]

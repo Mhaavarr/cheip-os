@@ -1,0 +1,238 @@
+#!/bin/sh
+# realme XT: Android apps (Waydroid) for the Cheip OS shell, called as root by
+# cheip-helper. Waydroid is not in the system image: "setup" installs it from
+# the phone's own repositories, then downloads Android (LineageOS, 64 bit, no
+# Google apps). The Lumia's helper does the same for OpenRC, 32 bit and 1 GB.
+W=/var/lib/waydroid
+P=/run/cheip-android-setup
+OTA=https://ota.waydro.id
+IMG=$W/images
+PRE=/etc/waydroid-extra/images
+REPORT=/var/log/cheip-android.txt
+LX="-P $W/lxc -n waydroid"
+
+# Android's own commands without Java and Python
+acmd() { t=$1; shift; timeout "$t" lxc-attach $LX --clear-env -- /system/bin/cmd "$@"; }
+booted() { [ "$(timeout 8 lxc-attach $LX --clear-env -- /system/bin/getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')" = 1 ]; }
+# end of the setup, with the reason for the shell to show
+fail() { echo "cheip-why $1" >> $P.log; echo "cheip-exit 1" >> $P.log; echo "$(date) setup: $1" >> $REPORT; exit 1; }
+
+install_waydroid() {
+	command -v waydroid >/dev/null 2>&1 && return 0
+	echo "Installing Waydroid" >> $P.log
+	n=0
+	until apk update >> $P.log 2>&1; do
+		n=$((n + 1)); [ $n -ge 3 ] && fail "No internet. Check the Wi-Fi and try again"
+		sleep 5
+	done
+	# only additions: it must never take away or swap a part of the phone
+	apk add --simulate waydroid > $P.sim 2>&1 || { cat $P.sim >> $P.log; fail "Waydroid does not fit this system version"; }
+	cat $P.sim >> $P.log
+	if grep -qiE "purging|downgrading|(upgrading|replacing|reinstalling) (linux-|cheip-|device-|systemd|mesa|firmware-)" $P.sim; then
+		fail "Stopped: it would change other parts of the system"
+	fi
+	for try in 1 2 3; do
+		nice -n 10 apk add waydroid >> $P.log 2>&1 && break
+		sleep 5
+	done
+	command -v waydroid >/dev/null 2>&1 || fail "Waydroid could not be installed. Check the Wi-Fi and try again"
+	systemctl daemon-reload
+	systemctl reload dbus.service >> $P.log 2>&1
+	# started when an Android app opens, not with the phone
+	systemctl disable waydroid-container.service >> $P.log 2>&1
+	# the firewall reads the rule that lets Android onto the network
+	systemctl try-restart nftables.service >> $P.log 2>&1
+	return 0
+}
+
+# newest image of a kind: resumes where it stopped, checked with its sha256
+fetch() {
+	python3 - "$1" "$2" "$3" >> $P.log 2>&1 <<'PY'
+import hashlib, json, os, sys, time, urllib.request
+kind, index, out = sys.argv[1:]
+def get(url, start=0):
+    q = urllib.request.Request(url, headers={"User-Agent": "waydroid", **({"Range": "bytes=%d-" % start} if start else {})})
+    return urllib.request.urlopen(q, timeout=30)
+rel = None
+for _ in range(5):
+    try:
+        # by date: the list goes from the newest to the oldest (2021)
+        rel = max(json.load(get(index))["response"], key=lambda r: int(r["datetime"]))
+        break
+    except Exception as e:
+        print("no list for", kind, e, flush=True); time.sleep(5)
+if not rel:
+    sys.exit(1)
+part, size = out + ".part", int(rel["size"])
+# a half download of an older image is of no use for a newer one
+note = out + ".id"
+if not os.path.exists(note) or open(note).read() != rel["id"]:
+    open(part, "wb").close()
+    open(note, "w").write(rel["id"])
+print(rel["filename"], flush=True)
+bad = 0
+for _ in range(60):
+    have = os.path.getsize(part) if os.path.exists(part) else 0
+    if have < size:
+        try:
+            r = get(rel["url"], have)
+            if have and r.status != 206:
+                have = 0
+            last = 0
+            with open(part, "ab" if have else "wb") as f:
+                while b := r.read(1 << 18):
+                    f.write(b); have += len(b)
+                    if time.time() - last > 2:
+                        last = time.time()
+                        print("[Downloading] %d MB/%d MB" % (have >> 20, size >> 20), flush=True)
+        except Exception as e:
+            print("interrupted:", e, flush=True); time.sleep(5)
+        have = os.path.getsize(part) if os.path.exists(part) else 0
+    if have >= size:
+        h = hashlib.sha256()
+        with open(part, "rb") as f:
+            while b := f.read(1 << 20):
+                h.update(b)
+        if h.hexdigest() == rel["id"]:
+            os.replace(part, out)
+            sys.exit(0)
+        print("wrong checksum, again from the start", flush=True)
+        open(part, "wb").close(); bad += 1
+        if bad == 2:
+            break
+sys.exit(1)
+PY
+}
+
+# frees the downloaded zips: only these two files, by their full names
+drop_zips() { rm -f /var/lib/waydroid/cache_http/system.zip /var/lib/waydroid/cache_http/vendor.zip; }
+
+setup() {
+	: > $P.log
+	echo "$(date) setup" >> $REPORT
+	[ -e /dev/binder ] || [ -e /dev/binderfs ] || fail "This kernel has no Android support"
+	[ "$(df -Pk /var/lib | awk 'NR==2 {print $4}')" -ge 6000000 ] || fail "Needs 6 GB of free space"
+	install_waydroid
+	C=$W/cache_http; N=$W/images.new
+	mkdir -p $C $N $IMG
+	for kind in system vendor; do
+		[ -s $IMG/$kind.img ] && continue
+		[ -s $N/$kind.img ] && continue
+		case $kind in
+		system) J=$OTA/system/lineage/waydroid_arm64/VANILLA.json ;;
+		vendor) J=$OTA/vendor/waydroid_arm64/MAINLINE.json ;;
+		esac
+		fetch $kind $J $C/$kind.zip || fail "The download stopped. Check the Wi-Fi and try again, it goes on from there"
+		echo "Unpacking $kind" >> $P.log
+		# under its final name only once it is whole
+		python3 -c 'import os, shutil, sys, zipfile
+z, n, d = sys.argv[1:]
+with zipfile.ZipFile(z).open(n) as a, open(d + ".part", "wb") as b: shutil.copyfileobj(a, b, 1 << 20)
+os.replace(d + ".part", d)' $C/$kind.zip $kind.img $N/$kind.img >> $P.log 2>&1 ||
+			{ drop_zips; fail "Android could not be unpacked, try again"; }
+		drop_zips
+	done
+	# both there: into place. As "preinstalled" images Waydroid never
+	# downloads them a second time by itself
+	for kind in system vendor; do
+		[ -s $N/$kind.img ] && mv -f $N/$kind.img $IMG/$kind.img
+	done
+	mkdir -p "${PRE%/*}"
+	[ -e $PRE ] || ln -s $IMG $PRE
+	echo "Preparing Android" >> $P.log
+	# not prepared: the images step back, so the shell offers the setup again
+	undo() { for k in system vendor; do mv -f $IMG/$k.img $N/$k.img; done; }
+	waydroid init -f >> $P.log 2>&1 && [ -s $W/waydroid.cfg ] || { undo; fail "Android could not be prepared, tell Claude"; }
+	C=$W/waydroid.cfg
+	grep -q '^\[properties\]' $C || printf '\n[properties]\n' >> $C
+	# every app in its own window; no boot animation
+	grep -q multi_windows $C || sed -i '/^\[properties\]/a persist.waydroid.multi_windows = true\ndebug.sf.nobootanimation = 1' $C
+	waydroid upgrade --offline >> $P.log 2>&1 || { undo; fail "Android could not be prepared, tell Claude"; }
+	echo "$(date) setup done" >> $REPORT
+	echo "cheip-exit 0" >> $P.log
+}
+
+# one set of folders for both: Android's Download, Pictures, Music and
+# Documents are the ones in Files (Android writes as group 1023, media_rw)
+share_folders() {
+	D=$(sed -n 's/^lxc.mount.entry = \([^ ]*\) data none.*/\1/p' $W/lxc/waydroid/config* 2>/dev/null | head -n 1)
+	H=${D%/.local/share/waydroid/data}
+	[ -n "$D" ] && [ -d "$D/media/0" ] && [ "$H" != "$D" ] || return 0
+	for pair in Download:Downloads Pictures:Pictures Music:Music Documents:Documents; do
+		a=${pair%%:*}; c=${pair#*:}
+		mountpoint -q "$D/media/0/$a" && continue
+		mkdir -p "$H/$c" "$D/media/0/$a"
+		cp -an "$D/media/0/$a/." "$H/$c/" 2>/dev/null
+		chgrp 1023 "$H/$c" && chmod 2775 "$H/$c"
+		mount --bind "$H/$c" "$D/media/0/$a"
+	done
+}
+
+# Android that never finishes starting: stopped, so it does not empty the
+# battery, with its last messages kept
+watch_start() {
+	i=0
+	while [ $i -lt 84 ]; do
+		sleep 5; i=$((i + 1))
+		systemctl is-active --quiet waydroid-container || exit 0
+		if booted; then echo "$(date) started in about $((i * 5)) s" >> $REPORT; exit 0; fi
+	done
+	{
+		echo "$(date) not started in 7 minutes, stopped"
+		tail -n 40 $W/waydroid.log
+		timeout 15 lxc-attach $LX --clear-env -- /system/bin/logcat -d -b main,system,crash "*:E" 2>/dev/null | tail -n 80
+	} >> $REPORT 2>&1
+	systemctl stop waydroid-container
+}
+
+case "${1:-}" in
+setup)
+	# outside the shell's service: a shell restart must not stop the download
+	systemctl is-active --quiet cheip-android-setup && exit 0
+	: > $P.log
+	exec systemd-run --quiet --collect --unit=cheip-android-setup "$0" setup-run ;;
+setup-run) setup ;;
+start)
+	command -v waydroid >/dev/null 2>&1 && [ -s $W/waydroid.cfg ] || { echo "Android is not set up" >&2; exit 1; }
+	share_folders
+	systemctl start waydroid-container || exit 1
+	# below the shell: lower priority, and first to go when memory runs out
+	for p in $(pgrep -f "waydroid.*container" 2>/dev/null); do
+		renice -n 5 -p "$p" >/dev/null 2>&1
+		echo 400 > "/proc/$p/oom_score_adj" 2>/dev/null
+	done
+	systemctl is-active --quiet cheip-android-watch ||
+		systemd-run --quiet --collect --unit=cheip-android-watch "$0" watch-run
+	true ;;
+watch-run) watch_start ;;
+stop)
+	systemctl stop cheip-android-watch 2>/dev/null
+	systemctl stop waydroid-container ;;
+booted) booted ;;
+ime) acmd 30 settings put secure show_ime_with_hard_keyboard 1 >/dev/null 2>&1; true ;;
+unfreeze)
+	[ "$(lxc-info $LX -sH 2>/dev/null)" = FROZEN ] && lxc-unfreeze $LX >/dev/null 2>&1
+	true ;;
+freeze)
+	[ "$(lxc-info $LX -sH 2>/dev/null)" = RUNNING ] && lxc-freeze $LX >/dev/null 2>&1
+	true ;;
+pkgs) acmd 20 package list packages --show-versioncode -3 2>/dev/null | tr -d '\r' ;;
+du)
+	# Settings > Storage: "kilobytes package" for each Android app
+	H=$(awk -F: '$3==10000 {print $6}' /etc/passwd); D="$H/.local/share/waydroid/data"
+	[ -d "$D/data" ] || exit 0
+	for d in "$D"/data/*/; do
+		p=$(basename "$d")
+		echo "$(du -sk "$d" "$D"/app/*/"$p"-* "$D"/app/"$p"-* "$D/media/0/Android/data/$p" 2>/dev/null | awk '{t += $1} END {print t + 0}') $p"
+	done ;;
+# the Lumia turns Android's own apps off to save memory: 3.5 GB here
+slim) true ;;
+has | uninstall | force-stop)
+	case "${2:-}" in *[!A-Za-z0-9._]* | '') echo "bad package" >&2; exit 2 ;; esac
+	case "$1" in
+	has) acmd 15 package path "$2" 2>/dev/null | grep -q '^package:' ;;
+	uninstall) acmd 60 package uninstall "$2" 2>&1 | grep -q Success ;;
+	force-stop) acmd 15 activity force-stop "$2" >/dev/null 2>&1; true ;;
+	esac ;;
+*) echo "usage: android setup|start|stop|booted|ime|freeze|unfreeze|pkgs|du|slim|has|uninstall|force-stop" >&2; exit 2 ;;
+esac

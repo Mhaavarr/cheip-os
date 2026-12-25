@@ -188,6 +188,10 @@ nmkey)
 	umask 077
 	mkdir -p "$d"
 	cat > "$d/$n" && chmod 600 "$d/$n" ;;
+android)
+	# Android apps (Waydroid): a script of its own
+	shift
+	exec /usr/libexec/cheip/cheip-android "$@" ;;
 update)
 	# Settings > Update: only the realme XT's Cheip OS packages, never a
 	# blanket upgrade of the distribution (that is how phones break). Needs

@@ -23,6 +23,7 @@ source="
 	cheip-shell.tmpfiles
 	85-cheip-shell.preset
 	cheip-helper
+	cheip-android
 	cheip.doas.conf
 	50-cheip-shell.rules
 	70-cheip-leds.rules
@@ -60,6 +61,8 @@ package() {
 	install -Dm644 "$srcdir"/85-cheip-shell.preset "$pkgdir"/usr/lib/systemd/system-preset/85-cheip-shell.preset
 	# root actions the shell asks for (Bluetooth, airplane mode, Wi-Fi keyfiles)
 	install -Dm755 "$srcdir"/cheip-helper "$pkgdir"/usr/libexec/cheip/cheip-helper
+	# Android apps: installs Waydroid when it is asked for, starts and stops it
+	install -Dm755 "$srcdir"/cheip-android "$pkgdir"/usr/libexec/cheip/cheip-android
 	# sound profile: loudspeaker, earpiece, two microphones
 	install -Dm644 "$srcdir"/ucm-card.conf "$pkgdir/usr/share/alsa/ucm2/conf.d/sdm660/realme XT.conf"
 	install -Dm644 "$srcdir"/ucm-HiFi.conf "$pkgdir"/usr/share/alsa/ucm2/realme/rmx1921/HiFi.conf

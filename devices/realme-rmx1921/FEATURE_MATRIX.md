@@ -9,7 +9,7 @@ NOT VERIFIED (code or driver is there, never tried on the phone).
 
 | Feature | Class | Evidence, and what is missing |
 |---|---|---|
-| Start | WORKING | build 101: system running, no failed service |
+| Start | WORKING | build 103: system running, no failed service, no shell crash |
 | Storage (UFS) | WORKING | 43 GB free; other makers and sizes not verified |
 | Display, GPU | WORKING | the shell draws on the Adreno; highest clocks left out |
 | Touch | WORKING | replacement display only; original display NOT VERIFIED |
@@ -37,13 +37,14 @@ NOT VERIFIED (code or driver is there, never tried on the phone).
 
 | Feature | Class | Evidence, and what is missing |
 |---|---|---|
-| Clock from the network | WORKING | build 101 |
+| Clock from the network | WORKING | build 103 |
 | Android apps | WORKING | set up on the phone, starts in 30-45 s; VLC opened |
 | Windows an Android app opens | WORKING | build 102: permission page came to the front |
 | Android permissions | PARTIALLY WORKING | saved, but VLC noticed only after a restart |
-| Android speed | NOT VERIFIED | GPU path on since build 102, not measured |
+| Android speed | NOT VERIFIED | GPU path on (seen in build 103's log), speed not measured |
 | Own computer password | NOT VERIFIED | new; passes the script tests only |
-| Radio board from the phone's numbers | NOT VERIFIED | new; passes the script tests only |
+| Radio board from the phone's numbers | PARTIALLY WORKING | build 103: 19651/11/31 read, board 27 chosen, modem runs, Wi-Fi up; with a SIM NOT VERIFIED |
+| SSH closed on Wi-Fi | NOT VERIFIED | new; passes a test with real connections on a computer |
 | Installer, backup, way back | NOT IMPLEMENTED | |
 | Updates from Settings | NOT IMPLEMENTED | on this phone, no package source |
 | Disk encryption | NOT IMPLEMENTED | |

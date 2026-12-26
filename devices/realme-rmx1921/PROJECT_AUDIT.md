@@ -25,11 +25,12 @@ inside it, through Waydroid, only for Android apps.
 **High: stop other owners from installing it**
 
 1. The radio board was fixed to the board of the first phone. *Changed in this
-   round: chosen from the phone's own numbers; not tested on a phone.*
+   round: chosen from the phone's own numbers; seen working in build 103, not yet with a SIM.*
 2. Every image has the same login (`user` / `cheip`), and SSH answers on the
    USB network. *Changed in this round: Settings can make an own password; the
-   first start does not ask for it yet. Whether SSH also answers over Wi-Fi is
-   not verified.*
+   first start does not ask for it yet. SSH also answered over
+   Wi-Fi: postmarketOS closes it on mobile data only. Closed from build 104 on;
+   not tested on a phone.*
 3. No installer, no backup step, no tested way back to Android.
 4. No updates from the phone itself, and packages are not signed for owners
    (`--allow-untrusted`).

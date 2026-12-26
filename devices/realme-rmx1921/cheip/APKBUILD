@@ -39,6 +39,7 @@ source="
 	cheip-sim-session
 	rmtfs-realme
 	realme-rmtfs
+	40-cheip-ssh.nft
 	81voltd
 	81voltd.service
 	rmtfs-realme.conf
@@ -77,6 +78,8 @@ package() {
 	# the shell is not in a login session: polkit lets it switch the radios
 	install -Dm644 "$srcdir"/50-cheip-shell.rules "$pkgdir"/usr/share/polkit-1/rules.d/50-cheip-shell.rules
 	install -Dm644 "$srcdir"/70-cheip-leds.rules "$pkgdir"/usr/lib/udev/rules.d/70-cheip-leds.rules
+	# SSH over the cable only
+	install -Dm644 "$srcdir"/40-cheip-ssh.nft "$pkgdir"/etc/nftables.d/40-cheip-ssh.nft
 	# USB modes: File transfer (MTP), USB debugging, charging only
 	install -Dm755 "$srcdir"/realme-usb-mode "$pkgdir"/usr/libexec/cheip/realme-usb-mode
 	install -Dm644 "$srcdir"/realme-usb-mode.service "$pkgdir"/usr/lib/systemd/system/realme-usb-mode.service

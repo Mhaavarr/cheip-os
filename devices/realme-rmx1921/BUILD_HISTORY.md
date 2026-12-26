@@ -39,4 +39,4 @@ Builds 1 to 81: 8 to 13 Dec 2026. Failed among them: 31 (`aa5695e`) and 60 (`96d
 | 100 | installed as a package; started |
 | 101 | system running, no failed service, no shell crash; Android set up |
 | 102 | started; Android permission page comes to the front; speed not measured |
-| 103 | package checked on a computer; not installed yet |
+| 103 | installed 26 Dec: system running, no failed service, Wi-Fi up, radio board chosen from the phone's numbers; Android speed not measured (VLC was not open) |

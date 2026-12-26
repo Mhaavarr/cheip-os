@@ -20,7 +20,7 @@ Rules
 | 1 | Touch with the original display | only a replacement display was tested; the driver should leave the original controller alone (patches 0002, 0003) | a test on a phone with its first display |
 | 2 | SIM values of the phone | optional; FULL_ID is read from the stock build.prop if it is still on the phone (`realme-rmtfs`) | a SIM test without the hand-written values |
 | 3 | Radio board | chosen from project, modem and operator number; only 19651/11/31 is in the list, any other phone gets no SIM data (`/run/cheip-radio` says so) | a test on this phone, and the numbers of other regions from their owners |
-| 4 | Password | every image has the login `user` / `cheip`, with SSH over USB; Settings, Connected devices, can make an own one | the owner's own password at the first start; SSH off until asked for |
+| 4 | Password | every image has the login `user` / `cheip`, with SSH over USB (closed on Wi-Fi from build 104 on); Settings, Connected devices, can make an own one | the owner's own password at the first start; SSH off until asked for |
 | 5 | Way back | written in the README only | backup of boot, dtbo, vbmeta and the IMEI partitions before the first flash, and a tested way back to Android |
 | 6 | Installer | separate files flashed by hand | one download that checks model, project, unlocked bootloader and checksums, and says that userdata is erased |
 | 7 | Updates | a package copied over USB; no repository on the phone | signed updates from Settings, with the previous version kept |

@@ -44,6 +44,14 @@ ok "a strange build id is not used" "$(radio 19651 11 31)" "-r -P -s -R 27 ID=no
 grep -qiE "imei|[0-9]{8,}" "$T/run/cheip-radio" && r=yes || r=no
 ok "no private number in the report" "$r" no
 
+# --- SSH over the cable only: real packets, where the computer allows it
+if [ "$(id -u)" = 0 ] && command -v nft >/dev/null && command -v ip >/dev/null && unshare -n true 2>/dev/null; then
+	r=$(unshare -n sh "$D/tests/ssh-firewall.sh" "$D/cheip/40-cheip-ssh.nft" 2>&1)
+	ok "SSH: open on the cable, closed on Wi-Fi, web still open" "$r" "usb0:22=open wlan0:22=closed wlan0:80=open"
+else
+	echo "skip SSH firewall with real packets (needs root, nft and ip)"
+fi
+
 # --- the computer password
 mkdir -p "$T/bin"; printf '#!/bin/sh\ncat > "%s/set"\n' "$T" > "$T/bin/chpasswd"; chmod +x "$T/bin/chpasswd"
 sed "s#/var/lib/cheip#$T/lib#g" "$D/cheip/cheip-helper" > "$T/helper"

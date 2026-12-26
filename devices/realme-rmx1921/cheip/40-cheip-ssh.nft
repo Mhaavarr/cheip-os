@@ -1,0 +1,12 @@
+# Cheip OS: SSH only over the USB cable. postmarketOS closes it on mobile data
+# but leaves it open on Wi-Fi, and every image starts with the same password.
+# A chain of its own, before the others: a drop here is final, an accept only
+# hands the packet on to the normal rules.
+table inet cheip_ssh {
+	chain input {
+		type filter hook input priority -10; policy accept;
+		iifname "lo" accept
+		iifname "usb*" accept
+		tcp dport 22 drop
+	}
+}

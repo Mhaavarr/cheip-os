@@ -5,7 +5,7 @@
 | Test | Command | Last result (25 Dec 2026) |
 |---|---|---|
 | App logic | `cd shell && cargo test -j1 --no-default-features --features screens --lib` | 77 passed, 0 failed, 1 ignored |
-| Phone scripts | `sh devices/realme-rmx1921/tests/run.sh` | 85 passed, 0 failed |
+| Phone scripts | `sh devices/realme-rmx1921/tests/run.sh` | 88 passed, 0 failed (one needs root, nft and ip; skipped elsewhere) |
 | Device folder | `python3 tools/device_check.py devices/realme-rmx1921` | ok |
 | Screens | `cargo run --features screens --bin cheip-screens`, compare with the prototype | by eye |
 

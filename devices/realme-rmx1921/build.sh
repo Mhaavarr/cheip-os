@@ -208,7 +208,13 @@ if [ -n "${CHEIP_SHELL_BIN:-}" ] && [ -s "$CHEIP_SHELL_BIN" ]; then
 	sed -i "s|^makedepends=.*|makedepends=\"$MD\"|" "$SP/APKBUILD"
 	note "shell links: $NEEDED"
 	pmbootstrap checksum cheip-shell-rmx1921
+	# twice: when Alpine's cross compiler is newer than its finished package,
+	# pmbootstrap builds it in the middle of ours and its clean-up then takes
+	# our build folder away (build 104). The second time the compiler is there
 	pmbootstrap build --force --arch aarch64 cheip-shell-rmx1921 || {
+		echo "::warning::cheip-shell-rmx1921 did not package, second try"
+		pmbootstrap shutdown || true
+		pmbootstrap build --force --arch aarch64 cheip-shell-rmx1921; } || {
 		tail -n 200 "$WORK/log.txt" > "$CHEIP_OUT/shell-package-error.txt"
 		echo "::error::cheip-shell-rmx1921 did not package"; exit 5; }
 	EXTRA="--add cheip-shell-rmx1921"

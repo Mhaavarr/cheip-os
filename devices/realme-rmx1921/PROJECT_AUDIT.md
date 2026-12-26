@@ -29,7 +29,7 @@ inside it, through Waydroid, only for Android apps.
 2. Every image has the same login (`user` / `cheip`), and SSH answers on the
    USB network. *Changed in this round: Settings can make an own password; the
    first start does not ask for it yet. SSH also answered over
-   Wi-Fi: postmarketOS closes it on mobile data only. Closed from build 104 on;
+   Wi-Fi: postmarketOS closes it on mobile data only. Closed from build 105 on;
    not tested on a phone.*
 3. No installer, no backup step, no tested way back to Android.
 4. No updates from the phone itself, and packages are not signed for owners

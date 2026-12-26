@@ -6,6 +6,7 @@ Workflow "realme XT build" in `Mhaavarr/cheip-os`; results are kept on the branc
 
 | Build | Date | Commit | Result | What |
 |---|---|---|---|---|
+| 104 | 2026-12-26 | `531493c` | failure | SSH only over the cable. pmbootstrap built Alpine's new cross compiler halfway and wiped the package's build folder; the step is tried twice since then |
 | 103 | 2026-12-25 | `853685b` | success | radio board from the phone's own numbers, own computer password, script tests, audit and plan |
 | 102 | 2026-12-25 | `4ac9778` | success | Android: a window an app opens (permission page, file picker) is show… |
 | 101 | 2026-12-25 | `c62d06d` | success | realme-rmx1921: Android apps: the set up installs Waydroid, downloads… |
